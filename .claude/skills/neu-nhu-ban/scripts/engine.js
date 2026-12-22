@@ -66,7 +66,8 @@ function shoe(x,y,dir,kind){
   if(kind==='iron'){rr(x-52,y-52,104,56,18,'#8d97ad',7);rr(x-56,y-6,112,20,8,'#4a5268',6);for(const i of[-30,0,30])el(x+i,y-30,7,7,'#e8edf7',4);line([[x-36,y-46],[x+30,y-46]],'#fff',6)}
   else if(kind==='bare')el(x+dir*14,y-10,38,18,SKIN,6);
   else if(kind==='boot'){rr(x-40,y-70,80,74,20,'#3d8b57',7);el(x+dir*16,y-6,50,20,'#3d8b57',7)}
-  else{el(x+dir*14,y-14,50,28,'#e5484d',7);rr(x-34,y-4,100,14,6,'#fff',5)}
+  else{const cx=x+dir*14,oval=()=>{g.beginPath();g.ellipse(cx,y-14,50,28,0,0,TAU)};
+    oval();paint('#e5484d',0);g.save();oval();g.clip();g.fillStyle='#fff';g.fillRect(cx-60,y,120,30);line([[cx-60,y],[cx+60,y]],INK,5);g.restore();oval();paint(null,7)}
 }
 /* head: drop round square cat  ·  hair: null spiky long buns bob */
 /* tóc dài: hai lọn buông hai bên mặt, chừa trống dưới cằm */
