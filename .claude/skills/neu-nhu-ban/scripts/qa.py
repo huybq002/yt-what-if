@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Kiểm tra nhịp, chuyển động, ảnh, âm lượng; xuất out/contact.jpg."""
+import json, math, re, shutil, subprocess, sys
+
+from common import load, shots
+
+d, p = load(sys.argv[1])
+timing = json.loads((d / "build" / "timing.json").read_text(encoding="utf-8"))
+video = d / "out" / "video.mp4"
+errors, warns = [], []
+lens = [t["end"] - t["start"] for t in timing]
+if sum(lens) / len(lens) > 5.5:
+    errors.append(f"shot trung bình {sum(lens)/len(lens):.1f}s > 5,5s: tách câu thành nhiều shot")
+for t, n in zip(timing, lens):
+    if n > 8:
+        errors.append(f"{t['id']} dài {n:.1f}s > 8s")
+    elif t["start"] < 30 and n > 3.5:
+        warns.append(f"{t['id']} trong 30s đầu dài {n:.1f}s > 3,5s")
+motions = [s.get("motion", "zoom_in") for s in shots(p)]
+for i in range(2, len(motions)):
+    if motions[i] == motions[i - 1] == motions[i - 2]:
+        errors.append(f"{timing[i]['id']}: ba shot liền cùng motion {motions[i]}")
+info = json.loads((d / "out" / "render.json").read_text())
+if info["placeholder"]:
+    errors.append(f"{len(info['placeholder'])} shot còn dùng ảnh giả")
+log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(video), "-vn", "-af", "ebur128", "-f", "null", "-"],
+                     capture_output=True, text=True).stderr
+lufs = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+if abs(lufs + 14) > 2:
+    errors.append(f"âm lượng {lufs} LUFS, cần khoảng -14")
+dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                     "-of", "csv=p=0", str(video)]))
+if abs(dur - timing[-1]["end"]) > 0.5:
+    errors.append(f"hình/tiếng lệch: video {dur:.1f}s, lời {timing[-1]['end']:.1f}s")
+# contact sheet: đúng một khung cho mỗi shot (ở 70% thời lượng), 18 shot một trang
+tmp = d / "build" / "contact"
+shutil.rmtree(tmp, ignore_errors=True)
+tmp.mkdir(parents=True)
+for i, t in enumerate(timing):
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t['start'] + (t['end'] - t['start']) * 0.7:.3f}",
+                    "-i", str(video), "-frames:v", "1", "-vf", "scale=480:270", str(tmp / f"{i:04d}.jpg")], check=True)
+for old in (d / "out").glob("contact*.jpg"):
+    old.unlink()
+for page in range(math.ceil(len(timing) / 18)):
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-start_number", str(page * 18), "-i", str(tmp / "%04d.jpg"),
+                    "-vf", "tile=3x6", "-frames:v", "1", "-update", "1",
+                    str(d / "out" / f"contact_{page + 1}.jpg")], check=True)
+for w in warns:
+    print("CẢNH BÁO:", w)
+for e in errors:
+    print("LỖI:", e)
+print(f"{dur:.1f}s · {len(timing)} shot · TB {sum(lens)/len(lens):.1f}s · {lufs} LUFS · "
+      f"{len(errors)} lỗi, {len(warns)} cảnh báo · xem {d/'out'}/contact_*.jpg")
+sys.exit(1 if errors else 0)

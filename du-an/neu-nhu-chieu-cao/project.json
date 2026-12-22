@@ -1,0 +1,1427 @@
+{
+ "title": "Nếu mỗi sáng bạn được chọn chiều cao của mình?",
+ "voice": "vi-VN-NamMinhNeural",
+ "rate": "+8%",
+ "captions": true,
+ "music": "auto",
+ "scenes": [
+  {
+   "id": "c1",
+   "title": "Một buổi sáng kỳ lạ",
+   "shots": [
+    {
+     "id": "c1_01",
+     "text": "Sáng nay, bạn mở mắt ra và thấy mây.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    },
+    {
+     "id": "c1_02",
+     "text": "Trần nhà đã thủng một lỗ to bằng cái ao.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c1_03",
+     "text": "Hai bàn chân thì thò ra ngoài cửa sổ phòng khách.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c1_04",
+     "text": "Còn đầu bạn thì cao hơn cả tháp nước của thị trấn.",
+     "image": "",
+     "motion": "zoom_out",
+     "label": "BA MƯƠI MÉT"
+    },
+    {
+     "id": "c1_05",
+     "text": "Dưới kia, hàng trăm người đang ngước lên nhìn.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c1_06",
+     "text": "Họ reo lên, tưởng đó là một phép màu.",
+     "image": "",
+     "motion": "punch"
+    },
+    {
+     "id": "c1_07",
+     "text": "Chỉ có bạn biết, đó là vì một viên phấn.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c1_08",
+     "text": "Và bạn chưa hề biết, cái giá của nó là gì.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom"
+    },
+    {
+     "id": "c1_09",
+     "text": "Mọi chuyện bắt đầu từ ba tuần trước.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "whoosh",
+     "label": "BA TUẦN TRƯỚC"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "Đứa trẻ thấp nhất lớp",
+   "shots": [
+    {
+     "id": "c2_01",
+     "text": "Khi đó, bạn là đứa trẻ thấp nhất lớp.",
+     "image": "",
+     "motion": "pan_right",
+     "label": "THẤP NHẤT LỚP"
+    },
+    {
+     "id": "c2_02",
+     "text": "Mười tuổi, mà đầu chưa cao tới mặt bàn giáo viên.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c2_03",
+     "text": "Xếp hàng, lúc nào bạn cũng phải đứng đầu tiên.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c2_04",
+     "text": "Chụp ảnh lớp, bạn lúc nào cũng bị che mất.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c2_05",
+     "text": "Ngồi bàn cuối thì bạn chỉ thấy toàn gáy.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c2_06",
+     "text": "Bảng cao quá, muốn viết bạn phải bắc ghế.",
+     "image": "",
+     "motion": "punch"
+    },
+    {
+     "id": "c2_07",
+     "text": "Và lần nào như thế, cả lớp cũng cười ồ.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c2_08",
+     "text": "Cười to nhất là Bảo, cậu bạn cao nhất lớp.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom",
+     "label": "BẢO"
+    },
+    {
+     "id": "c2_09",
+     "text": "Bảo rất thích đặt cặp của bạn lên nóc tủ.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c2_10",
+     "text": "Rồi đứng nhìn bạn nhảy mãi mà không với tới.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "pop"
+    },
+    {
+     "id": "c2_11",
+     "text": "Cuối tuần đó, mẹ đưa bạn đi công viên.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c2_12",
+     "text": "Bạn đã chờ trò tàu lượn suốt cả một năm.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c2_13",
+     "text": "Nhưng người soát vé chỉ tay vào tấm bảng.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c2_14",
+     "text": "Bạn còn thiếu đúng mười hai phân.",
+     "image": "",
+     "motion": "zoom_in",
+     "label": "THIẾU MƯỜI HAI PHÂN"
+    },
+    {
+     "id": "c2_15",
+     "text": "Trên đường về, bạn không nói một lời nào.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c2_16",
+     "text": "Tối đến, như mọi năm, mẹ đo chiều cao cho bạn.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c2_17",
+     "text": "Sinh nhật nào cũng thế, một vạch phấn trắng trên khung cửa.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "ding"
+    },
+    {
+     "id": "c2_18",
+     "text": "Vậy mà ba năm liền, ba vạch gần như nằm đè lên nhau.",
+     "image": "",
+     "motion": "zoom_in",
+     "label": "BA NĂM"
+    },
+    {
+     "id": "c2_19",
+     "text": "Mẹ xoa đầu bạn và cười, nhỏ bé cũng có cái hay.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c2_20",
+     "text": "Nhưng bạn không muốn nghe.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop"
+    },
+    {
+     "id": "c2_21",
+     "text": "Bạn chạy vào phòng và đóng sầm cửa lại.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c2_22",
+     "text": "Đêm ấy, bạn ước được cao lên, bằng bất cứ giá nào.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "title": "Viên phấn vàng",
+   "shots": [
+    {
+     "id": "c3_01",
+     "text": "Bạn nằm mãi mà không sao ngủ được.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c3_02",
+     "text": "Bỗng có tiếng lạch cạch vang lên từ gác xép.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "pop"
+    },
+    {
+     "id": "c3_03",
+     "text": "Bạn cầm đèn pin, rón rén leo lên cầu thang.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c3_04",
+     "text": "Trên đó bụi bặm, mạng nhện giăng khắp mọi góc.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c3_05",
+     "text": "Giữa sàn là chiếc hộp gỗ cũ của gia đình.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c3_06",
+     "text": "Và chiếc hộp đang tự rung lên bần bật.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c3_07",
+     "text": "Bạn nín thở, từ từ mở nắp hộp ra.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c3_08",
+     "text": "Bên trong chỉ có đúng một thứ, một viên phấn vàng.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "ding"
+    },
+    {
+     "id": "c3_09",
+     "text": "Nó ấm như thể vừa có ai cầm trên tay.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c3_10",
+     "text": "Dưới đáy hộp có khắc một dòng chữ nhỏ.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c3_11",
+     "text": "Vạch đến đâu, cao đến đó.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "ding"
+    },
+    {
+     "id": "c3_12",
+     "text": "Bạn bật cười, đúng là trò con nít.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c3_13",
+     "text": "Vậy mà bạn vẫn mang nó xuống khung cửa.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c3_14",
+     "text": "Bạn bắc ghế, vạch một đường cao hơn đầu hai gang tay.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c3_15",
+     "text": "Rồi leo lên giường, nhắm mắt lại.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c3_16",
+     "text": "Sáng hôm sau, chân bạn đau như vừa bị kéo dài.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c3_17",
+     "text": "Hai bàn chân đã thò hẳn ra khỏi mép giường.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c3_18",
+     "text": "Tay áo ngủ chỉ còn dài đến khuỷu.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c3_19",
+     "text": "Bạn lao ra khung cửa, tim đập thình thịch.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c3_20",
+     "text": "Đỉnh đầu chạm đúng vạch phấn vàng, không lệch một li.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding",
+     "label": "ĐÚNG VẠCH"
+    },
+    {
+     "id": "c3_21",
+     "text": "Bạn cao lên thật rồi!",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c3_22",
+     "text": "Dưới bếp, mẹ đang kiễng chân với hũ đường.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c3_23",
+     "text": "Lạ thật, hôm nay cái kệ hình như cao hơn mọi ngày.",
+     "image": "",
+     "motion": "zoom_out"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "title": "Mỗi ngày một chiều cao",
+   "shots": [
+    {
+     "id": "c4_01",
+     "text": "Từ hôm đó, tối nào bạn cũng vạch một đường mới.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c4_02",
+     "text": "Chỉ có một luật, mỗi ngày vạch được đúng một lần.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding",
+     "label": "MỖI NGÀY MỘT LẦN"
+    },
+    {
+     "id": "c4_03",
+     "text": "Thứ Hai, bạn chọn cao bằng đúng Bảo.",
+     "image": "",
+     "motion": "punch",
+     "label": "THỨ HAI"
+    },
+    {
+     "id": "c4_04",
+     "text": "Bảo nhìn bạn, rồi cúi xuống nhìn đôi giày của mình.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c4_05",
+     "text": "Thứ Ba, bạn cao hơn cậu ta nguyên một cái đầu.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh",
+     "label": "THỨ BA"
+    },
+    {
+     "id": "c4_06",
+     "text": "Và cái cặp trên nóc tủ hôm nay là của Bảo.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c4_07",
+     "text": "Trong lớp, chẳng còn ai cười bạn nữa.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c4_08",
+     "text": "Cả lớp giành nhau được đứng cạnh bạn.",
+     "image": "",
+     "motion": "punch"
+    },
+    {
+     "id": "c4_09",
+     "text": "Thứ Tư, đội bóng rổ gọi tên bạn.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop",
+     "label": "THỨ TƯ"
+    },
+    {
+     "id": "c4_10",
+     "text": "Bạn chẳng cần nhảy, chỉ việc đặt bóng vào rổ.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c4_11",
+     "text": "Cả sân trường hò reo vang dội.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c4_12",
+     "text": "Thứ Năm, bạn quay lại công viên.",
+     "image": "",
+     "motion": "pan_right",
+     "label": "THỨ NĂM"
+    },
+    {
+     "id": "c4_13",
+     "text": "Người soát vé nhìn tấm bảng, nhìn bạn, rồi gật đầu.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c4_14",
+     "text": "Trên đỉnh tàu lượn, bạn hét đến khản cả giọng.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c4_15",
+     "text": "Thứ Sáu, bạn chọn hẳn hai mét rưỡi.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "boom",
+     "label": "HAI MÉT RƯỠI"
+    },
+    {
+     "id": "c4_16",
+     "text": "Bạn gỡ con diều mắc trên cây cho em bé hàng xóm.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c4_17",
+     "text": "Hái sạch táo trên ngọn mà chẳng cần thang.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "pop"
+    },
+    {
+     "id": "c4_18",
+     "text": "Rồi thay bóng đèn đường cho cả khu phố.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c4_19",
+     "text": "Người lớn bắt đầu xếp hàng nhờ bạn đủ thứ việc.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c4_20",
+     "text": "Còn bạn thì mê cái cảm giác được người ta cần đến.",
+     "image": "",
+     "motion": "punch"
+    },
+    {
+     "id": "c4_21",
+     "text": "Tối nào về nhà, bạn cũng huyên thuyên khoe với mẹ.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c4_22",
+     "text": "Mẹ vẫn cười, nhưng nụ cười hơi mệt.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c4_23",
+     "text": "Rồi mẹ đi ngủ sớm hơn mọi khi.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c4_24",
+     "text": "Bạn không để ý, vì còn mải tính chuyện ngày mai.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "pop"
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "title": "Một ngày làm người tí hon",
+   "shots": [
+    {
+     "id": "c5_01",
+     "text": "Rồi một ý tưởng khác nảy ra trong đầu bạn.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "ding"
+    },
+    {
+     "id": "c5_02",
+     "text": "Nếu vạch thật thấp, thì chuyện gì sẽ xảy ra?",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c5_03",
+     "text": "Tối đó, bạn bò ra sàn, vạch một đường sát đất.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c5_04",
+     "text": "Sáng ra, cái gối to như một ngọn đồi.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "pop",
+     "label": "NĂM PHÂN"
+    },
+    {
+     "id": "c5_05",
+     "text": "Chiếc tất của bạn thì rộng như một cái lều.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c5_06",
+     "text": "Còn con mèo mướp nhà mình trông chẳng khác gì con hổ.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c5_07",
+     "text": "Bạn chạy thục mạng, chui tọt xuống gầm tủ.",
+     "image": "",
+     "motion": "pan_left",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c5_08",
+     "text": "Trong đó có đủ thứ cả nhà đã đánh mất từ lâu.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c5_09",
+     "text": "Một đồng xu, một viên bi, và một tờ giấy gấp tư.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c5_10",
+     "text": "Đó là phiếu khám sức khỏe của mẹ, đề ngày hôm qua.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c5_11",
+     "text": "Chữ to đến mức bạn phải đi bộ dọc từng dòng.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c5_12",
+     "text": "Chiều cao, một mét năm mươi tám.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom"
+    },
+    {
+     "id": "c5_13",
+     "text": "Lạ thật, bạn nhớ rõ mẹ cao một mét sáu mươi tư.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c5_14",
+     "text": "Đúng lúc ấy, một cái vuốt mèo thò vào gầm tủ.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c5_15",
+     "text": "Bạn vứt tờ giấy lại, rồi quên bẵng chuyện đó.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c5_16",
+     "text": "Cả ngày hôm ấy, bạn cưỡi mèo đi khắp vườn.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "pop"
+    },
+    {
+     "id": "c5_17",
+     "text": "Buổi trưa thì đánh một giấc trong tách trà.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c5_18",
+     "text": "Chưa bao giờ làm người tí hon lại vui đến thế.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "title": "Những dấu hiệu lạ",
+   "shots": [
+    {
+     "id": "c6_01",
+     "text": "Rồi trong nhà bắt đầu xuất hiện những thứ rất lạ.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_02",
+     "text": "Một chiếc ghế đẩu tự nhiên nằm giữa bếp.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop"
+    },
+    {
+     "id": "c6_03",
+     "text": "Mẹ phải trèo lên đó mới mở được tủ bát.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_04",
+     "text": "Ống quần mẹ quét đất, phải xắn lên mấy gấu liền.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_05",
+     "text": "Cái gương ở cửa, mẹ phải kiễng chân mới soi tới.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c6_06",
+     "text": "Ghế lái ô tô, mẹ kéo sát lên hết cỡ.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c6_07",
+     "text": "Còn bạn, ngày nào cũng vạch cao hơn hôm trước.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_08",
+     "text": "Một mét chín.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop",
+     "label": "MỘT MÉT CHÍN"
+    },
+    {
+     "id": "c6_09",
+     "text": "Hai mét hai.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop",
+     "label": "HAI MÉT HAI"
+    },
+    {
+     "id": "c6_10",
+     "text": "Ba mét, qua cửa cũng phải cúi gập người.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom",
+     "label": "BA MÉT"
+    },
+    {
+     "id": "c6_11",
+     "text": "Có một đêm, bạn bắt gặp mẹ đứng trước khung cửa.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c6_12",
+     "text": "Mẹ đưa tay sờ lên vạch sinh nhật năm ngoái của bạn.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_13",
+     "text": "Rồi mẹ ngước nhìn vạch vàng tít trên cao, đứng lặng rất lâu.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c6_14",
+     "text": "Bạn đứng nấp sau tường, định lên tiếng hỏi.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c6_15",
+     "text": "Nhưng đúng lúc đó, ngoài cửa có tiếng đập rất gấp.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "title": "Người khổng lồ tốt bụng",
+   "shots": [
+    {
+     "id": "c7_01",
+     "text": "Người đứng ngoài cửa là ông thị trưởng.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c7_02",
+     "text": "Cây cầu duy nhất bắc qua sông vừa bị gãy một nhịp.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c7_03",
+     "text": "Xe cứu thương không sang được, trẻ con không thể đến trường.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c7_04",
+     "text": "Thợ sửa cầu bảo phải mất ba tháng nữa mới xong.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c7_05",
+     "text": "Ông thị trưởng ngước nhìn bạn, đầy hy vọng.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "pop"
+    },
+    {
+     "id": "c7_06",
+     "text": "Tối đó, bạn vạch một đường trên tận ống khói nhà mình.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c7_07",
+     "text": "Sáng hôm sau, bạn cao đúng mười mét.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom",
+     "label": "MƯỜI MÉT"
+    },
+    {
+     "id": "c7_08",
+     "text": "Bạn lội xuống sông, nước chỉ ngập đến đầu gối.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c7_09",
+     "text": "Rồi nhấc nhịp cầu lên, đặt vào chỗ cũ như xếp đồ chơi.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c7_10",
+     "text": "Cả thị trấn vỡ òa trong tiếng reo mừng.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c7_11",
+     "text": "Ảnh bạn chễm chệ ngay trên trang nhất.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop"
+    },
+    {
+     "id": "c7_12",
+     "text": "Ti vi gọi bạn là người khổng lồ tốt bụng.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c7_13",
+     "text": "Cả vùng ai cũng biết tên bạn.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c7_14",
+     "text": "Kể cả Bảo, người đang xem ti vi mà mặt xị xuống.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom"
+    },
+    {
+     "id": "c7_15",
+     "text": "Bảo không tin vào phép màu.",
+     "image": "",
+     "motion": "punch"
+    },
+    {
+     "id": "c7_16",
+     "text": "Đêm đó, cậu ta lén đến bên cửa sổ nhà bạn.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c7_17",
+     "text": "Và quay được cảnh bạn đang vạch phấn lên khung cửa.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c7_18",
+     "text": "Sáng ra, đoạn phim đã lan khắp thị trấn.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c7_19",
+     "text": "Người ta xếp hàng trước cửa từ lúc trời chưa sáng.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c7_20",
+     "text": "Người muốn bạn chắn gió, người nhờ kéo xe, người đòi hái mây làm mưa.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c7_21",
+     "text": "Bạn không từ chối một ai cả.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop"
+    },
+    {
+     "id": "c7_22",
+     "text": "Vì bạn sợ, hễ nhỏ lại là chẳng còn ai cần mình nữa.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c7_23",
+     "text": "Và thế là vạch phấn cứ cao mãi, cao mãi.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "title": "Sự thật về viên phấn",
+   "shots": [
+    {
+     "id": "c8_01",
+     "text": "Tối thứ Bảy, bạn về đến nhà thì thấy đèn tắt om.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c8_02",
+     "text": "Không có mùi cơm, cũng chẳng có tiếng ti vi.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c8_03",
+     "text": "Bạn cất tiếng gọi mẹ.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_04",
+     "text": "Có tiếng đáp rất khẽ vọng lên từ mặt bàn bếp.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_05",
+     "text": "Mẹ đang ngồi đó, ngay bên cạnh tách trà.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c8_06",
+     "text": "Cả người mẹ chỉ còn cao bằng cái thìa.",
+     "image": "",
+     "motion": "zoom_in",
+     "label": "BẰNG CÁI THÌA"
+    },
+    {
+     "id": "c8_07",
+     "text": "Bạn đứng chết lặng.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "boom"
+    },
+    {
+     "id": "c8_08",
+     "text": "Và rồi bạn hiểu ra tất cả.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    },
+    {
+     "id": "c8_09",
+     "text": "Viên phấn không hề tạo ra một phân chiều cao nào.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom"
+    },
+    {
+     "id": "c8_10",
+     "text": "Nó chỉ lấy của người này, đưa sang cho người kia.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c8_11",
+     "text": "Mà người nó lấy, là người thương bạn nhất.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_12",
+     "text": "Mỗi phân bạn cao thêm, là một phân mẹ thấp đi.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "boom",
+     "label": "MỘT PHÂN ĐỔI MỘT PHÂN"
+    },
+    {
+     "id": "c8_13",
+     "text": "Cái ghế đẩu, gấu quần xắn cao, tờ phiếu khám.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c8_14",
+     "text": "Mọi thứ đã bày ra ngay trước mắt bạn.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_15",
+     "text": "Đau nhất là, mẹ đã biết ngay từ ngày đầu tiên.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c8_16",
+     "text": "Chiếc hộp gỗ ấy, chính mẹ từng mở hồi còn nhỏ.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c8_17",
+     "text": "Mẹ biết, nhưng mẹ không nói.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_18",
+     "text": "Vì suốt ba năm, giờ mẹ mới thấy bạn cười trở lại.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c8_19",
+     "text": "Bạn khóc đến mức sàn bếp ướt nhoẹt.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c8_20",
+     "text": "Bạn chộp lấy viên phấn, định vạch thật thấp để trả lại mẹ.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c8_21",
+     "text": "Đúng lúc ấy, còi báo động của thị trấn hú lên.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "title": "Cơn bão và ba nghìn vạch phấn",
+   "shots": [
+    {
+     "id": "c9_01",
+     "text": "Ngoài kia, bầu trời đã đen kịt.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "boom"
+    },
+    {
+     "id": "c9_02",
+     "text": "Mưa trút ba ngày trên núi, và con đập bắt đầu nứt.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c9_03",
+     "text": "Nếu đập vỡ, chỉ nửa tiếng là cả thị trấn chìm dưới nước.",
+     "image": "",
+     "motion": "zoom_in",
+     "label": "NỬA TIẾNG"
+    },
+    {
+     "id": "c9_04",
+     "text": "Mọi người đổ dồn đến trước cửa nhà bạn.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c9_05",
+     "text": "Chỉ người khổng lồ mới chặn nổi dòng nước ấy.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c9_06",
+     "text": "Phải cao ít nhất ba mươi mét.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom",
+     "label": "BA MƯƠI MÉT"
+    },
+    {
+     "id": "c9_07",
+     "text": "Mà mẹ thì chỉ còn vài phân để cho.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c9_08",
+     "text": "Vạch thêm đường nữa, mẹ sẽ biến mất.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c9_09",
+     "text": "Mẹ nhìn bạn, rồi khẽ gật đầu.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c9_10",
+     "text": "Rồi mẹ ôm viên phấn to hơn người, lê nó về phía khung cửa.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c9_11",
+     "text": "Bạn nhẹ nhàng đưa tay giữ mẹ lại.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c9_12",
+     "text": "Lần này, bạn sẽ không lấy của mẹ thêm một phân nào nữa.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "ding"
+    },
+    {
+     "id": "c9_13",
+     "text": "Bạn bước ra giữa mưa, giơ cao viên phấn.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c9_14",
+     "text": "Rồi kể cho cả thị trấn nghe toàn bộ sự thật.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c9_15",
+     "text": "Muốn cứu thị trấn, phải có người chịu thấp đi.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "boom"
+    },
+    {
+     "id": "c9_16",
+     "text": "Cả đám đông im phăng phắc.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c9_17",
+     "text": "Không một ai bước lên.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c9_18",
+     "text": "Cho đến khi một bàn tay chìa ra, cầm lấy viên phấn.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c9_19",
+     "text": "Là Bảo.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "ding",
+     "label": "BẢO"
+    },
+    {
+     "id": "c9_20",
+     "text": "Cậu ấy vạch tên mình lên tường, thấp hơn đầu đúng một phân.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c9_21",
+     "text": "Cô bán bánh cũng vạch thêm một đường.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c9_22",
+     "text": "Rồi ông thị trưởng, bác đưa thư, cả những người từng xếp hàng nhờ vả.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c9_23",
+     "text": "Mỗi người chỉ cho đi đúng một phân.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding",
+     "label": "MỖI NGƯỜI MỘT PHÂN"
+    },
+    {
+     "id": "c9_24",
+     "text": "Nhưng cả thị trấn có hơn ba nghìn người.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "whoosh",
+     "label": "BA NGHÌN NGƯỜI"
+    },
+    {
+     "id": "c9_25",
+     "text": "Và bạn lớn lên bằng ba nghìn phân của họ.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c9_26",
+     "text": "Bạn đứng giữa thung lũng, tì lưng vào thân đập.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c9_27",
+     "text": "Nước ập vào người lạnh buốt, chân trượt đi trong bùn.",
+     "image": "",
+     "motion": "shake",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c9_28",
+     "text": "Nhưng bạn nghĩ đến mẹ, và đứng vững.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c9_29",
+     "text": "Đến rạng sáng thì mưa tạnh hẳn.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    },
+    {
+     "id": "c9_30",
+     "text": "Cả thị trấn không mất lấy một mái nhà.",
+     "image": "",
+     "motion": "pan_right"
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "title": "Một phân của chính bạn",
+   "shots": [
+    {
+     "id": "c10_01",
+     "text": "Nước rút rồi, bạn không vội ăn mừng.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c10_02",
+     "text": "Bạn mang viên phấn đến ngồi trước bức tường đầy vạch.",
+     "image": "",
+     "motion": "pan_right"
+    },
+    {
+     "id": "c10_03",
+     "text": "Rồi xóa tên từng người một.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c10_04",
+     "text": "Xóa đến đâu, người ta cao trở lại đến đấy.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    },
+    {
+     "id": "c10_05",
+     "text": "Cuối cùng, chỉ còn lại vạch của mẹ.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c10_06",
+     "text": "Bạn xóa nó thật chậm.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c10_07",
+     "text": "Mẹ lớn dần, lớn dần, cho đến khi ôm được bạn vào lòng.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c10_08",
+     "text": "Còn bạn trở về đúng bằng đứa trẻ của ba tuần trước.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c10_09",
+     "text": "Vẫn là thấp nhất lớp.",
+     "image": "",
+     "motion": "punch",
+     "sfx": "pop"
+    },
+    {
+     "id": "c10_10",
+     "text": "Bạn bẻ đôi viên phấn, cất vào hộp gỗ, khóa lại.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "c10_11",
+     "text": "Thứ Hai, bạn lại đứng đầu hàng như cũ.",
+     "image": "",
+     "motion": "pan_left"
+    },
+    {
+     "id": "c10_12",
+     "text": "Nhưng giờ thì Bảo tự lấy cặp trên nóc tủ xuống cho bạn.",
+     "image": "",
+     "motion": "zoom_in",
+     "sfx": "ding"
+    },
+    {
+     "id": "c10_13",
+     "text": "Và cũng chẳng còn ai cười bạn nữa.",
+     "image": "",
+     "motion": "zoom_out"
+    },
+    {
+     "id": "c10_14",
+     "text": "Đến sinh nhật năm sau, mẹ lại đo cho bạn ở khung cửa.",
+     "image": "",
+     "motion": "pan_right",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "c10_15",
+     "text": "Bằng một viên phấn trắng rất đỗi bình thường.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c10_16",
+     "text": "Vạch mới cao hơn năm ngoái đúng một phân.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding",
+     "label": "MỘT PHÂN"
+    },
+    {
+     "id": "c10_17",
+     "text": "Một phân của chính bạn.",
+     "image": "",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "c10_18",
+     "text": "Chưa bao giờ, một phân lại cao đến thế.",
+     "image": "",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    }
+   ]
+  }
+ ]
+}

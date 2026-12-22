@@ -1,0 +1,57 @@
+# yt-what-if
+
+Skill `neu-nhu-ban` cho Claude Code: dựng video kể chuyện giả định "Nếu như bạn..." bằng hoạt hình vẽ bằng code
+(1920×1080, một người kể chuyện, phụ đề, hiệu ứng âm thanh, nhạc nền), không cần công cụ tạo ảnh.
+
+## Dùng với Claude Code
+
+Mở Claude Code trong thư mục repo này, skill tự được nhận. Ví dụ:
+
+> Làm video "Nếu mỗi ngày bạn được quay lại năm phút thì sao?", tiếng Việt, khoảng 10 phút.
+
+Muốn dùng ở mọi dự án: chép `.claude/skills/neu-nhu-ban` vào `~/.claude/skills/`.
+
+## Cài đặt
+
+Cần Python 3, Node.js, ffmpeg và Playwright.
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+npm install playwright && npx playwright install chromium
+```
+
+## Chạy tay
+
+```bash
+K=.claude/skills/neu-nhu-ban/scripts
+```
+
+```bash
+python3 $K/new_project.py du-an/thu                      # tạo dự án từ truyện mẫu 50 giây
+python3 $K/voice.py du-an/thu                            # giọng đọc (cần mạng)
+node    $K/make_clips.js du-an/thu                       # vẽ từng cảnh
+python3 $K/render.py du-an/thu                           # ra du-an/thu/out/video.mp4
+python3 $K/qa.py du-an/thu                               # kiểm tra tự động
+```
+
+## Video dài đầu tiên
+
+`du-an/neu-nhu-chieu-cao/`: "Nếu mỗi sáng bạn được chọn chiều cao của mình?" (10 phút 26 giây, 203 cảnh).
+Lời và hình nằm trong `scenes.js`. Dựng lại:
+
+```bash
+P=du-an/neu-nhu-chieu-cao
+```
+
+```bash
+node    $K/make_clips.js $P --sync
+python3 $K/voice.py $P
+node    $K/make_clips.js $P --changed
+node    $K/make_clips.js $P --thumb
+python3 $K/render.py $P
+```
+
+Tiêu đề, mô tả và mốc chương để đăng nằm trong `dang-video.md`. File video không lưu trong repo.

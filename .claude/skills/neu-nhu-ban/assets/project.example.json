@@ -1,0 +1,158 @@
+{
+ "title": "Đôi giày của ông",
+ "voice": "vi-VN-NamMinhNeural",
+ "rate": "+8%",
+ "captions": true,
+ "music": "auto",
+ "style": "",
+ "characters": {},
+ "scenes": [
+  {
+   "id": "s1",
+   "shots": [
+    {
+     "id": "a",
+     "text": "Một buổi sáng, bạn nhảy lên một cái.",
+     "image": "nhảy vọt khỏi sân trường, giày sắt bỏ lại",
+     "motion": "punch",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "b",
+     "text": "Và bay thẳng qua mái trường.",
+     "image": "xuyên thủng mái trường, ngói văng",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "c",
+     "text": "Cả sân trường há hốc mồm.",
+     "image": "đám bạn há mồm nhìn lên",
+     "motion": "zoom_out",
+     "sfx": "pop"
+    },
+    {
+     "id": "d",
+     "text": "Nhưng chuyện bắt đầu từ mười năm trước.",
+     "image": "nhỏ tuổi, tung tăng ngoài phố",
+     "motion": "zoom_in",
+     "sfx": "ding",
+     "label": "10 NĂM TRƯỚC"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "shots": [
+    {
+     "id": "e",
+     "text": "Hôm đó, ông tặng bạn một đôi giày.",
+     "image": "ông mang hộp quà tới",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "f",
+     "text": "Nó nặng đến mức làm nứt cả sàn nhà.",
+     "image": "giày rơi nứt sàn",
+     "motion": "shake",
+     "sfx": "boom",
+     "label": "100 KG"
+    },
+    {
+     "id": "g",
+     "text": "Ông chỉ dặn một điều.",
+     "image": "cận mặt ông nghiêm nghị",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "h",
+     "text": "Đừng bao giờ tháo giày trước mặt người khác.",
+     "image": "ông đưa tay lên môi",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "shots": [
+    {
+     "id": "i",
+     "text": "Từ đó, bạn đi chậm như rùa.",
+     "image": "đi chậm, rùa vượt qua",
+     "motion": "pan_right"
+    },
+    {
+     "id": "j",
+     "text": "Bạn bè cười, gọi bạn là Rùa Sắt.",
+     "image": "bạn bè chỉ tay cười",
+     "motion": "punch",
+     "sfx": "pop",
+     "label": "RÙA SẮT"
+    },
+    {
+     "id": "k",
+     "text": "Đêm nào đôi chân bạn cũng đau nhức.",
+     "image": "nằm giường đau chân",
+     "motion": "zoom_in"
+    },
+    {
+     "id": "l",
+     "text": "Còn ông thì lặng lẽ đổi đôi mới, nặng hơn.",
+     "image": "ông đổi giày lúc bạn ngủ",
+     "motion": "pan_left",
+     "sfx": "whoosh",
+     "label": "500 KG"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "shots": [
+    {
+     "id": "m",
+     "text": "Cho đến ngày cái cây già đổ xuống sân trường.",
+     "image": "cây đổ về phía em nhỏ",
+     "motion": "zoom_out",
+     "sfx": "boom"
+    },
+    {
+     "id": "n",
+     "text": "Không kịp nghĩ, bạn cởi giày.",
+     "image": "cận chân vừa bỏ giày",
+     "motion": "punch",
+     "sfx": "whoosh"
+    },
+    {
+     "id": "o",
+     "text": "Đôi giày chạm đất, cả thị trấn rung chuyển.",
+     "image": "giày rơi, đất rung",
+     "motion": "shake",
+     "sfx": "boom"
+    },
+    {
+     "id": "p",
+     "text": "Và lần đầu tiên, bạn biết thế nào là nhẹ.",
+     "image": "bay nhẹ trên phố",
+     "motion": "zoom_out",
+     "sfx": "ding"
+    },
+    {
+     "id": "q",
+     "text": "Chỉ có điều, một người đã quay lại tất cả.",
+     "image": "bạn xấu quay bằng điện thoại",
+     "motion": "zoom_in",
+     "sfx": "pop"
+    },
+    {
+     "id": "r",
+     "text": "Còn ông của bạn thì không hề vui.",
+     "image": "cận mặt ông giận",
+     "motion": "punch",
+     "sfx": "boom"
+    }
+   ]
+  }
+ ]
+}

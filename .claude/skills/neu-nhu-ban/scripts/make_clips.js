@@ -1,0 +1,136 @@
+// Vẽ từng shot từ <dự án>/scenes.js thành clips/<id>.mp4 đúng độ dài giọng đọc.
+//   node make_clips.js <dự án>                  vẽ tất cả (chạy sau voice.py)
+//   node make_clips.js <dự án> s1a s2b          vẽ lại vài shot
+//   node make_clips.js <dự án> --changed        chỉ vẽ cảnh mới, đã sửa hoặc đổi độ dài
+//   node make_clips.js <dự án> --stills         chỉ chụp 1 khung mỗi shot -> out/stills_*.jpg
+//   node make_clips.js <dự án> --sync           ghi shot() trong scenes.js vào project.json
+//   node make_clips.js <dự án> --thumb          SCENES.thumb -> out/thumbnail.jpg
+const fs = require('fs'), path = require('path'), os = require('os');
+const { spawn, execFileSync } = require('child_process');
+const { createRequire } = require('module');
+const crypto = require('crypto');
+
+function loadPlaywright() {
+  try { return require('playwright'); } catch (e) {}
+  try { return createRequire(path.join(process.cwd(), 'x.js'))('playwright'); } catch (e) {}
+  console.error('LỖI: thiếu Playwright. Chạy: npm install playwright && npx playwright install chromium');
+  process.exit(1);
+}
+
+(async () => {
+  const args = process.argv.slice(2);
+  const stills = args.includes('--stills'), sync = args.includes('--sync'), thumb = args.includes('--thumb'), changed = args.includes('--changed');
+  const [project, ...only] = args.filter(a => !a.startsWith('--'));
+  if (!project) { console.error('Dùng: node make_clips.js <dự án> [--stills] [id...]'); process.exit(1); }
+  const dir = path.resolve(project);
+  const p = JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8'));
+  const shots = p.scenes.flatMap(s => s.shots);
+  const timingFile = path.join(dir, 'build', 'timing.json');
+  const timing = fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, 'utf8')) : null;
+  if (!timing && !stills && !sync && !thumb) { console.error('LỖI: chưa có build/timing.json, chạy voice.py trước'); process.exit(1); }
+  const frames = id => {
+    const tm = timing && timing.find(x => x.id === id);
+    if (!tm && !stills) throw new Error(`${id} không có trong timing.json, chạy lại voice.py`);
+    return tm ? Math.round(tm.end * 30) - Math.round(tm.start * 30) : 90;
+  };
+
+  const b = await loadPlaywright().chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+  const font = fs.readFileSync(path.join(__dirname, '..', 'assets', 'BeVietnamPro-ExtraBold.ttf')).toString('base64');
+  async function newPage() {
+    const pg = await b.newPage();
+    const errors = [];
+    pg.on('pageerror', e => errors.push(e.message));
+    await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="1920" height="1080"></canvas>`);
+    await pg.evaluate(() => document.fonts.load('40px BVP'));
+    await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
+    await pg.addScriptTag({ path: path.join(dir, 'scenes.js') });
+    if (errors.length) throw new Error('scenes.js lỗi: ' + errors.join('; '));
+    return pg;
+  }
+  const first = await newPage();
+  if (sync) {   // scenes.js dùng chapter()/shot() -> ghi lời, motion, sfx vào project.json
+    const chapters = await first.evaluate(() => CHAPTERS);
+    if (!chapters.length) throw new Error('scenes.js không dùng chapter()/shot(), không có gì để đồng bộ');
+    const cycle = ['zoom_in', 'zoom_out', 'zoom_in', 'pan_right', 'zoom_out', 'pan_left'];
+    const all = chapters.flatMap(c => c.shots);
+    all.forEach((s, i) => { s.motion = s.motion || cycle[i % cycle.length]; });
+    for (let i = 2; i < all.length; i++)
+      if (all[i].motion === all[i - 1].motion && all[i].motion === all[i - 2].motion)
+        all[i - 1].motion = all[i].motion === 'zoom_out' ? 'zoom_in' : 'zoom_out';
+    p.scenes = chapters;
+    fs.writeFileSync(path.join(dir, 'project.json'), JSON.stringify(p, null, 1));
+    console.log(`XONG: ${chapters.length} chương, ${all.length} shot -> project.json`);
+    return b.close();
+  }
+  const have = await first.evaluate(() => Object.keys(SCENES));
+  if (thumb) {   // cảnh SCENES.thumb -> out/thumbnail.jpg 1280x720
+    if (!have.includes('thumb')) throw new Error('scenes.js chưa có SCENES.thumb');
+    const url = await first.evaluate(() => frame('thumb', 'zoom_in', 0, 1));
+    fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
+    const out = path.join(dir, 'out', 'thumbnail.jpg');
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', '-', '-vf', 'scale=1280:720', '-q:v', '2', out],
+      { input: Buffer.from(url.split(',')[1], 'base64') });
+    console.log(`XONG: ${out}`);
+    return b.close();
+  }
+  const missing = shots.filter(s => !have.includes(s.id)).map(s => s.id);
+  if (missing.length) throw new Error('scenes.js thiếu cảnh cho shot: ' + missing.join(', '));
+
+  let queue = shots.filter(s => !only.length || only.includes(s.id));
+  // dấu vân tay từng clip (hàm vẽ + máy quay) để --changed biết cảnh nào đã đổi
+  const code = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(
+    ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit].join('|')])));
+  const mark = s => crypto.createHash('sha1').update(code[s.id] + '|' + (s.motion || 'zoom_in')).digest('hex');
+  const markFile = s => path.join(dir, 'clips', `${s.id}.json`);
+  if (changed && !stills) {
+    queue = queue.filter(s => {
+      if (!fs.existsSync(path.join(dir, 'clips', `${s.id}.mp4`)) || !fs.existsSync(markFile(s))) return true;
+      const old = JSON.parse(fs.readFileSync(markFile(s), 'utf8'));
+      return old.key !== mark(s) || Math.abs(old.frames - frames(s.id)) > 2;
+    });
+    console.log(`${queue.length}/${shots.length} cảnh cần vẽ lại (sửa hàm dùng chung hoặc engine.js thì bỏ --changed)`);
+  }
+  const draw = (pg, s, i, n) => pg.evaluate(a => frame(...a), [s.id, s.motion || 'zoom_in', i / 30, n / 30])
+    .catch(e => { throw new Error(`shot ${s.id}: ${e.message.split('\n')[0]}`); })
+    .then(url => Buffer.from(url.split(',')[1], 'base64'));
+
+  if (stills) {
+    const out = path.join(dir, 'build', 'stills');
+    fs.rmSync(out, { recursive: true, force: true });
+    fs.mkdirSync(out, { recursive: true });
+    fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
+    for (let k = 0; k < queue.length; k++) {
+      const n = frames(queue[k].id);
+      fs.writeFileSync(path.join(out, String(k).padStart(4, '0') + '.jpg'), await draw(first, queue[k], Math.floor(n * 0.7), n));
+    }
+    for (let page = 0; page * 18 < queue.length; page++) {
+      const sheet = path.join(dir, 'out', `stills_${page + 1}.jpg`);
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-start_number', String(page * 18), '-i', path.join(out, '%04d.jpg'),
+        '-vf', 'scale=480:270,tile=3x6', '-frames:v', '1', '-update', '1', sheet]);
+      console.log('XONG:', sheet, `(shot ${queue[page * 18].id} → ${queue[Math.min(queue.length, page * 18 + 18) - 1].id}, trái sang phải, trên xuống)`);
+    }
+  } else {
+    fs.mkdirSync(path.join(dir, 'clips'), { recursive: true });
+    const total = queue.length;
+    const workers = Math.min(4, os.cpus().length, total);   // 0 khi không có gì đổi
+    await Promise.all([...Array(workers).keys()].map(async w => {
+      const pg = w ? await newPage() : first;
+      for (let s; (s = queue.shift());) {
+        const n = frames(s.id), out = path.join(dir, 'clips', `${s.id}.mp4`);
+        fs.rmSync(markFile(s), { force: true });
+        const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264',
+          '-crf', '17', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+        const closed = new Promise(r => ff.on('close', r));
+        for (let i = 0; i < n; i++) {
+          if (!ff.stdin.write(await draw(pg, s, i, n))) await new Promise(r => ff.stdin.once('drain', r));
+        }
+        ff.stdin.end();
+        if (await closed) throw new Error(`ffmpeg lỗi ở shot ${s.id}`);
+        fs.writeFileSync(markFile(s), JSON.stringify({ key: mark(s), frames: n }));
+      }
+    }));
+    console.log(`XONG: ${total} clip trong ${path.join(dir, 'clips')}`);
+  }
+  await b.close();
+})().catch(e => { console.error('LỖI:', e.message); process.exit(1); });

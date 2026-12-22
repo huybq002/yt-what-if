@@ -1,0 +1,8 @@
+# file sinh ra khi dựng video
+du-an/*/build/
+du-an/*/clips/
+du-an/*/out/
+__pycache__/
+node_modules/
+*.mp4
+*.skill

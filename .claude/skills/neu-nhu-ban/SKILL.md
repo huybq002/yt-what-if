@@ -1,0 +1,69 @@
+---
+name: neu-nhu-ban
+description: Dựng video kể chuyện hoạt hình vẽ bằng code, kiểu "Nếu như bạn..." / "Et si tu..." - ngôi thứ hai, một người kể chuyện, nhân vật riêng có cử động, chữ bật, phụ đề, hiệu ứng âm thanh, nhạc nền, ra file MP4 1920x1080, không cần công cụ tạo ảnh. Dùng skill này khi người dùng muốn làm video kể chuyện giả định, siêu năng lực, "thành phố có luật kỳ lạ", muốn video theo kiểu vẽ của "Đôi giày của ông", muốn làm video kiểu kênh TOI / @toi-histoire, hoặc đưa một ý tưởng / kịch bản và muốn thành video hoạt hình ngang, kể cả khi không nhắc tên skill.
+---
+
+# Nếu Như Bạn
+
+Video kể chuyện ngôi thứ hai, ngang 1920×1080. Người xem là nhân vật chính.
+**Hình vẽ bằng code** (hoạt hình phẳng, viền đậm): mỗi shot là một hàm JavaScript, nhân vật giống hệt nhau ở mọi
+cảnh và cử động được, không tốn tiền tạo ảnh.
+
+Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js và Playwright
+(`npm install playwright && npx playwright install chromium`; máy đã có Chromium thì không cài lại, hoặc đặt
+`CHROME_PATH`).
+
+**Nội dung phải là của mình.** Kênh tham khảo chỉ dùng để học cấu trúc và nhịp. Đặt nhân vật, tên, cốt truyện,
+thumbnail riêng.
+
+**Một người kể chuyện.** Nhân vật không thoại; diễn bằng nét mặt, động tác và biểu tượng cảm xúc. Lời đọc viết
+"Ông dặn bạn đừng tháo giày", không viết đối thoại đóng vai. Chỉ đổi khi người dùng yêu cầu.
+
+## Quy trình
+Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và ảnh tĩnh rẻ hơn dựng lại video.
+
+1. **Hỏi cho đủ:** chủ đề (hoặc để mình đề xuất), ngôn ngữ (mặc định tiếng Việt), độ dài.
+2. **Đóng gói trước:** đọc `references/kich-ban.md`. Đưa 3 ý tưởng kèm tiêu đề và mô tả thumbnail.
+3. **Kịch bản:** viết theo `references/kich-ban.md`, đưa người dùng duyệt.
+4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu (`project.json` + `scenes.js`).
+   Chia lời thành shot trong `project.json`: mỗi shot một câu hoặc nửa câu, `image` ghi ngắn gọn sẽ vẽ gì.
+5. **Giọng đọc:** `python scripts/voice.py <dự_án>`. Ghi mốc giờ từng shot vào `build/timing.json`.
+6. **Vẽ:** đọc `references/ve-bang-code.md`, viết `scenes.js` (một mục cho mỗi shot id). Chụp thử:
+   `node scripts/make_clips.js <dự_án> --stills` → `out/stills_*.jpg`. **Mở xem từng trang** và sửa cho đến khi
+   không còn đầu/chân bị cắt, chữ đè mặt, nhân vật bị che.
+7. **Xuất clip:** `node scripts/make_clips.js <dự_án>` (vẽ lại riêng vài shot: thêm id vào sau).
+8. **Dựng:** `python scripts/render.py <dự_án>` → `out/video.mp4`. `--draft` để xem nhanh ở 540p.
+9. **Kiểm tra:** `python scripts/qa.py <dự_án>`. Sửa hết `LỖI`, mở `out/contact_*.jpg`, và nhờ người dùng nghe
+   thử (bạn không nghe được âm thanh, nên đừng khẳng định giọng hay nhạc đã ổn).
+10. **Thumbnail và đăng:** theo `references/hinh-anh.md`. Kèm tiêu đề, mô tả, chương.
+
+Sửa lời hoặc sửa cảnh: chạy lại `--sync` (nếu dùng `shot()`), `voice.py`, rồi `make_clips.js <dự_án> --changed`
+và dựng. `voice.py` chỉ đọc lại chương có lời đổi; `--changed` chỉ vẽ cảnh mới, đã sửa hoặc đổi độ dài. Sửa hàm
+dùng chung (đạo cụ, `engine.js`) thì vẽ lại tất cả hoặc nêu `<id...>`. render.py từ chối clip lệch giọng đọc.
+
+**Video dài (trên 2 phút):** đừng viết `project.json` bằng tay. Trong `scenes.js` dùng `chapter(id, tên)` và
+`shot('lời kể', (t,d)=>{...}, {m, fx, lb, f, z, hit})`, rồi `node scripts/make_clips.js <dự_án> --sync` để ghi
+`project.json` trước bước 5. Đạo cụ và cảnh lặp lại viết thành hàm.
+Đo trên máy 4 nhân: video 50 giây mất khoảng một phút rưỡi cho bước 7-8; video 10 phút mất dưới 10 phút vẽ clip
+cộng 5 phút dựng. Giọng đọc tùy mạng (10 phút lời từng mất gần 20 phút). Chạy nền cả ba bước.
+
+## project.json
+`voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
+`music` (`"auto"` = nhạc nhẹ tự tổng hợp, đường dẫn file = nhạc của người dùng, `null` = không).
+Mỗi shot: `id`, `text`, `image`, `motion` (zoom_in zoom_out pan_left pan_right punch shake), `sfx`
+(pop whoosh ding boom, tùy chọn), `label` (1-4 từ bật to, tùy chọn). Số trong lời đọc viết thành chữ.
+
+## Ngưỡng tự kiểm
+- Shot trung bình ≤ 5,5 giây, không shot nào quá 8 giây; 30 giây đầu ≤ 3,5 giây.
+- Không quá hai shot liền cùng `motion`.
+- Mỗi shot có ít nhất một thứ chuyển động ngoài máy quay (nhân vật, đạo cụ, hiệu ứng).
+- Cứ 3-4 shot đổi cỡ cảnh: toàn, trung, cận mặt, cận đồ vật.
+- Âm lượng khoảng -14 LUFS.
+
+## Giới hạn, nói thật với người dùng
+Hình phẳng, ít chi tiết hơn tranh AI bóng bẩy của các kênh lớn. Điểm mạnh là đồng nhất, có cử động, miễn phí.
+Không hứa lượt xem hay "đẹp hơn kênh đối thủ". Video 15 phút cần khoảng 250-300 hàm cảnh, nên làm theo từng
+phần (mỗi phần 2-3 phút, xem stills rồi mới làm tiếp) và dùng lại hàm cảnh bằng tham số.
+
+Nếu người dùng muốn dùng ảnh AI thay cho vẽ: `python scripts/prompts.py <dự_án>`, lưu ảnh vào `images/<id>.png`,
+xem `references/hinh-anh.md`, rồi chạy từ bước 8 (xóa `scenes.js`).
