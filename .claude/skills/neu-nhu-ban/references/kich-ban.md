@@ -20,6 +20,21 @@ Tiêu đề ngôi "bạn". Thumbnail một tình huống duy nhất. Không đo�
 | Cao trào | đến 14:30 | Chỉ "bạn" cứu được, phải trả giá |
 | Lật + kết | cuối | Manh mối ghép lại thành bí mật; câu cuối gọi lại câu đầu |
 
+## Soát kịch bản trước khi vẽ
+Viết xong bản nháp thì đọc lại như người xem khó tính, đọc thành tiếng từng câu, và sửa hết các lỗi sau rồi mới vẽ:
+
+1. **Móc câu:** 30 giây đầu có một hình lạ và một câu hỏi chưa trả lời; mỗi shot ở đoạn này ngắn.
+2. **Nhân quả:** nối hai đoạn bằng "vì thế" hoặc "nhưng". Đoạn nào chỉ là danh sách "rồi... rồi..." thì cắt bớt.
+3. **Gài và trả:** liệt kê mọi thứ đoạn giữa và đoạn cuối dùng tới (thói quen, đồ vật, luật); thứ nào chưa được
+   gài ở đầu thì thêm vào. Thứ gì đã gài thì phải được dùng lại.
+4. **Luật của thế giới:** nói một lần, rõ; mọi việc về sau đúng luật. Kiểm thời gian, tuổi, ai biết điều gì.
+5. **Không giảng bài:** xóa câu rút ra bài học; để hành động và hình ảnh nói.
+6. **Cao trào:** nhân vật tự chọn bằng một hành động, mất một thứ cụ thể ("quên cú đẩy hôm thứ Bảy", không phải
+   "quên thêm lần nữa"), và quyết định dựa trên điều đã trải trong truyện.
+7. **Kết:** gọi lại hình hoặc câu mở đầu, rồi dừng; nhiều nhất một câu hỏi cho người xem.
+
+Ghi kịch bản ra `kich-ban.md` (mỗi chương một đoạn văn liền) để người dùng đọc như một câu chuyện.
+
 ## Giữ người xem
 - Mỗi 45-60 giây có một thay đổi: tin mới, người mới, đổi nơi, đảo tình thế.
 - Trước mỗi đoạn chậm, treo một câu hỏi.
