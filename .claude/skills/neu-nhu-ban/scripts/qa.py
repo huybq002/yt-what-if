@@ -32,18 +32,21 @@ dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", 
                                      "-of", "csv=p=0", str(video)]))
 if abs(dur - timing[-1]["end"]) > 0.5:
     errors.append(f"hình/tiếng lệch: video {dur:.1f}s, lời {timing[-1]['end']:.1f}s")
+tall = p.get("format") == "short"
+if tall and not 20 <= dur <= 30:
+    errors.append(f"short dài {dur:.1f}s, cần 20-30s")
 # contact sheet: đúng một khung cho mỗi shot (ở 70% thời lượng), 18 shot một trang
 tmp = d / "build" / "contact"
 shutil.rmtree(tmp, ignore_errors=True)
 tmp.mkdir(parents=True)
 for i, t in enumerate(timing):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t['start'] + (t['end'] - t['start']) * 0.7:.3f}",
-                    "-i", str(video), "-frames:v", "1", "-vf", "scale=480:270", str(tmp / f"{i:04d}.jpg")], check=True)
+                    "-i", str(video), "-frames:v", "1", "-vf", "scale=270:480" if tall else "scale=480:270", str(tmp / f"{i:04d}.jpg")], check=True)
 for old in (d / "out").glob("contact*.jpg"):
     old.unlink()
 for page in range(math.ceil(len(timing) / 18)):
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-start_number", str(page * 18), "-i", str(tmp / "%04d.jpg"),
-                    "-vf", "tile=3x6", "-frames:v", "1", "-update", "1",
+                    "-vf", "tile=6x3" if tall else "tile=3x6", "-frames:v", "1", "-update", "1",
                     str(d / "out" / f"contact_{page + 1}.jpg")], check=True)
 for w in warns:
     print("CẢNH BÁO:", w)

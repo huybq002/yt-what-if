@@ -219,6 +219,7 @@ function tint(color='rgba(30,10,60,.4)'){fillAll(color)}
 
 /* ---------- máy quay theo "motion" của shot ---------- */
 function camera(motion,t,d,sc){
+  if(cv.height>cv.width)return portrait(motion,t,d,sc);
   const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,600],hit=sc.hit||0;
   let z=1.02+.13*u,dx=0,sx=0,sy=0;
   if(motion==='zoom_out')z=1.16-.13*u;
@@ -228,7 +229,17 @@ function camera(motion,t,d,sc){
   g.translate(fx+dx+sx,fy+sy);g.scale(z*(sc.zoom||1),z*(sc.zoom||1));g.translate(-fx,-fy);
 }
 /* SCENES[id] = {draw(t,d), focus:[x,y], zoom:1, hit:giây va chạm} */
+/* short dọc 1080x1920: thế giới vẽ vẫn 1920x1080, máy quay chọn một khung đứng.
+   f:[x,y] = điểm giữa khung, z = độ phóng (mặc định 1.35 -> thấy rộng 800, cao 1420) */
+function portrait(motion,t,d,sc){
+  const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,640],hit=sc.hit||0;
+  let z=1+.08*u,dx=0,sx=0,sy=0;
+  if(motion==='zoom_out')z=1.08-.08*u;
+  else if(motion==='pan_left'||motion==='pan_right'){z=1.06;dx=(motion==='pan_left'?-1:1)*60*(1-2*u)}
+  else if(motion==='punch')z=1+.08*(1-(1-clamp(t/.22))**3)+.02*u;
+  else if(motion==='shake'){z=1.05;if(t>=hit){const a=30*Math.exp(-3.2*(t-hit));sx=a*Math.sin(t*67);sy=a*Math.cos(t*53)}}
+  g.translate(cv.width/2+sx,cv.height/2+sy);g.scale(z*(sc.zoom||1.35),z*(sc.zoom||1.35));g.translate(-fx+dx,-fy)}
 function frame(id,motion,t,d){
-  const sc=SCENES[id];g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+  const sc=SCENES[id];g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
   camera(motion,t,d,sc);sc.draw(t,d);g.restore();return cv.toDataURL('image/jpeg',.93);
 }

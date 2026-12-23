@@ -25,6 +25,8 @@ function loadPlaywright() {
   const dir = path.resolve(project);
   const p = JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8'));
   const shots = p.scenes.flatMap(s => s.shots);
+  const tall = p.format === 'short';   // short dọc 1080x1920
+  const [cw, ch] = tall ? [1080, 1920] : [1920, 1080];
   const timingFile = path.join(dir, 'build', 'timing.json');
   const timing = fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, 'utf8')) : null;
   if (!timing && !stills && !sync && !thumb) { console.error('LỖI: chưa có build/timing.json, chạy voice.py trước'); process.exit(1); }
@@ -41,9 +43,13 @@ function loadPlaywright() {
     const pg = await b.newPage();
     const errors = [];
     pg.on('pageerror', e => errors.push(e.message));
-    await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="1920" height="1080"></canvas>`);
+    await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="${cw}" height="${ch}"></canvas>`);
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
+    if (p.base) {   // mượn đạo cụ, nhân vật và cảnh của video dài; chương của nó không tính vào dự án này
+      await pg.addScriptTag({ path: path.resolve(dir, p.base) });
+      await pg.evaluate(() => { CHAPTERS.length = 0; });
+    }
     await pg.addScriptTag({ path: path.join(dir, 'scenes.js') });
     if (errors.length) throw new Error('scenes.js lỗi: ' + errors.join('; '));
     return pg;
@@ -107,7 +113,7 @@ function loadPlaywright() {
     for (let page = 0; page * 18 < queue.length; page++) {
       const sheet = path.join(dir, 'out', `stills_${page + 1}.jpg`);
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-start_number', String(page * 18), '-i', path.join(out, '%04d.jpg'),
-        '-vf', 'scale=480:270,tile=3x6', '-frames:v', '1', '-update', '1', sheet]);
+        '-vf', tall ? 'scale=270:480,tile=6x3' : 'scale=480:270,tile=3x6', '-frames:v', '1', '-update', '1', sheet]);
       console.log('XONG:', sheet, `(shot ${queue[page * 18].id} → ${queue[Math.min(queue.length, page * 18 + 18) - 1].id}, trái sang phải, trên xuống)`);
     }
   } else {

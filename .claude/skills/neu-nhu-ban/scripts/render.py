@@ -65,6 +65,7 @@ def camera(motion, t, dur):
 def render_shot(job):
     d, shot, tm, n_frames, size, ph, captions, out = job
     W, H = size
+    tall = H > W
     clip = d / "clips" / f"{shot['id']}.mp4"
     reader = None
     if clip.exists():
@@ -83,8 +84,8 @@ def render_shot(job):
         else:
             src = placeholder(shot, size)
         src = ImageOps.fit(src, (int(W * 1.25), int(H * 1.25)), Image.LANCZOS)
-    label = text_layer(shot["label"], H // 8, (255, 222, 40), W * 0.9) if shot.get("label") else None
-    caps = [(text_layer(t, H // 17, "white", W * 0.92), a - tm["start"]) for t, a in chunks(tm["words"])] \
+    label = text_layer(shot["label"], min(H // 8, W // 7), (255, 222, 40), W * 0.9) if shot.get("label") else None
+    caps = [(text_layer(t, min(H // 17, W // 13), "white", W * 0.92), a - tm["start"]) for t, a in chunks(tm["words"])] \
         if captions else []
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -115,7 +116,8 @@ def render_shot(job):
             if t >= a - 0.02:
                 cur = layer
         if cur:
-            img.paste(cur, ((W - cur.width) // 2, int(H * 0.88) - cur.height // 2), cur)
+            # short: giao diện YouTube che phần dưới, nên phụ đề đặt cao hơn
+            img.paste(cur, ((W - cur.width) // 2, int(H * (0.72 if tall else 0.88)) - cur.height // 2), cur)
         enc.stdin.write(img.tobytes())
     enc.stdin.close()
     if reader:
@@ -234,6 +236,8 @@ def main():
         if older:
             print(f"CẢNH BÁO: {older} clip vẽ trước lần sửa scenes.js cuối; vẽ lại nếu cảnh đó có đổi")
     size = (960, 540) if a.draft else (1920, 1080)
+    if p.get("format") == "short":
+        size = size[::-1]
     (d / "build" / "shots").mkdir(parents=True, exist_ok=True)
     (d / "out").mkdir(exist_ok=True)
     jobs = []
