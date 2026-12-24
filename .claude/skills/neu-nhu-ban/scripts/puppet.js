@@ -144,7 +144,8 @@ function puppet(x,y,s,o={}){
   if(o.shadow){LG.globalCompositeOperation='source-in';LG.fillStyle=o.shadow===true?'#2b1157':o.shadow;LG.fillRect(0,0,LAYER.width,LAYER.height)}
   else if(li){LG.globalCompositeOperation='source-atop';   // ánh sáng của bối cảnh nhuộm lên nhân vật
     if(li.wash){LG.fillStyle=li.wash;LG.fillRect(0,0,LAYER.width,LAYER.height)}
-    if(li.side){const p=M.transformPoint(new DOMPoint(x,y)),w=190*s*M.a,d=li.dir||1,q=LG.createLinearGradient(p.x-d*w,0,p.x+d*w,0);q.addColorStop(0,li.shade||'rgba(40,10,90,.13)');q.addColorStop(.5,'rgba(40,10,90,0)');q.addColorStop(1,li.side);LG.fillStyle=q;LG.fillRect(0,0,LAYER.width,LAYER.height)}}
+    if(li.side){const p=M.transformPoint(new DOMPoint(x,y)),w=114*s*M.a,d=li.dir||1,q=LG.createLinearGradient(p.x-d*w,0,p.x+d*w,0);q.addColorStop(0,li.shade||'rgba(40,10,90,.13)');q.addColorStop(.5,'rgba(40,10,90,0)');q.addColorStop(1,li.side);LG.globalAlpha*=.6;   // dừng ở mép đầu: tay vươn ra không ngả màu đèn quá mặt
+      LG.fillStyle=q;LG.fillRect(0,0,LAYER.width,LAYER.height);LG.globalAlpha=1}}
   LG.restore();
   if(o.shadow){g.save();place();g.translate(turn*12,-440-H2+br+(o.hdy||0)-tk*5);g.rotate((o.tilt||0)+Math.sin(t*1.6)*.022+tk*.025);g.scale(1.14,1.14*(1+tk*.012));INKC='#fff3c4';face(o,t);INKC=INK2;g.restore()}
   g=MAIN;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=o.alpha||1;g.filter=[o.blur&&`blur(${o.blur}px)`,o.halo&&'drop-shadow(0 0 14px rgba(255,150,70,.75))'].filter(Boolean).join(' ')||'none';g.drawImage(LAYER,0,0);g.restore();

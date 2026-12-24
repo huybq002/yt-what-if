@@ -43,3 +43,8 @@ Viết khác tài liệu của video dài, không chép lại:
 - Nhắc đặt **Video liên quan** trong YouTube Studio là video dài (đăng video dài trước, short sau). Đây là chỗ
   tạo liên kết bấm được; link dán trong mô tả short không bấm được.
 - Không mục ảnh bìa, không chương.
+
+## Hai lỗi hay gặp trong khung dọc
+- Đồ vật là mấu chốt câu chuyện (lon nước, cái khăn...) phải thấy ngay khi lướt qua: khi nhân vật cầm nó, thêm
+  `itemCo:2.1`. Cỡ mặc định bị bàn tay và phụ đề che mất.
+- Đừng dùng tay `point` ở cỡ `cận`: khung dọc hẹp, bàn tay bị cắt ở mép. Dùng `hip`, `chin` hoặc `hold`.
