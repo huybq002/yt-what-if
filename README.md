@@ -62,7 +62,16 @@ Người kể trong mẫu tiếng Anh có thể dùng **Qwen3-TTS** (Apache 2.0,
 pip install qwen-tts
 ```
 
-Giọng `edge` (đang dùng cho tiếng Việt) là đường không chính thức, chỉ nên nghe thử. Azure và ElevenLabs vẫn có sẵn nếu sau này
+Tiếng Việt đọc diễn cảm (giận, nghẹn, thì thầm, gọi to) bằng **qwen-viet** và **VieNeu**, chạy trên máy, không cần key:
+
+```bash
+pip install qwen-tts vieneu faster-whisper librosa
+```
+
+VieNeu ghi giấy phép Apache 2.0. Bản Qwen tiếng Việt do cộng đồng luyện, quyền dùng để kiếm tiền chưa rõ, xem
+`.claude/skills/neu-nhu-ban/references/giong-va-nhac.md`.
+
+Giọng `edge` là đường không chính thức, chỉ nên nghe thử. Azure và ElevenLabs vẫn có sẵn nếu sau này
 muốn trả phí, xem `references/giong-va-nhac.md`.
 
 Thử từng giọng trước khi đọc cả bài:

@@ -5,6 +5,8 @@
 |---|---|---|
 | `kokoro` (mẫu `--en` dùng sẵn) | **video tiếng Anh đăng kiếm tiền, miễn phí** | `pip install kokoro-onnx`; lần đầu tự tải khoảng 350 MB |
 | `qwen` | **người kể chuyện tiếng Anh**, diễn cảm, miễn phí | `pip install qwen-tts`; lần đầu tải khoảng 5 GB, cần 8 GB RAM |
+| `qwen-viet` | **tiếng Việt diễn cảm** (giận, nghẹn, thì thầm); quyền thương mại chưa rõ | `pip install qwen-tts vieneu faster-whisper`; tự tải khoảng 4,5 GB |
+| `vieneu` | **tiếng Việt, miễn phí, mã nguồn mở**, tự nhiên, ít diễn hơn | `pip install vieneu faster-whisper` |
 | `edge` | nghe thử, làm nháp | không cần gì |
 | `azure`, `elevenlabs` | người dùng muốn trả tiền để có giọng khác | key trong biến môi trường (xem dưới) |
 
@@ -17,9 +19,36 @@
   thầm); nam `am_michael`, `am_puck`, `am_fenrir` (C+), `bm_george`, `bm_fable` (C, Anh). Tránh các giọng hạng D, F.
 - Chỉnh được `rate` hoặc `speed`; `pitch` không có tác dụng. Muốn khác nhau thì chọn giọng khác.
 - Câu một, hai chữ đứng riêng dễ kém tự nhiên: viết câu thoại từ 3 chữ trở lên khi được, hoặc cho người dùng nghe câu đó.
-- Chưa có tiếng Việt. Video tiếng Việt vẫn nháp bằng edge; giọng Việt mã nguồn mở (VieNeu-TTS, bản ghi Apache 2.0) chưa nối vào.
+- Chưa có tiếng Việt: dùng `qwen-viet` hoặc `vieneu`.
 
-### Qwen (Qwen3-TTS, Apache 2.0)
+### Tiếng Việt diễn cảm: qwen-viet và vieneu
+Mỗi người nói chọn nguồn riêng, trộn được trong một video. `nguoi_ke` là người kể:
+```json
+"tts": "vieneu", "voice": "Alnilam",
+"voices": {"nguoi_ke": {"tts": "qwen-viet", "voice": "Alnilam", "kieu": "nói giọng ông già, khàn", "cam": "hóm", "cao": 215, "speed": 1.1},
+           "ong": {"voice": "Thiền Tâm Đức", "speed": 1.02},
+           "me":  {"voice": "Trúc Ly", "speed": 0.94},
+           "ban1":{"voice": "Hải Đăng", "cung": 3}}
+```
+- `kieu`: chất giọng cố định (chỉ qwen-viet). `cam`: cảm xúc mặc định. `speed`: tốc độ. `cung`: nâng/hạ giọng theo nửa cung (trẻ con +2 đến +3).
+  `cao`: độ cao thường ngày của giọng (Hz), để qwen-viet không đọc lần cao lần thấp như hai người.
+- **Cảm xúc từng câu:** `shot('...',canh(...),{who:'me',cam:'nghẹn'})`, hoặc gom ở cuối `scenes.js`:
+  `camxuc({'nghẹn':'c5_28 c7_05','gọi':'c6_09 c6_10'})`. Có: `vui hóm tò mò căng sợ giận buồn nghẹn ấm khẽ gọi`.
+  qwen-viet diễn theo chỉ dẫn; vieneu chỉ đổi tốc độ, độ cao, độ to nên khác biệt nhẹ hơn.
+- Chọn cảm xúc theo **điều người nói đang giấu**, không theo dấu câu. Đa số câu kể để mặc định; dành `nghẹn`, `gọi`, `khẽ` cho vài câu đắt.
+  Hai câu liền nhau của cùng người mà khác `cam` sẽ được đọc riêng.
+- Giọng người dùng đã chọn bằng tai: người kể Alnilam, ông Thiền Tâm Đức, bé gái Trúc Ly. Truyện mới có vai khác thì gửi file nghe thử
+  có đọc số từng giọng cho họ chọn, đừng tự khẳng định giọng hay.
+- Máy tự nghe lại từng câu (Whisper), đọc tối đa 4-5 lần, giữ lần đúng nhất. Dòng `NGHE LẠI CHƯA KHỚP` là câu cần xem: thường chỉ là
+  tiếng tượng thanh ngắn ("Tách."), còn lại thì đổi `hat` (số bất kỳ) của người nói hoặc viết lại câu.
+- Không GPU thì chậm: video 10 phút mất khoảng 1,5-2 giờ. Chạy nền hai nửa cùng lúc (cần 12 GB RAM):
+  `voice.py <dự_án> --phan 0/2` và `--phan 1/2`, xong chạy lại không có `--phan` để ghép. Đứt giữa chừng thì chạy lại, câu đã đọc còn giữ.
+  Câu bị báo `NGHE LẠI CHƯA KHỚP` hoặc nghe chưa ưng: `voice.py <dự_án> --lai c1_05 c2_30` đọc lại riêng các câu đó bằng lần đọc mới.
+- **Bản quyền.** VieNeu v3 Turbo: Apache 2.0, tác giả ghi tự luyện từ đầu. Qwen3-TTS gốc: Apache 2.0 nhưng **không có tiếng Việt**; bản tiếng
+  Việt ở đây do cộng đồng luyện (ShiniChien, ghi Apache 2.0 và "distillation"), tên giọng trùng tên giọng Gemini của Google nên nguồn dữ
+  liệu chưa rõ. Nói điều này với người dùng trước khi họ đăng kiếm tiền; muốn chắc hơn thì đổi người kể sang vieneu.
+
+### Tiếng Anh: qwen (Qwen3-TTS, Apache 2.0)
 Khai riêng cho người kể, các nhân vật vẫn dùng kokoro. Mỗi giọng trong `voices` có thể ghi `tts` riêng; `nguoi_ke` là người kể:
 
 ```json

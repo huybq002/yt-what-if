@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Đọc từng scene, gán mốc giờ cho từng shot -> build/voice.wav, build/timing.json.
-Nguồn giọng ở "tts" trong project.json: kokoro, qwen (miễn phí, tiếng Anh) | edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
+Nguồn giọng ở "tts" trong project.json (hoặc riêng từng người trong "voices"): kokoro, qwen (tiếng Anh) | qwen-viet, vieneu (tiếng Việt)
+| edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py. Người kể: "voices":{"nguoi_ke":{...}}.
   python voice.py <dự án>         đọc (chỉ đọc lại câu đã đổi)
-  python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay"""
-import hashlib, json, subprocess, sys, time
+  python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay
+  python voice.py <dự án> --phan 0/2   chỉ đọc nửa đầu số câu (chạy 0/2 và 1/2 cùng lúc cho nhanh), xong chạy lại không có --phan
+  python voice.py <dự án> --lai c1_05 c2_30   đọc lại các câu nghe chưa ưng bằng lần đọc mới (giọng máy: qwen-viet, vieneu)"""
+import hashlib, json, random, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 import tts
@@ -78,8 +81,9 @@ def units(p):
             if who and who not in p["voices"]:
                 sys.exit(f"LỖI: {s['id']}: chưa khai báo giọng '{who}' trong \"voices\"")
             last = out[-1] if out and out[-1]["scene"] == scene["id"] else None
-            if not last or last["who"] != who or last["shots"][-1].get("hold"):
-                last = {"id": f"{scene['id']}_{s['id']}", "scene": scene["id"], "who": who, "shots": []}
+            cam = s.get("cam")
+            if not last or last["who"] != who or last["shots"][-1].get("hold") or last["cam"] != cam:
+                last = {"id": f"{scene['id']}_{s['id']}", "scene": scene["id"], "who": who, "cam": cam, "shots": []}
                 out.append(last)
             last["shots"].append(s)
     return out
@@ -102,17 +106,20 @@ def read_one(job):
     cache.write_text(json.dumps({"key": key, "words": words}, ensure_ascii=False), encoding="utf-8")
 
 
-def main(project_dir, only_probe=False):
+def main(project_dir, only_probe=False, phan=None, lai=()):
     d, p = load(project_dir)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    dung = sorted({nguon_cua(p, voice_of(p, w)) for w in {s.get("who") for s in shots(p)}})
+    giongs = [voice_of(p, w) for w in dict.fromkeys([None, *(s.get("who") for s in shots(p))])]
+    dung = sorted({nguon_cua(p, v) for v in giongs})
     try:
         for n in dung:
             tts.kiem_tra_key(n)
     except tts.LoiCauHinh as e:
         sys.exit(f"LỖI: {e}")
     items, jobs = [], []
+    if la := set(lai) - {s["id"] for s in shots(p)}:
+        sys.exit(f"LỖI: --lai không thấy shot {sorted(la)}")
     for scene in units(p):
         text, spans = "", []
         for s in scene["shots"]:
@@ -121,27 +128,39 @@ def main(project_dir, only_probe=False):
             spans.append((start, len(text)))
         mp3, cache, voice = build / f"{scene['id']}.mp3", build / f"{scene['id']}.words.json", voice_of(p, scene.get("who"))
         nguon = nguon_cua(p, voice)
+        if scene.get("cam") and nguon in tts.TREN_MAY:
+            voice["cam"] = scene["cam"]
         key = cache_key(nguon, voice, text)
         items.append((scene, text, spans, mp3, cache))
         saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and mp3.exists() else {}
+        if any(s["id"] in lai for s in scene["shots"]):
+            voice = {**voice, "hat": random.randrange(10 ** 6), "lai": True}
+            saved = {}
         if saved.get("key") != key:   # lời không đổi thì không đọc lại
             jobs.append((nguon, scene["id"], text, voice, mp3, cache, key))
     if only_probe:
-        need = [voice_of(p, w) for w in [None, *p.get("voices", {})]]
+        need = giongs
     else:
-        need = [j[3] for j in jobs]
+        need = [j[3] for j in jobs if j[0] not in tts.TREN_MAY]
     need = list({v["voice"]: v for v in need}.values())
     bad = probe(d, p, need) if need else []
     if bad:
         report(bad, len(need))
         sys.exit(1)
     if only_probe:
-        return print(f"XONG: {len(need)} giọng ({", ".join(dung)}) đều đọc được")
+        return print(f"XONG: {len(need)} giọng ({', '.join(dung)}) đều đọc được")
+    if phan:
+        jobs = jobs[phan[0]::phan[1]]
+    if any(j[0] in tts.TREN_MAY for j in jobs):
+        import tts_viet
+        tts_viet.LUONG = max(1, tts_viet.LUONG // (phan[1] if phan else 1))
     try:
         with ThreadPoolExecutor(3) as ex:
             list(ex.map(read_one, jobs))
     except (tts.LoiCauHinh, RuntimeError) as e:
         sys.exit(f"LỖI: {e}. Các câu đã đọc được giữ lại; chạy --thu để biết giọng nào hỏng.")
+    if phan:
+        return print(f"XONG phần {phan[0]}/{phan[1]}: {len(jobs)} câu")
     (build / "tts.json").write_text(json.dumps({"tts": "edge" if "edge" in dung else ", ".join(dung)}))
     timing, wavs, t0 = [], [], 0.0
     for scene, text, spans, mp3, cache in items:
@@ -180,4 +199,11 @@ def main(project_dir, only_probe=False):
 
 
 if __name__ == "__main__":
-    main([a for a in sys.argv[1:] if a != "--thu"][0], "--thu" in sys.argv)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("project")
+    ap.add_argument("--thu", action="store_true")
+    ap.add_argument("--phan", help="vd 0/2")
+    ap.add_argument("--lai", nargs="+", default=[], metavar="SHOT")
+    a = ap.parse_args()
+    main(a.project, a.thu, tuple(map(int, a.phan.split("/"))) if a.phan else None, a.lai)

@@ -1,9 +1,11 @@
-"""Năm nguồn giọng đọc, cùng một cách gọi: doc(nguồn, lời, giọng, file_mp3) -> [(chữ, giây đầu, giây cuối)].
+"""Bảy nguồn giọng đọc, cùng một cách gọi: doc(nguồn, lời, giọng, file_mp3) -> [(chữ, giây đầu, giây cuối)].
 
   kokoro      miễn phí, mã nguồn mở (Apache 2.0), chạy ngay trên máy, không key: dùng được cho video kiếm tiền.
               Tiếng Anh. Lần đầu tải model khoảng 350 MB về ~/.cache/neu-nhu-ban.
-  qwen        miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, không key. Diễn cảm, nhận chỉ dẫn cách kể ("style").
+  qwen        tiếng Anh, miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, không key. Diễn cảm, nhận chỉ dẫn cách kể ("style").
               Chậm (khoảng 5 giây máy cho 1 giây tiếng) và nặng: lần đầu tải khoảng 5 GB, cần 8 GB RAM trống.
+  qwen-viet   tiếng Việt, miễn phí, chạy trên máy, DIỄN CẢM theo "cam" của từng cảnh. Quyền thương mại chưa rõ (xem giong-va-nhac.md).
+  vieneu      tiếng Việt, miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, đọc tự nhiên. Hai nguồn tiếng Việt nằm ở tts_viet.py.
   edge        miễn phí, không cần key, KHÔNG chính thức: chỉ để nghe thử, đừng dùng cho video kiếm tiền.
   azure       cùng tên giọng với edge, gói trả phí (S0). Biến môi trường AZURE_SPEECH_KEY, AZURE_SPEECH_REGION.
   elevenlabs  "voice" là voice_id. Biến môi trường ELEVENLABS_API_KEY.
@@ -17,7 +19,8 @@ import certifi
 if os.environ.get("SSL_CERT_FILE"):          # máy chạy sau proxy có CA riêng
     certifi.where = lambda: os.environ["SSL_CERT_FILE"]
 
-NGUON = ("kokoro", "qwen", "edge", "azure", "elevenlabs")
+NGUON = ("kokoro", "qwen", "qwen-viet", "vieneu", "edge", "azure", "elevenlabs")
+TREN_MAY = ("qwen-viet", "vieneu")      # tự kiểm từng câu, không cần gọi thử trước
 # giọng thay thế cùng tiếng, cùng giới khi một giọng hỏng 
 THAY = [["Ryan", "Aiden"], ["am_michael", "am_puck", "am_fenrir", "bm_george", "bm_fable"],
         ["af_heart", "af_bella", "bf_emma", "af_nicole", "af_sarah", "af_kore"],
@@ -41,7 +44,7 @@ def goi_y(giong):
 def kiem_tra_key(nguon):
     if nguon not in NGUON:
         raise LoiCauHinh(f"\"tts\" phải là một trong {NGUON}, đang là {nguon!r}")
-    can = {"kokoro": (), "qwen": (), "edge": (), "azure": ("AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"), "elevenlabs": ("ELEVENLABS_API_KEY",)}[nguon]
+    can = {"azure": ("AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"), "elevenlabs": ("ELEVENLABS_API_KEY",)}.get(nguon, ())
     thieu = [k for k in can if not os.environ.get(k)]
     if thieu:
         raise LoiCauHinh(f"tts \"{nguon}\" cần biến môi trường {', '.join(thieu)}. Đừng ghi key vào project.json.")
@@ -55,6 +58,12 @@ def kiem_tra_key(nguon):
             import qwen_tts  # noqa: F401
         except ImportError:
             raise LoiCauHinh("thiếu thư viện: pip install qwen-tts")
+    if nguon in TREN_MAY:
+        from importlib.util import find_spec
+        thieu = [t for m, t in (({"qwen-viet": "qwen_tts", "vieneu": "vieneu"}[nguon], {"qwen-viet": "qwen-tts", "vieneu": "vieneu"}[nguon]),
+                                ("faster_whisper", "faster-whisper"), ("sea_g2p", "sea-g2p")) if not find_spec(m)]
+        if thieu:
+            raise LoiCauHinh(f"thiếu thư viện: pip install {' '.join(thieu)}")
     if nguon == "azure":
         try:
             import azure.cognitiveservices.speech  # noqa: F401
@@ -63,6 +72,9 @@ def kiem_tra_key(nguon):
 
 
 def doc(nguon, loi, giong, mp3):
+    if nguon in TREN_MAY:
+        import tts_viet
+        return tts_viet.doc(nguon, loi, giong, mp3)
     return {"kokoro": _kokoro, "qwen": _qwen, "edge": _edge, "azure": _azure, "elevenlabs": _elevenlabs}[nguon](loi, giong, mp3)
 
 

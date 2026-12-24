@@ -11,7 +11,7 @@ cảnh và cử động được, không tốn tiền tạo ảnh.
 
 Cần: Python 3, `pip install edge-tts kokoro-onnx pillow numpy certifi`, ffmpeg, Node.js và Playwright
 (`npm install playwright && npx playwright install chromium`; máy đã có Chromium thì không cài lại, hoặc đặt
-`CHROME_PATH`).
+`CHROME_PATH`). Giọng Việt diễn cảm thì thêm `pip install qwen-tts vieneu faster-whisper librosa` (xem `references/giong-va-nhac.md`).
 
 **Nội dung phải là của mình.** Kênh tham khảo chỉ dùng để học cấu trúc và nhịp. Đặt nhân vật, tên, cốt truyện,
 thumbnail riêng.
@@ -29,7 +29,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
 3. **Kịch bản:** viết theo `references/kich-ban.md`, đưa người dùng duyệt.
 4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu 12 cảnh (`project.json` + `scenes.js`);
    thêm `--en` cho video tiếng Anh.
-   Viết lời và cảnh chung trong `scenes.js` bằng `chapter()`, `shot()`, `canh()`; khai giọng từng người ở `voices`
+   Viết lời và cảnh chung trong `scenes.js` bằng `chapter()`, `shot()`, `canh()`; khai giọng từng người ở `voices`, cảm xúc từng câu ở `cam`
    trong `project.json`; rồi `node scripts/make_clips.js <dự_án> --sync`.
    Chọn nhạc cho từng chương (`{nhac:'tò mò'}`) theo `references/giong-va-nhac.md`.
 5. **Giọng đọc:** `python scripts/voice.py <dự_án>` (thử giọng trước: thêm `--thu`). Ghi mốc giờ từng shot vào `build/timing.json`.
@@ -62,7 +62,7 @@ cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thư
 ## project.json
 `voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
 `music` (`"auto"` = nhạc tự tổng hợp theo cảm xúc, đường dẫn file = nhạc của người dùng, `null` = không),
-`tts` (`kokoro`, `qwen` miễn phí, tiếng Anh · `edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
+`tts` (tiếng Anh: `kokoro`, `qwen`, miễn phí · tiếng Việt: `qwen-viet` diễn cảm, `vieneu` mã nguồn mở · `edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
 Giọng và nhạc: `references/giong-va-nhac.md`.
 Tiếng động đặt đúng chữ, tiếng mưa nền, tắt nhạc: xem mục "Âm thanh" trong `references/dao-dien.md`.
 

@@ -35,7 +35,9 @@ if abs(dur - timing[-1]["end"]) > 0.5:
     errors.append(f"hình/tiếng lệch: video {dur:.1f}s, lời {timing[-1]['end']:.1f}s")
 nguon = d / "build" / "tts.json"
 nguon = json.loads(nguon.read_text())["tts"] if nguon.exists() else "edge"
-if nguon == "edge":
+if "qwen-viet" in nguon:
+    warns.append("giọng qwen-viet là bản cộng đồng, quyền thương mại chưa rõ: nói với người dùng trước khi đăng kiếm tiền")
+if "edge" in nguon:
     warns.append('giọng đọc từ edge (không chính thức): chỉ để nghe thử, chưa nên đăng kiếm tiền. '
                  'Tiếng Anh thì đổi "tts" sang kokoro (miễn phí, mã nguồn mở)')
 if p.get("music") == "auto" or isinstance(p.get("music"), dict):

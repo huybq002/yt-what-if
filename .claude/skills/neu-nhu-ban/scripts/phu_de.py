@@ -48,6 +48,7 @@ for tieng, cau in ban.items():
             print(f"CẢNH BÁO {tieng} {s['id']}: dòng dài hơn {DONG} ký tự: {t}")
         ra.append(f"{i+1}\n{gio(dau[i])} --> {gio(cuoi)}\n{khoi}\n")
     out = d / 'out' / f"phu-de-{tieng}.srt"
+    out.parent.mkdir(exist_ok=True)
     out.write_text('\n'.join(ra), encoding='utf-8')
     print('XONG:', out, len(ra), 'câu')
 for c in p['scenes']:

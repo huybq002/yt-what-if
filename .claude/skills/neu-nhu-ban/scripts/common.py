@@ -4,6 +4,7 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake")
 CAM_XUC = ("vui", "tò mò", "căng", "buồn", "ấm", "im")   # nhạc nền, xem nhac.py
+CAM_DOC = ("vui", "hóm", "tò mò", "căng", "sợ", "giận", "buồn", "nghẹn", "ấm", "khẽ", "gọi")   # cách đọc, xem tts_viet.py
 SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "sam")
 SFX_PART = re.compile(r"(\w+)(?:@(sau)?(\d+(?:\.\d+)?)(s?))?(?:\*(\d*\.?\d+))?")   # "huyt1@4+cop@1.2s*0.5+let@sau0.2"
 
@@ -33,6 +34,8 @@ def load(project_dir):
             seen.add(s["id"])
             if s.get("motion", "zoom_in") not in MOTIONS:
                 sys.exit(f"LỖI: {s['id']}: motion phải là một trong {MOTIONS}")
+            if s.get("cam") and s["cam"] not in CAM_DOC:
+                sys.exit(f"LỖI: {s['id']}: cam phải là một trong {CAM_DOC}")
             if s.get("sfx") and not sfx_ok(s["sfx"]):
                 sys.exit(f"LỖI: {s['id']}: sfx {s['sfx']} sai; tiếng có sẵn: {SFX}, cách viết xem dao-dien.md")
     return d, p
