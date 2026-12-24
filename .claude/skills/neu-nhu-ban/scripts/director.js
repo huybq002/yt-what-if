@@ -8,7 +8,7 @@ const VAI={
   bo:{coat:'#3f78c8',pants:'#3a3550',hair:'#3b2433',hairStyle:'part',top:'plaid',tie:'#7fb0ee',stache:'#3b2433',h:2.05,tall:70},
   ong:{coat:'#a86a3c',pants:'#5a5470',hair:'#d9d3e6',hairStyle:'bald',glasses:'#2a2140',stache:'#d9d3e6',top:'vest',tie:'#fff1d6',h:1.8,tall:30},
   ba:{coat:'#8a5fc0',pants:'#5a4a70',hair:'#d9d3e6',hairStyle:'bun',glasses:'#7a3f5f',top:'dots',tie:'#e9d5ff',h:1.72,tall:20},
-  thay:{coat:'#3d7a5b',hair:'#5a5470',hairStyle:'bald',glasses:'#2a2140',stache:'#5a5470',top:'shirt',h:2.05,tall:70},
+  thay:{coat:'#3d7a5b',hair:'#4a2c1f',hairStyle:'part',glasses:'#c0562b',top:'shirt',tie:'#e5484d',h:2.05,tall:70},   // không ria, có tóc: khỏi lẫn với ông
   co:{coat:'#2f9a94',pants:'#3a3550',hair:'#2f2440',hairStyle:'long',glasses:'#c0392b',top:'shirt',tie:'#ffd23f',h:1.95,tall:60},
   ban1:{coat:'#8a4fc0',hair:'#3a2030',hairStyle:'spiky',top:'stripe',tie:'#ffd23f',h:1.5},
   ban2:{coat:'#e8743b',hair:'#6b3a1f',hairStyle:'pony',top:'dots',tie:'#ffe2b8',h:1.48},

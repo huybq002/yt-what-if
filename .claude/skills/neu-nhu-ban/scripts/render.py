@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Dựng out/video.mp4 từ project.json + build/timing.json + images/ (hoặc clips/)."""
-import argparse, json, math, os, random, subprocess, wave
+import argparse, json, math, os, random, re, subprocess, wave
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from common import SKILL, load, shots
+from common import SFX_PART, SKILL, load, shots
 
 FPS = 30
 FONT = str(SKILL / "assets" / "BeVietnamPro-ExtraBold.ttf")
@@ -128,6 +128,9 @@ def render_shot(job):
     return out
 
 
+HUYT = {"1": 1318.5, "2": 1568.0, "3": 1174.7, "4": 1046.5}   # mi - sol - rê, rồi đô khép câu
+
+
 def effect(name, sr=48000):
     rnd = np.random.default_rng(1)
     if name == "pop":
@@ -139,6 +142,32 @@ def effect(name, sr=48000):
     if name == "boom":
         t = np.arange(int(sr * 0.6)) / sr
         return 0.7 * np.sin(2 * np.pi * (85 * t - 40 * t * t)) * np.exp(-t * 6)
+    if name.startswith("huyt") and name[4:] in HUYT:   # huýt sáo: lướt vào nốt, rung nhẹ, có hơi thở
+        f, dur = HUYT[name[4:]], 0.62 if name == "huyt4" else 0.42
+        t = np.arange(int(sr * dur)) / sr
+        freq = f * (1 - 0.07 * np.exp(-t * 28)) * (1 + 0.008 * np.sin(2 * np.pi * 5.8 * t) * np.minimum(1, t / 0.2))
+        ph = 2 * np.pi * np.cumsum(freq) / sr
+        env = np.minimum(1, t / 0.035) * np.minimum(1, (dur - t) / 0.12)
+        air = np.diff(rnd.standard_normal(len(t) + 1)) * 0.025
+        return 0.55 * env * (np.sin(ph) + 0.07 * np.sin(2 * ph) + air)
+    if name == "cop":     # gót giày nện xuống sàn
+        t = np.arange(int(sr * 0.16)) / sr
+        return 0.9 * np.sin(2 * np.pi * (150 * t - 180 * t * t)) * np.exp(-t * 32) + 0.15 * rnd.standard_normal(len(t)) * np.exp(-t * 130)
+    if name == "let":     # dép lê quẹt sàn
+        t = np.arange(int(sr * 0.3)) / sr
+        return 0.5 * np.convolve(rnd.standard_normal(len(t)), np.ones(5) / 5, "same") * np.sin(np.pi * t / t[-1]) ** 1.5
+    if name == "tach":    # công tắc, đèn pin
+        t = np.arange(int(sr * 0.05)) / sr
+        return 0.8 * rnd.standard_normal(len(t)) * np.exp(-t * 220) + 0.4 * np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 120)
+    if name == "ket":     # giày cót két, cửa
+        t = np.arange(int(sr * 0.24)) / sr
+        ph = 2 * np.pi * np.cumsum(620 + 380 * np.sin(np.pi * t / t[-1])) / sr
+        return 0.22 * np.sign(np.sin(ph)) * np.abs(np.sin(2 * np.pi * 38 * t)) * np.sin(np.pi * t / t[-1])
+    if name == "sam":     # sấm xa
+        t = np.arange(int(sr * 1.8)) / sr
+        return 4.5 * np.convolve(rnd.standard_normal(len(t)), np.hanning(180) / 90, "same") * np.minimum(1, t / 0.08) * np.exp(-t * 2.2)
+    if name != "whoosh":
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2
@@ -170,6 +199,42 @@ def bed_music(path, sr=48000, bpm=96):
         w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
 
 
+def ramp(timing, value, n, sr, fade):
+    """Mức âm lượng theo từng shot, chuyển mềm trong `fade` giây."""
+    env = np.zeros(n, np.float32)
+    for tm in timing:
+        env[int(tm["start"] * sr):int(tm["end"] * sr)] = value(tm["id"])
+    if timing:
+        env[int(timing[-1]["end"] * sr):] = value(timing[-1]["id"])
+    k = int(fade * sr)
+    c = np.cumsum(np.concatenate([np.full(k, env[0]), env, np.full(k, env[-1])]), dtype=np.float64)
+    return ((c[k:] - c[:-k]) / k)[k // 2:k // 2 + n].astype(np.float32)
+
+
+def ambience(timing, by_id, n, sr):
+    """Nền tiếng mưa cho những shot có amb:'mua' (số sau dấu * là độ to)."""
+    def level(i):
+        a = by_id[i].get("amb") or ""
+        if a and a.split("*")[0] != "mua":
+            raise SystemExit(f"LỖI: không có tiếng nền '{a}' (có: mua)")
+        return float(a.split("*")[1]) if "*" in a else float(bool(a))
+    env = ramp(timing, level, n, sr, 0.8)
+    if not env.any():
+        return 0
+    rnd = np.random.default_rng(7)
+    x = rnd.standard_normal(sr * 11).astype(np.float32)
+    soft = np.convolve(x, np.ones(6) / 6, "same") - np.convolve(x, np.ones(90) / 90, "same")
+    drops = np.zeros_like(x)
+    for i in rnd.integers(0, len(x) - 900, 700):   # giọt rơi gần
+        t = np.arange(900) / sr
+        drops[i:i + 900] += rnd.uniform(.1, .5) * np.sin(2 * np.pi * rnd.uniform(1500, 4200) * t) * np.exp(-t * 260)
+    loop = soft * 0.05 + drops * 0.05
+    k = sr   # nối vòng không nghe thấy mối
+    w = np.linspace(0, 1, k, dtype=np.float32)
+    loop = np.concatenate([loop[:k] * w ** .5 + loop[-k:] * (1 - w) ** .5, loop[k:-k]])
+    return np.resize(loop, n) * env
+
+
 def mix(d, p, timing):
     build, sr = d / "build", 48000
     with wave.open(str(build / "voice.wav")) as w:
@@ -178,11 +243,24 @@ def mix(d, p, timing):
     by_id = {s["id"]: s for s in shots(p)}
     for tm in timing:
         name = by_id[tm["id"]].get("sfx")
-        if name:
-            e = effect(name) * 0.6
-            a = int(tm["start"] * sr)
+        for part in filter(None, (name or "").replace(" ", "").split("+")):   # "huyt1@4+cop@1.2s*0.5"
+            m = SFX_PART.fullmatch(part)
+            if not m:
+                raise SystemExit(f"LỖI: không đọc được tiếng '{part}' ở {tm['id']}")
+            at = 0.0
+            ws = tm.get("words", [])
+            if m[2]:     # sau khi đọc hết câu
+                at = (ws[-1][2] - tm["start"] if ws else 0) + float(m[3])
+            elif m[4]:   # giây tính từ đầu shot
+                at = float(m[3])
+            elif m[3]:   # lúc đọc tới chữ thứ n
+                k = int(float(m[3])) - 1
+                at = ws[k][1] - tm["start"] if k < len(ws) else (tm["end"] - tm["start"]) * 0.45
+            e = effect(m[1]) * 0.6 * float(m[5] or 1)
+            a = int((tm["start"] + at) * sr)
             n = min(len(e), len(track) - a)
             track[a:a + n] += e[:n]
+    track += ambience(timing, by_id, len(track), sr)
     with wave.open(str(build / "dry.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
         w.writeframes((np.clip(track, -1, 1) * 32767).astype(np.int16).tobytes())
@@ -192,6 +270,14 @@ def mix(d, p, timing):
         bed_music(music)
     elif p.get("music"):
         music = d / p["music"]
+    if music and any("music" in s for s in by_id.values()):   # mu:0 tắt nhạc, mu:.5 nhạc nhỏ; chuyển mềm 1,5 giây
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(music), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"],
+                             check=True, capture_output=True).stdout
+        full = np.resize(np.frombuffer(raw, np.float32), len(track)) * ramp(timing, lambda i: float(by_id[i].get("music", 1)), len(track), sr, 1.5)
+        music = build / "music_full.wav"
+        with wave.open(str(music), "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(full, -1, 1) * 32767).astype(np.int16).tobytes())
     out = build / "mix.wav"
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(build / "dry.wav")]
     if music:   # nhạc tự hạ xuống khi có giọng đọc

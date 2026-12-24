@@ -54,6 +54,8 @@ cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thư
 ## project.json
 `voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
 `music` (`"auto"` = nhạc nhẹ tự tổng hợp, đường dẫn file = nhạc của người dùng, `null` = không).
+Tiếng động đặt đúng chữ, tiếng mưa nền, tắt nhạc: xem mục "Âm thanh" trong `references/dao-dien.md`.
+
 Mỗi shot: `id`, `text`, `image`, `motion` (zoom_in zoom_out pan_left pan_right punch shake), `sfx`
 (pop whoosh ding boom, tùy chọn), `label` (1-4 từ bật to, tùy chọn). Số trong lời đọc viết thành chữ.
 
