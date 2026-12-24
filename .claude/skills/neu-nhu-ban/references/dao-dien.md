@@ -20,7 +20,7 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
   Thêm được `glasses`, `stache`, `tie` (màu).
 - **Nhịp** `'mặt/tay'`, hoặc `'mặt/tay trái+tay phải/hướng'` (hướng -1..1):
   - mặt: idle (tỉnh bơ, mặc định) open smug shock angry det sad cry happy smile doubt sleep touched
-  - tay: down hip up hold wave point shrug chin desk head cross
+  - tay: down hip up hold wave point shrug chin desk head cross tai (điện thoại áp tai, "down+tai") om (ôm người đứng bên trái, "om+hold")
   - `'@4:shock/up'` đổi đúng lúc đọc chữ thứ 4. Đặt vào chữ gây cười.
 - **Cầm đồ:** `{me:{nhip:['open/hold'],item:'điện thoại'}}`. Đồ: điện thoại, thư, tờ giấy, sách, cốc, đèn pin,
   chìa khóa, bánh, quà, hộp, ô, đồng hồ. Đồ khác: `ITEM['mây']=()=>{...}` vẽ quanh gốc (0,0), cao khoảng 100, viền `ink(8)`.
