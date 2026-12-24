@@ -7,6 +7,8 @@ Học cách làm; **truyện, nhân vật phụ, tên, thumbnail phải là củ
 ## Hình
 - **Nền 3D, nhân vật 2D.** Nền khối tròn, ánh sáng và bóng đổ thật, KHÔNG viền. Nhân vật phẳng, viền tím than
   `#210055` dày. Cận cảnh thì phông mờ.
+- **Khớp liền mạch:** không để lộ nét ở khuỷu tay, đầu gối, cổ tay, gốc ngón tay hay vai. Vẽ tay chân bằng `limb()`
+  (một ống cong liền), không ghép hai đoạn có viền riêng.
 - **Mặt:** mắt đặc màu tím than, mí ngang che nửa mắt, mày dày, miệng nhỏ. Mặt "tỉnh bơ" là mặc định; mắt mở to có
   đốm sáng chỉ dùng khi ngạc nhiên hoặc xúc động. Cái hài nằm ở mặt tỉnh trước chuyện vô lý.
 - **Không phụ đề, không chữ bật** (`"captions":false`, không `lb`). Chữ chỉ có trên đồ vật trong cảnh.
