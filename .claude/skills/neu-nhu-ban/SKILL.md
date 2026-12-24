@@ -6,7 +6,7 @@ description: Dựng video kể chuyện hoạt hình vẽ bằng code, kiểu "N
 # Nếu Như Bạn
 
 Video kể chuyện ngôi thứ hai, ngang 1920×1080. Người xem là nhân vật chính.
-**Hình vẽ bằng code** (hoạt hình phẳng, viền đậm): mỗi shot là một hàm JavaScript, nhân vật giống hệt nhau ở mọi
+**Hình vẽ bằng code** (nền 3D, nhân vật 2D viền đậm): mỗi shot là một hàm JavaScript, nhân vật giống hệt nhau ở mọi
 cảnh và cử động được, không tốn tiền tạo ảnh.
 
 Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js và Playwright
@@ -16,8 +16,9 @@ Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js v�
 **Nội dung phải là của mình.** Kênh tham khảo chỉ dùng để học cấu trúc và nhịp. Đặt nhân vật, tên, cốt truyện,
 thumbnail riêng.
 
-**Một người kể chuyện.** Nhân vật không thoại; diễn bằng nét mặt, động tác và biểu tượng cảm xúc. Lời đọc viết
-"Ông dặn bạn đừng tháo giày", không viết đối thoại đóng vai. Chỉ đổi khi người dùng yêu cầu.
+**Kiểu mặc định: `references/kieu-toi.md`, đọc trước khi viết và vẽ.** Nền 3D, nhân vật 2D viền tím than, đối thoại
+nhiều giọng, nhịp nhanh, không phụ đề. Nhân vật chính giữ đầu giọt nước, áo mưa vàng. Kiểu cũ (nền phẳng, một người
+kể, có phụ đề) vẫn chạy cho video cũ: `project.json` không có `"look":"stage"`.
 
 ## Quy trình
 Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và ảnh tĩnh rẻ hơn dựng lại video.

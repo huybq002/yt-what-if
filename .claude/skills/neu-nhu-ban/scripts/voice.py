@@ -17,9 +17,9 @@ def duration(path):
                                           "-of", "csv=p=0", str(path)]))
 
 
-async def speak(text, voice, rate, mp3):
+async def speak(text, voice, rate, pitch, mp3):
     words = []
-    com = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary",
+    com = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary",
                                proxy=os.environ.get("HTTPS_PROXY"))
     stream = com.stream()
     with open(mp3, "wb") as f:
@@ -35,12 +35,30 @@ async def speak(text, voice, rate, mp3):
     return words
 
 
+def units(p):
+    """Không khai báo "voices": mỗi chương đọc một lần. Có "voices": tách theo người nói."""
+    if not p.get("voices"):
+        return p["scenes"]
+    out = []
+    for scene in p["scenes"]:
+        for s in scene["shots"]:
+            who = s.get("who")
+            if who and who not in p["voices"]:
+                sys.exit(f"LỖI: {s['id']}: chưa khai báo giọng '{who}' trong \"voices\"")
+            last = out[-1] if out and out[-1]["scene"] == scene["id"] else None
+            if not last or last["who"] != who or last["shots"][-1].get("hold"):
+                last = {"id": f"{scene['id']}_{s['id']}", "scene": scene["id"], "who": who, "shots": []}
+                out.append(last)
+            last["shots"].append(s)
+    return out
+
+
 def main(project_dir):
     d, p = load(project_dir)
     build = d / "build"
     build.mkdir(exist_ok=True)
     timing, wavs, t0 = [], [], 0.0
-    for scene in p["scenes"]:
+    for scene in units(p):
         text, spans = "", []
         for s in scene["shots"]:
             start = len(text)
@@ -48,7 +66,10 @@ def main(project_dir):
             spans.append((start, len(text)))
         mp3 = build / f"{scene['id']}.mp3"
         cache = build / f"{scene['id']}.words.json"   # lời không đổi thì không đọc lại
-        key = hashlib.sha1(f"{p['voice']}|{p.get('rate', '+0%')}|{text}".encode()).hexdigest()
+        voice = {"voice": p["voice"], "rate": p.get("rate", "+0%"), "pitch": "+0Hz",
+                 **p.get("voices", {}).get(scene.get("who") or "", {})}
+        pitch = "" if voice["pitch"] == "+0Hz" else f"|{voice['pitch']}"
+        key = hashlib.sha1(f"{voice['voice']}|{voice['rate']}|{text}{pitch}".encode()).hexdigest()
         saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and mp3.exists() else {}
         if saved.get("key") == key:
             words = saved["words"]
@@ -56,7 +77,7 @@ def main(project_dir):
             cache.unlink(missing_ok=True)   # đứt giữa chừng thì mp3 dở, không được dùng lại
             for attempt in range(6):
                 try:
-                    words = asyncio.run(speak(text, p["voice"], p.get("rate", "+0%"), mp3))
+                    words = asyncio.run(speak(text, voice["voice"], voice["rate"], voice["pitch"], mp3))
                     break
                 except Exception as e:
                     if attempt == 5:
@@ -66,6 +87,8 @@ def main(project_dir):
             cache.write_text(json.dumps({"key": key, "words": words}, ensure_ascii=False), encoding="utf-8")
         wav = build / f"{scene['id']}.wav"
         length = duration(mp3) + GAP
+        if "who" in scene:   # đối thoại: cắt khoảng lặng cuối câu, chờ thêm "hold" giây nếu cần nhịp
+            length = words[-1][2] + 0.16 + scene["shots"][-1].get("hold", 0)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(mp3), "-af", "apad", "-t", f"{length:.3f}",
                         "-ar", "48000", "-ac", "1", str(wav)], check=True)
         length = duration(wav)

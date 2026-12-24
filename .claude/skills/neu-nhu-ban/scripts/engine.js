@@ -1,6 +1,6 @@
 /* Thư viện vẽ của skill neu-nhu-ban: hoạt hình phẳng, viền đậm, canvas 1920x1080.
    Dự án chỉ viết scenes.js (Object.assign(SCENES,{...}) và Object.assign(HERO,{...})). */
-const W=1920,H=1080,cv=document.getElementById('c'),g=cv.getContext('2d');
+const W=1920,H=1080,cv=document.getElementById('c');let g=cv.getContext('2d');
 const INK='#1a1730',TAU=Math.PI*2,SKIN='#fff6ea',TAN='#f4c9a0';
 const SCENES={};
 const HERO={head:'drop',coat:'#ffcc1a',shade:'#eaa200',pants:'#33569b',shoes:'sneaker',skin:SKIN};
@@ -11,8 +11,8 @@ const HERO={head:'drop',coat:'#ffcc1a',shade:'#eaa200',pants:'#33569b',shoes:'sn
 const CHAPTERS=[];
 function chapter(id,title){CHAPTERS.push({id,title,shots:[]})}
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
-  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.lb&&{label:o.lb})});
-  SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit}}
+  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold})});
+  SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who}}
 
 /* ---------- toán và nét cơ bản ---------- */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -241,5 +241,5 @@ function portrait(motion,t,d,sc){
   g.translate(cv.width/2+sx,cv.height/2+sy);g.scale(z*(sc.zoom||1.35),z*(sc.zoom||1.35));g.translate(-fx+dx,-fy)}
 function frame(id,motion,t,d){
   const sc=SCENES[id];g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
-  camera(motion,t,d,sc);sc.draw(t,d);g.restore();return cv.toDataURL('image/jpeg',.93);
+  if(typeof setTalk==='function')setTalk(sc.who,(window.WORDS||{})[id],t);camera(motion,t,d,sc);sc.draw(t,d);g.restore();return cv.toDataURL('image/jpeg',.93);
 }

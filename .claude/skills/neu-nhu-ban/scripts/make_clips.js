@@ -26,6 +26,7 @@ function loadPlaywright() {
   const p = JSON.parse(fs.readFileSync(path.join(dir, 'project.json'), 'utf8'));
   const shots = p.scenes.flatMap(s => s.shots);
   const tall = p.format === 'short';   // short dọc 1080x1920
+  const stage3d = p.look === 'stage';   // bối cảnh 3D + con rối 2D (stage.js, puppet.js)
   const [cw, ch] = tall ? [1080, 1920] : [1920, 1080];
   const timingFile = path.join(dir, 'build', 'timing.json');
   const timing = fs.existsSync(timingFile) ? JSON.parse(fs.readFileSync(timingFile, 'utf8')) : null;
@@ -37,7 +38,8 @@ function loadPlaywright() {
   };
 
   const b = await loadPlaywright().chromium.launch(
-    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+    { ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }),
+      ...(stage3d && { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }) });
   const font = fs.readFileSync(path.join(__dirname, '..', 'assets', 'BeVietnamPro-ExtraBold.ttf')).toString('base64');
   async function newPage() {
     const pg = await b.newPage();
@@ -46,6 +48,10 @@ function loadPlaywright() {
     await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="${cw}" height="${ch}"></canvas>`);
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
+    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js'])
+      await pg.addScriptTag({ path: path.join(__dirname, f) });
+    await pg.evaluate(([w, n]) => { window.WORDS = w; window.PLATE_N = n; },
+      [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([, a, b]) => [a - x.start, b - x.start])])), stills ? 5 : 18]);
     if (p.base) {   // mượn đạo cụ, nhân vật và cảnh của video dài; chương của nó không tính vào dự án này
       await pg.addScriptTag({ path: path.resolve(dir, p.base) });
       await pg.evaluate(() => { CHAPTERS.length = 0; });
@@ -86,7 +92,7 @@ function loadPlaywright() {
   let queue = shots.filter(s => !only.length || only.includes(s.id));
   // dấu vân tay từng clip (hàm vẽ + máy quay) để --changed biết cảnh nào đã đổi
   const code = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(
-    ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit].join('|')])));
+    ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit, ...(c.who ? [c.who] : [])].join('|')])));
   const mark = s => crypto.createHash('sha1').update(code[s.id] + '|' + (s.motion || 'zoom_in')).digest('hex');
   const markFile = s => path.join(dir, 'clips', `${s.id}.json`);
   if (changed && !stills) {
@@ -96,6 +102,29 @@ function loadPlaywright() {
       return old.key !== mark(s) || Math.abs(old.frames - frames(s.id)) > 2;
     });
     console.log(`${queue.length}/${shots.length} cảnh cần vẽ lại (sửa hàm dùng chung hoặc engine.js thì bỏ --changed)`);
+  }
+  // nền 3D vẽ một lần cho mỗi góc máy rồi cất ở build/plates; sửa nhân vật không phải vẽ lại nền
+  const plateDir = path.join(dir, 'build', 'plates'), busy = new Map();
+  const setsCode = stage3d ? ['stage.js', 'sets.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('') : '';
+  if (stage3d) fs.mkdirSync(plateDir, { recursive: true });
+  async function plates(pg, s, n) {
+    if (!stage3d) return;
+    const need = await pg.evaluate(([id, m, d]) => { window.PLATE_ASK = []; try { frame(id, m, d * 0.5, d); } finally { const q = window.PLATE_ASK; window.PLATE_ASK = null; return q; } },
+      [s.id, s.motion || 'zoom_in', n / 30]);
+    for (const [key, code] of need) {
+      const file = path.join(plateDir, crypto.createHash('sha1').update([key, code, setsCode, stills ? 5 : 18].join('|')).digest('hex') + '.jpg');
+      if (busy.has(file)) await busy.get(file);
+      if (!fs.existsSync(file)) {
+        let free; busy.set(file, new Promise(r => { free = r; }));
+        try {
+          const url = await pg.evaluate(k => { stage(...JSON.parse(k)); return PLATES.get(k).toDataURL('image/jpeg', 0.96); }, key);
+          fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+        } finally { free(); busy.delete(file); }
+      }
+      await pg.evaluate(async ([k, b64]) => { if (PLATES.has(k)) return; const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
+        PLATES.set(k, c); if (PLATES.size > 4) PLATES.delete(PLATES.keys().next().value); }, [key, fs.readFileSync(file).toString('base64')]);
+    }
   }
   const draw = (pg, s, i, n) => pg.evaluate(a => frame(...a), [s.id, s.motion || 'zoom_in', i / 30, n / 30])
     .catch(e => { throw new Error(`shot ${s.id}: ${e.message.split('\n')[0]}`); })
@@ -108,6 +137,7 @@ function loadPlaywright() {
     fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
     for (let k = 0; k < queue.length; k++) {
       const n = frames(queue[k].id);
+      await plates(first, queue[k], n);
       fs.writeFileSync(path.join(out, String(k).padStart(4, '0') + '.jpg'), await draw(first, queue[k], Math.floor(n * 0.7), n));
     }
     for (let page = 0; page * 18 < queue.length; page++) {
@@ -125,6 +155,7 @@ function loadPlaywright() {
       for (let s; (s = queue.shift());) {
         const n = frames(s.id), out = path.join(dir, 'clips', `${s.id}.mp4`);
         fs.rmSync(markFile(s), { force: true });
+        await plates(pg, s, n);
         const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', '30', '-i', '-', '-c:v', 'libx264',
           '-crf', '17', '-preset', 'fast', '-pix_fmt', 'yuv420p', out], { stdio: ['pipe', 'inherit', 'inherit'] });
         const closed = new Promise(r => ff.on('close', r));
