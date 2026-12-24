@@ -266,9 +266,9 @@ def mix(d, p, timing):
     if music:   # nhạc tự hạ xuống khi có giọng đọc
         cmd += ["-stream_loop", "-1", "-i", str(music), "-filter_complex",
                 "[0]asplit[v][k];[1]volume=0.25[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:release=400[duck];"
-                "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11"]
+                "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.84:level=0,aresample=48000"]
     else:
-        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
+        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.84:level=0,aresample=48000"]
     subprocess.run(cmd + ["-ar", "48000", "-ac", "2", str(out)], check=True)
     return out
 
