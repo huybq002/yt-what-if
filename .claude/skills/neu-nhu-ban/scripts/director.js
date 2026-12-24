@@ -26,7 +26,7 @@ const CO={'cận':1,'trung':1,'hai':2,'nhóm':3,'toàn':1,'qua vai':2,'vật':0}
 function _nhip(s,i){const m=/^(?:@(\d+):)?([^/]+)(?:\/([^/]+))?(?:\/(-?[\d.]+))?$/.exec(s);if(!m)throw new Error(`nhịp sai "${s}", mẫu đúng: 'shock/up' hoặc '@4:shock/hip+up/.5'`);
   const a=(m[3]||'down').split('+');if(!EXPR[m[2]])throw new Error(`không có mặt "${m[2]}"; có: ${Object.keys(EXPR).join(' ')}`);for(const q of a)if(!ARMS[q])throw new Error(`không có tay "${q}"; có: ${Object.keys(ARMS).join(' ')}`);
   return{chu:m[1]&&+m[1],expr:m[2],arms:a.length>1?a:a[0],turn:m[4]===undefined?null:+m[4]}}
-const _kt=v=>{const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
+const _kt=v=>{const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
 /* chỉ, vẫy, chống cằm viết một tên = MỘT tay, về phía nhân vật đang quay */
 const _tay=(a,turn)=>typeof a==='string'&&['point','wave','chin'].includes(a)?(turn>0?[a==='chin'?'down':'hip',a]:[a,a==='chin'?'down':'hip']):a;
 const _r=a=>a.map(x=>+x.toFixed(3));
@@ -63,6 +63,7 @@ function canh(ten,co,dan={},o={}){
       act(v,[p.x+(vao||0)*u*2.4,p.z,p.y||0],{...r,t:t,seed:p.id.length*.37,...beats(t,moc),...(u>0?{walk:t*9,turn:-Math.sign(vao)*.8}:{}),...(mo?{tilt:.03*Math.sin(t*1.7)}:{})});if(o.ban&&p===thu.at(-1))v.front()}
     if(!o.ban)v.front();
     if(co==='vật'){if(!ITEM[o.vat])throw new Error(`không có đồ vật "${o.vat}"; có: ${Object.keys(ITEM).join(', ')}`);const e=1+.35*Math.exp(-8*t)*Math.cos(20*t),nh=Math.sin(t*2)*.03;g.save();g.translate(960,560+Math.sin(t*2.2)*8);g.rotate(nh-.05*s);g.scale(5.2*e,5.2*e);g.shadowColor='rgba(30,0,70,.45)';g.shadowBlur=40;g.shadowOffsetY=30;g.beginPath();ITEM[o.vat](o.chu,t,1);g.restore()}
+    v.nguoi=thu.map(p=>({id:p.id,dau:v.at(p.x,p.kt.top+(o.ban?0:p.y||0)-.27*p.h,p.z),chan:v.at(p.x,p.y||0,p.z)}));   // chỗ đứng trên khung hình [x,y,điểm mỗi mét], cho hiệu ứng bám theo người
     if(o.them){g.beginPath();o.them(v,t,d)}};
   // dấu vân tay cho --changed: hàm nào cũng cùng mã nguồn nên phải ghi cả tham số
   ve.toString=()=>JSON.stringify([ten,co,st,ng,o])+String(o.them||'');ve.canh={ten,co,ids,nhip:Math.max(0,...ng.map(p=>p.ds.length)),mat:ng.map(p=>p.ds[0].expr).join()};return ve

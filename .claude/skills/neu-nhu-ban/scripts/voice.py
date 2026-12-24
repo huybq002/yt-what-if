@@ -128,6 +128,8 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
             spans.append((start, len(text)))
         mp3, cache, voice = build / f"{scene['id']}.mp3", build / f"{scene['id']}.words.json", voice_of(p, scene.get("who"))
         nguon = nguon_cua(p, voice)
+        if scene.get("cam") and nguon == "qwen":   # tiếng Anh: chỉ dẫn riêng cho câu này
+            voice["style"] = scene["cam"]
         if scene.get("cam") and nguon in tts.TREN_MAY:
             voice["cam"] = scene["cam"]
         key = cache_key(nguon, voice, text)

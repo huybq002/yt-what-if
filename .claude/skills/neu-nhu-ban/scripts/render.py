@@ -167,8 +167,16 @@ def effect(name, sr=48000):
     if name == "sam":     # sấm xa
         t = np.arange(int(sr * 1.8)) / sr
         return 4.5 * np.convolve(rnd.standard_normal(len(t)), np.hanning(180) / 90, "same") * np.minimum(1, t / 0.08) * np.exp(-t * 2.2)
+    if name == "chuongto" or name.startswith("chuong") and name[6:] in tuple("12345"):   # chuông đồng: 1 khẽ .. 5 rất to; chuongto: chuông trường thật
+        k = 5 if name == "chuongto" else int(name[6:])
+        f, dur = (330, 4.0) if name == "chuongto" else (1180 - 130 * k, .7 + .45 * k)
+        t = np.arange(int(sr * dur)) / sr
+        x = sum(a * np.sin(2 * np.pi * f * r * t * (1 + (i % 2) * .0011)) * np.exp(-t * q * 3.2 / dur)
+                for i, (r, a, q) in enumerate([(.5, .35 * (k > 2), .8), (1, .8, 1), (1.19, .45, 1.3), (1.5, .3, 1.6), (2, .6, 1.8), (2.67, .3, 2.6), (3.01, .25, 3.2), (4.17, .16, 4.5)]))
+        x += .3 * rnd.standard_normal(len(t)) * np.exp(-t * 300)
+        return (.13 + .085 * k) * x * np.minimum(1, (dur - t) / .15)
     if name != "whoosh":
-        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam)")
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam chuong1-5 chuongto)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2

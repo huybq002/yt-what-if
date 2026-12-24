@@ -58,6 +58,7 @@ Khai riêng cho người kể, các nhân vật vẫn dùng kokoro. Mỗi giọn
 ```
 
 - Giọng gốc tiếng Anh: `Ryan`, `Aiden`. `style` là chỉ dẫn cách kể, viết bằng tiếng Anh. Giữ một `style` cho cả phim để giọng đều.
+  Riêng câu quyết định của truyện thì thay bằng chỉ dẫn của câu đó: `shot('...',...,{who:'max',cam:'Soft, a small brave smile.'})`.
 - Chậm: khoảng 5 giây máy cho mỗi giây tiếng trên máy 4 nhân không có GPU. Chạy nền, câu đã đọc không đọc lại.
 - Model sinh ngẫu nhiên nên đôi khi đọc sai lời. Máy tự dò từng chữ (wav2vec2, Apache 2.0) và đọc lại tối đa bốn lần. Muốn bản
   đọc khác của một giọng: thêm `"seed":8`.

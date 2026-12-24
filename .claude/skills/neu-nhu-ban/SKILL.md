@@ -17,7 +17,8 @@ Cần: Python 3, `pip install edge-tts kokoro-onnx pillow numpy certifi`, ffmpeg
 thumbnail riêng.
 
 **Kiểu mặc định: đọc `references/kieu-toi.md` trước khi viết lời, `references/dao-dien.md` trước khi viết cảnh.** Nền 3D, nhân vật 2D viền tím than, đối thoại
-nhiều giọng, nhịp nhanh, không phụ đề. Nhân vật chính giữ đầu giọt nước, áo mưa vàng.
+nhiều giọng, nhịp nhanh, không phụ đề. Nhân vật chính chọn bằng `"nhan_vat"` trong `project.json`,
+mỗi kênh một người: `"giot"` (mặc định) đầu giọt nước, áo mưa vàng; `"hoi"` **kênh tiếng Anh**, da bạc hà, lọn tóc đỏ hình dấu hỏi, áo khoác đỏ.
 **Video tiếng Anh hoặc kênh quốc tế: đọc thêm `references/tieng-anh.md`.** Kiểu cũ (nền phẳng, một người
 kể, có phụ đề) vẫn chạy cho video cũ: `project.json` không có `"look":"stage"`.
 

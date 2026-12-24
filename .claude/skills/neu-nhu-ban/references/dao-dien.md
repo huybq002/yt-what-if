@@ -10,7 +10,7 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
 ```
 
 ## Chọn
-- **Nơi:** phòng ngủ · bếp · phòng khách · lớp học · sân trường · phố · công viên · cửa hàng. Thêm ` đêm` vào sau
+- **Nơi:** phòng ngủ · bếp · phòng khách · lớp học · sân trường · phố · công viên · cửa hàng · phòng kho (gạch, kệ thùng, chuông đồng). Thêm ` đêm` vào sau
   tên nào cũng được ('phố đêm').
 - **Cỡ:** `cận` (mặt) · `trung` (ngực trở lên) · `hai` (từ 2 người) · `nhóm` (3-4 người) · `toàn` (cả người, đổi nơi) ·
   `qua vai` (người nghe trước, người nói sau) · `vật` (một đồ vật, cần `{vat:'thư',chu:'chữ trên đồ'}`).
@@ -26,7 +26,8 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
   chìa khóa, bánh, quà, hộp, ô, đồng hồ. Đồ khác: `ITEM['mây']=()=>{...}` vẽ quanh gốc (0,0), cao khoảng 100, viền `ink(8)`.
 - **Tùy chọn cuối:** `{ban:1}` ngồi sau bàn ăn · `{dung:{board:'2 + 2 = ?'}}` chữ bảng lớp ·
   `{tien:false}` bỏ vật mờ ở góc · `{goc:1}` đứng chỗ khác trong phòng (0,1,2) ·
-  `{them:(v,t,d)=>{...}}` vẽ thêm hiệu ứng bằng `g` trên khung 1920×1080. Người đi vào khung: `{bo:{nhip:[...],vao:1}}`
+  `{them:(v,t,d)=>{...}}` vẽ thêm hiệu ứng bằng `g` trên khung 1920×1080;
+  `v.nguoi` cho biết từng người ở đâu trên khung (`[{id,dau:[x,y,điểm mỗi mét],chan:[x,y,..]}]`) để hiệu ứng bám theo, không đè mặt. Người đi vào khung: `{bo:{nhip:[...],vao:1}}`
   (1 từ phải, -1 từ trái).
 
 ## Đồ vật xuyên truyện và hiệu ứng khớp chữ
@@ -67,7 +68,8 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
   `fx:'cop@0.1s+let@0.45s*0.6'` (`*` là độ to). `huyt1@sau0.2` là 0,2 giây sau khi đọc hết câu
   (để tiếng không đè lời; hình dùng `sau(.2)`, và cho `hold` đủ dài để tiếng kêu hết). Số chữ phải khớp với `moc()` của hình, để tiếng và hình bật cùng lúc.
 - Tiếng có sẵn: `pop whoosh ding boom`, `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
-  `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `sam` (sấm xa).
+  `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `sam` (sấm xa),
+  `chuong1`-`chuong5` (chuông đồng, 1 khẽ đến 5 rất to), `chuongto` (chuông trường, ngân 4 giây).
 - `amb:'mua'` hoặc `amb:'mua*0.5'`: nền mưa cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
 - Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.

@@ -47,7 +47,7 @@ function loadPlaywright() {
     pg.on('pageerror', e => errors.push(e.message));
     await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="${cw}" height="${ch}"></canvas>`);
     await pg.evaluate(() => document.fonts.load('40px BVP'));
-    await pg.evaluate(([l, t]) => { window.LANG = l; window.TUOI = t; }, [p.lang || 'vi', p.tuoi || '']);
+    await pg.evaluate(([l, t, n]) => { window.LANG = l; window.TUOI = t; window.NHAN_VAT = n; }, [p.lang || 'vi', p.tuoi || '', p.nhan_vat || '']);
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
     if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
