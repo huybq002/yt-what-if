@@ -47,13 +47,14 @@ shot('Ai đấy?',(t,d)=>{const v=stage('phòng ngủ',{pos:[.6,1.25,2.9],look:[
   act(v,[.6,0],{id:'me',t,expr:'shock',turn:.6,arms:['down','point']})},{who:'me',hold:.3});
 ```
 
-- **Dùng bối cảnh có sẵn trước** (`scripts/sets.js`): 'phòng ngủ', 'phòng ngủ đêm', 'phố', 'lớp học' (`board:'chữ bảng'`),
-  'sân trường'. Bối cảnh mới phải dày như vậy: tường hai tầng màu có nẹp, sàn ván, ít nhất 12 món đồ, tranh có hình,
+- **Dùng bối cảnh có sẵn trước** (`scripts/sets.js`): 'phòng ngủ', 'bếp', 'phòng khách', 'phố', 'công viên',
+  'cửa hàng', 'lớp học' (`board:'chữ bảng'`), 'sân trường', thêm ' đêm' cho bản ban đêm. Bối cảnh mới phải dày như vậy: tường hai tầng màu có nẹp, sàn ván, ít nhất 12 món đồ, tranh có hình,
   cây hoặc hoa. Đồ có sẵn: `tree bush flowers fence lampPost plant pic shelf chair books lamp house cloud`.
   Hoa văn: `TEX.wood grass noise paper dots tiles brick stripe rug text draw`.
 - Ánh sáng: `sun`, `soft` (độ mềm bóng), `gobo:[[x,y,z,cỡ]]` (bóng tán lá), `points` (đèn), `bloom`, `vig`, `grade`.
   Đêm: đèn cam giữa phòng xanh tím.
 - Nền cất ở `build/plates`; sửa nhân vật hay lời thì không vẽ lại nền.
+- **Viết cảnh bằng `canh()` (`references/dao-dien.md`).** Phần dưới đây chỉ cần khi `canh()` không làm được.
 - `stage()` vẽ nền một lần cho mỗi góc máy. **Tham số của nó không được phụ thuộc `t`**, nếu không khung nào cũng
   vẽ lại. Dùng lại cùng góc máy cho cảnh đối đáp để nhanh hơn. `dof` .02-.05 toàn cảnh, .07-.09 cận mặt.
   `cast:[[x,z,cao]]` tạo bóng đổ dưới chân nhân vật.

@@ -1,0 +1,14 @@
+{
+ "title": "Nếu như bạn thuê được một con mưa?",
+ "voice": "vi-VN-NamMinhNeural",
+ "rate": "+34%",
+ "voices": {
+  "me": {"voice": "vi-VN-HoaiMyNeural", "rate": "+30%", "pitch": "+38Hz"},
+  "me_oi": {"voice": "vi-VN-HoaiMyNeural", "rate": "+26%", "pitch": "-14Hz"},
+  "chu": {"voice": "vi-VN-NamMinhNeural", "rate": "+22%", "pitch": "-24Hz"}
+ },
+ "look": "stage",
+ "captions": false,
+ "music": "auto",
+ "scenes": []
+}

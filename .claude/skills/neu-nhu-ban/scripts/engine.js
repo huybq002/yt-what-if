@@ -12,7 +12,9 @@ const CHAPTERS=[];
 function chapter(id,title){CHAPTERS.push({id,title,shots:[]})}
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
   c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold})});
-  SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who}}
+  SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
+/* giây đọc tới chữ thứ n (đếm từ 1) của cảnh đang vẽ; dùng trong them: if(t>=moc(4)) ... */
+const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SHOT.d*.45};
 
 /* ---------- toán và nét cơ bản ---------- */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -239,7 +241,8 @@ function portrait(motion,t,d,sc){
   else if(motion==='punch')z=1+.08*(1-(1-clamp(t/.22))**3)+.02*u;
   else if(motion==='shake'){z=1.05;if(t>=hit){const a=30*Math.exp(-3.2*(t-hit));sx=a*Math.sin(t*67);sy=a*Math.cos(t*53)}}
   g.translate(cv.width/2+sx,cv.height/2+sy);g.scale(z*(sc.zoom||1.35),z*(sc.zoom||1.35));g.translate(-fx+dx,-fy)}
+let SHOT={id:null,t:0,d:1};
 function frame(id,motion,t,d){
   const sc=SCENES[id];g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
-  if(typeof setTalk==='function')setTalk(sc.who,(window.WORDS||{})[id],t);camera(motion,t,d,sc);sc.draw(t,d);g.restore();return cv.toDataURL('image/jpeg',.93);
+  SHOT={id,t,d};if(typeof setTalk==='function')setTalk(sc.who,(window.WORDS||{})[id],t);camera(motion,t,d,sc);sc.draw(t,d);if(typeof drawAir==='function')drawAir(t);g.restore();return cv.toDataURL('image/jpeg',.93);
 }

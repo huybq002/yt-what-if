@@ -48,7 +48,7 @@ function loadPlaywright() {
     await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="${cw}" height="${ch}"></canvas>`);
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
-    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js'])
+    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
     await pg.evaluate(([w, n]) => { window.WORDS = w; window.PLATE_N = n; },
       [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([, a, b]) => [a - x.start, b - x.start])])), stills ? 5 : 18]);
@@ -86,14 +86,42 @@ function loadPlaywright() {
     console.log(`XONG: ${out}`);
     return b.close();
   }
+  if (stage3d) {   // luật dựng cảnh, tự soát để ai viết cảnh cũng ra cùng một chất lượng
+    const info = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).filter(([, c]) => c.draw.canh).map(([id, c]) => [id, { ...c.draw.canh, who: c.who }])));
+    const err = [], warn = [], q = shots.map(s => ({ id: s.id, giay: timing ? frames(s.id) / 30 : 0, ...info[s.id] }));
+    if (Object.keys(info).length) {
+      for (let i = 2; i < q.length; i++) {
+        if (q[i].co && q[i].co === q[i - 1].co && q[i].co === q[i - 2].co) err.push(`${q[i].id}: ba cảnh liền cùng cỡ "${q[i].co}", đổi một cảnh sang cỡ khác`);
+        if (q[i].mat && q[i].mat === q[i - 1].mat && q[i].mat === q[i - 2].mat) err.push(`${q[i].id}: ba cảnh liền cùng nét mặt "${q[i].mat}"`);
+      }
+      const im = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3 && s.nhip < 2), dai = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3);
+      if (dai.length > 4 && im.length > dai.length * .25) err.push(`${im.length}/${dai.length} cảnh trên 1,3 giây chỉ có một nhịp tư thế (tối đa 25%): ${im.slice(0, 12).map(s => s.id).join(' ')}`);
+      for (const s of q) if (s.who && s.ids && s.co !== 'vật' && !s.ids.includes(s.who)) warn.push(`${s.id}: "${s.who}" đang nói mà không có trong hình (chỉ nên khi cố ý quay người nghe)`);
+      for (const s of q) if (s.giay > 4.5) err.push(`${s.id}: dài ${s.giay.toFixed(1)} giây, tách câu thành hai cảnh`);
+      let day = 0; for (let i = 0; i < q.length; i++) { day = i && q[i].ten && q[i].ten === q[i - 1].ten ? day + 1 : 1; if (day === 13) warn.push(`${q[i].id}: 13 cảnh liền ở "${q[i].ten}", cho nhân vật đi chỗ khác, thêm {goc:1} hoặc xen cảnh nơi khác`); }
+      const tu = q.filter(s => !s.co).length; if (tu > q.length * .2) warn.push(`${tu}/${q.length} cảnh không dùng canh()`);
+      const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > 2.8) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa 2,8`);
+      const noi = q.filter(s => s.who).length / q.length; if (noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số cảnh, cần từ 50%`);
+      const gan = q.filter(s => ['cận', 'trung', 'qua vai'].includes(s.co)).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
+      const noiChon = new Set(q.map(s => s.ten).filter(Boolean)).size; if (q.length > 60 && noiChon < 4) err.push(`chỉ có ${noiChon} bối cảnh, video dài cần ít nhất 4`);
+      for (const w of warn) console.log('CẢNH BÁO:', w);
+      for (const e of err) console.log('LỖI:', e);
+      console.log(`Soát cảnh: ${err.length} lỗi, ${warn.length} cảnh báo`);
+      if (err.length && !stills && !args.includes('--force')) throw new Error('sửa các lỗi trên rồi chạy lại (chạy --stills để xem hình)');
+    }
+  }
   const missing = shots.filter(s => !have.includes(s.id)).map(s => s.id);
   if (missing.length) throw new Error('scenes.js thiếu cảnh cho shot: ' + missing.join(', '));
 
   let queue = shots.filter(s => !only.length || only.includes(s.id));
   // dấu vân tay từng clip (hàm vẽ + máy quay) để --changed biết cảnh nào đã đổi
+  const goc = fs.readFileSync(path.join(dir, 'scenes.js'), 'utf8').split('\n');   // kèm nguyên văn lệnh shot(): bắt được cả tham số của hàm tạo hiệu ứng
+  const dong = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(([id, c]) => [id, c.draw.canh ? c.dong : 0])));
+  const moi = Object.values(dong).filter(Boolean).sort((a, b) => a - b);
+  const nguon = id => dong[id] ? goc.slice(dong[id] - 1, Math.min(moi.find(x => x > dong[id]) ?? goc.length + 1, dong[id] + 40) - 1).filter(l => !/^\s*(\/\/|chapter\()/.test(l)).join('\n') : '';
   const code = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(
     ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit, ...(c.who ? [c.who] : [])].join('|')])));
-  const mark = s => crypto.createHash('sha1').update(code[s.id] + '|' + (s.motion || 'zoom_in')).digest('hex');
+  const mark = s => crypto.createHash('sha1').update(code[s.id] + nguon(s.id) + '|' + (s.motion || 'zoom_in')).digest('hex');
   const markFile = s => path.join(dir, 'clips', `${s.id}.json`);
   if (changed && !stills) {
     queue = queue.filter(s => {
