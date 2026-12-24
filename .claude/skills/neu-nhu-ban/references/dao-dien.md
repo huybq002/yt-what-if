@@ -61,3 +61,20 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
 1. Mặt có rõ không, có tay, đồ hay cây che mắt không? 2. Có đầu ai bị cắt không? 3. Nhìn ảnh không nghe lời có đoán
 được chuyện gì không? 4. Có giống ảnh ngay trước không? Ảnh nào sai thì sửa cảnh đó rồi chụp lại riêng nó
 (`--stills <id>`). Chụp mà không mở xem thì chưa tính là đã soát.
+
+## Âm thanh
+- `fx` nhận nhiều tiếng, mỗi tiếng đặt đúng chữ đang đọc hoặc đúng giây: `fx:'huyt1@4+huyt2@5+huyt3@6'` (chữ thứ 4, 5, 6),
+  `fx:'cop@0.1s+let@0.45s*0.6'` (`*` là độ to). `huyt1@sau0.2` là 0,2 giây sau khi đọc hết câu
+  (để tiếng không đè lời; hình dùng `sau(.2)`, và cho `hold` đủ dài để tiếng kêu hết). Số chữ phải khớp với `moc()` của hình, để tiếng và hình bật cùng lúc.
+- Tiếng có sẵn: `pop whoosh ding boom`, `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
+  `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `sam` (sấm xa).
+- `amb:'mua'` hoặc `amb:'mua*0.5'`: nền mưa cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
+- Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
+  chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.
+- Đồ vật hay âm thanh là linh hồn của truyện (tiếng huýt, tiếng bước chân) thì phải nghe thấy thật, không thay bằng `ding`.
+
+## Nhân vật không được lẫn nhau
+Hai người trong cùng một truyện phải khác nhau ít nhất hai thứ nhìn thấy ở cỡ 320 px: kiểu tóc, màu kính, ria, màu áo.
+Kiểm bằng cảnh cận cạnh nhau. Trùng thì đổi bằng `vai('thay',{hairStyle:'part',...})` ở đầu scenes.js.
+Ảnh bìa ban đêm: dùng bối cảnh riêng có `puppet:{}` để người sáng rõ trên nền tối; chữ có dấu (Ố, Ậ, Ă) phải cách mép trên
+ít nhất 60 px.

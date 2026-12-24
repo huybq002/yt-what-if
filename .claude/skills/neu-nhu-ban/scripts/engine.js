@@ -14,10 +14,13 @@ const BIEN={truong:'TRƯỜNG HOA NẮNG',cuahang:'TẠP HÓA NẮNG',...(window
 function bien(o){for(const k in o)if(!(k in BIEN))throw new Error(`không có biển "${k}"; có: ${Object.keys(BIEN).join(', ')}`);Object.assign(BIEN,o)}
 function chapter(id,title,o={}){CHAPTERS.push({id,title,...(o.nhac&&{nhac:o.nhac}),shots:[]})}   // {nhac:'vui'}: nhạc nền cả chương
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
-  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold}),...(o.nhac&&{nhac:o.nhac})});
+  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold}),...(o.nhac&&{nhac:o.nhac})});
   SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
 /* giây đọc tới chữ thứ n (đếm từ 1) của cảnh đang vẽ; dùng trong them: if(t>=moc(4)) ... */
 const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SHOT.d*.45};
+
+/* s giây sau khi đọc hết câu (đi cùng fx:'huyt1@sau0.2' và hold) */
+const sau=(s=0)=>{const w=(window.WORDS||{})[SHOT.id]||[];return (w.length?w.at(-1)[1]:SHOT.d*.5)+s};
 
 /* ---------- toán và nét cơ bản ---------- */
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
