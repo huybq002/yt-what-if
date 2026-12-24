@@ -51,3 +51,12 @@ không đủ; nội dung phải thật sự dành cho người lớn hơn:
 
 Kênh tiếng Anh nên tách khỏi kênh tiếng Việt. Tài liệu đăng (tiêu đề, mô tả, chương, bình luận ghim) viết tiếng Anh,
 kèm bản dịch tiếng Việt ngắn để người dùng duyệt.
+
+## Phụ đề Anh, Việt, Pháp (bắt buộc, cả video dài và short)
+Lời đã chốt và đọc xong thì dịch, viết `<dự_án>/dich/vi.json` và `dich/fr.json`: `{"a_01": "câu dịch", ...}`, đủ mọi shot.
+Short có `short/dich/` riêng. Chạy `python scripts/phu_de.py <dự_án>`: thiếu câu là `LỖI`; `CẢNH BÁO` ký tự/giây là
+khán giả đọc không kịp, rút gọn câu dịch rồi chạy lại cho đến khi hết (tiếng Pháp dài hơn tiếng Anh, thường phải cắt bớt).
+- Dịch ý và nhịp hài, không dịch từng chữ. Câu lặp lại trong phim (câu cài cắm) phải dịch **y hệt nhau** mọi lần.
+- Tiếng Việt: người kể gọi "bạn"; mẹ con xưng "mẹ/con"; bạn học "tớ/cậu"; học trò với thầy có "ạ". Tiếng Pháp: "tu", với thầy
+  và khách lạ là "vous/monsieur"; khoảng trắng không ngắt trước `? ! :`.
+- `dang-video.md` có thêm tiêu đề, mô tả, tên chương bằng tiếng Việt và tiếng Pháp để dán vào mục Phụ đề của YouTube Studio.
