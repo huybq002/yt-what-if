@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Đọc từng scene, gán mốc giờ cho từng shot -> build/voice.wav, build/timing.json.
-Nguồn giọng ở "tts" trong project.json: edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
+Nguồn giọng ở "tts" trong project.json: kokoro (miễn phí, tiếng Anh) | edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
   python voice.py <dự án>         đọc (chỉ đọc lại câu đã đổi)
   python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay"""
 import hashlib, json, subprocess, sys, time

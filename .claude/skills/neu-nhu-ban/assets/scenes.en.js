@@ -8,10 +8,10 @@ shot('Fifty-four.',canh('lớp học','trung',{me:['smug/hip','shock/up']},BOARD
 shot('Wrong. By two. Again.',canh('lớp học','hai',{thay:['idle/cross','angry/point'],me:['idle/down','sad/head']},BOARD),{who:'thay'});
 shot('So you press the watch.',canh('lớp học','vật',{},{vat:'đồng hồ',...BOARD}),{fx:'ding',hold:.3});
 shot('Seven times eight. Anyone?',canh('lớp học','cận',{thay:['idle/down','@4:doubt/point']},BOARD),{who:'thay',nhac:'vui'});
-shot('Fifty-six.',canh('lớp học','trung',{me:['idle/down','smug/hip']},BOARD),{who:'me',hold:.3});
+shot('Fifty-six, sir.',canh('lớp học','trung',{me:['idle/down','smug/hip']},BOARD),{who:'me',hold:.3});
 shot('Also, there is spinach in your teeth.',canh('lớp học','hai',{me:['smug/hip','@4:smile/point'],thay:['idle/cross','shock/up']},BOARD),{who:'me',hold:.5});
 shot('You just met me. How do you know my name?',canh('sân trường','qua vai',{me:'smug/down',ban2:['doubt/hip','@4:shock/up']}),{who:'ban2'});
-shot('Lucky guess. My ninth one.',canh('sân trường','cận',{me:['idle/down','@3:smug/shrug']}),{who:'me',hold:.5});
+shot('It was a lucky guess. My ninth one.',canh('sân trường','cận',{me:['idle/down','@3:smug/shrug']}),{who:'me',hold:.5});
 chapter('b','Home',{nhac:'ấm'});
 shot('But that night, Mom asks something strange.',canh('bếp đêm','toàn',{me:['open/hold','doubt/down'],me_oi:['idle/down','idle/cross']}));
 shot('Honey, why did you hug me twice today?',canh('bếp đêm','cận',{me_oi:['doubt/hip','@6:touched/chin']}),{who:'me_oi',hold:.3});

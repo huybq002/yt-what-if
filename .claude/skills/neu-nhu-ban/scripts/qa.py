@@ -36,8 +36,8 @@ if abs(dur - timing[-1]["end"]) > 0.5:
 nguon = d / "build" / "tts.json"
 nguon = json.loads(nguon.read_text())["tts"] if nguon.exists() else "edge"
 if nguon == "edge":
-    warns.append('giọng đọc từ edge (không chính thức): chỉ để nghe thử. Trước khi đăng video kiếm tiền, đổi "tts" sang '
-                 'azure hoặc elevenlabs bản trả phí')
+    warns.append('giọng đọc từ edge (không chính thức): chỉ để nghe thử, chưa nên đăng kiếm tiền. '
+                 'Tiếng Anh thì đổi "tts" sang kokoro (miễn phí, mã nguồn mở)')
 if p.get("music") == "auto" or isinstance(p.get("music"), dict):
     thieu = [c["id"] for c in p["scenes"] if not c.get("nhac")]
     if p.get("look") == "stage" and thieu:

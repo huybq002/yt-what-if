@@ -49,13 +49,15 @@ Mẫu có sẵn biển hiệu tiếng Anh, nhân vật 16 tuổi và bộ giọn
 
 ## Giọng đọc để đăng kiếm tiền
 
-Mặc định là giọng `edge`, chỉ nên dùng để nghe thử. Trước khi đăng, đặt `"tts":"azure"` hoặc `"tts":"elevenlabs"` trong
-`project.json` và để key trong biến môi trường (không ghi vào repo): `AZURE_SPEECH_KEY` cùng `AZURE_SPEECH_REGION`, hoặc
-`ELEVENLABS_API_KEY`. Azure cần thêm:
+Video tiếng Anh (`--en`) dùng sẵn **Kokoro**: miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, không cần key. Lần đầu máy tự
+tải khoảng 350 MB:
 
 ```bash
-pip install azure-cognitiveservices-speech
+pip install kokoro-onnx
 ```
+
+Giọng `edge` (đang dùng cho tiếng Việt) là đường không chính thức, chỉ nên nghe thử. Azure và ElevenLabs vẫn có sẵn nếu sau này
+muốn trả phí, xem `references/giong-va-nhac.md`.
 
 Thử từng giọng trước khi đọc cả bài:
 

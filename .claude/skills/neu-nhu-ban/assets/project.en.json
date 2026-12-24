@@ -2,14 +2,14 @@
  "title": "What If You Could Rewind 60 Seconds?",
  "lang": "en",
  "tuoi": "teen",
- "tts": "edge",
- "voice": "en-US-GuyNeural",
- "rate": "+12%",
+ "tts": "kokoro",
+ "voice": "am_michael",
+ "rate": "+8%",
  "voices": {
-  "me": {"voice": "en-US-BrianNeural", "rate": "+10%", "pitch": "+14Hz"},
-  "me_oi": {"voice": "en-US-AvaNeural", "rate": "+8%"},
-  "thay": {"voice": "en-US-ChristopherNeural", "rate": "+6%", "pitch": "-12Hz"},
-  "ban2": {"voice": "en-US-EmmaNeural", "rate": "+10%"}
+  "me": {"voice": "am_puck", "rate": "+8%"},
+  "me_oi": {"voice": "af_bella", "rate": "+4%"},
+  "thay": {"voice": "bm_george", "rate": "+4%"},
+  "ban2": {"voice": "af_heart", "rate": "+6%"}
  },
  "look": "stage",
  "captions": false,

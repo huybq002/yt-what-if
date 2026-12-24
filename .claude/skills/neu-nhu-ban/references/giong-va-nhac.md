@@ -3,13 +3,28 @@
 ## Giọng: `"tts"` trong project.json
 | tts | Dùng khi | Cần |
 |---|---|---|
-| `edge` (mặc định) | nghe thử, làm nháp | không cần gì |
-| `azure` | video đăng kiếm tiền | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `pip install azure-cognitiveservices-speech` |
-| `elevenlabs` | video đăng kiếm tiền, giọng diễn cảm hơn | `ELEVENLABS_API_KEY` |
+| `kokoro` (mẫu `--en` dùng sẵn) | **video tiếng Anh đăng kiếm tiền, miễn phí** | `pip install kokoro-onnx`; lần đầu tự tải khoảng 350 MB |
+| `edge` | nghe thử, làm nháp | không cần gì |
+| `azure`, `elevenlabs` | người dùng muốn trả tiền để có giọng khác | key trong biến môi trường (xem dưới) |
 
-**Edge là đường không chính thức**: Microsoft không có văn bản nào cho phép dùng cho video kiếm tiền. `qa.py` cảnh báo khi
-video còn dùng edge. Trước khi đăng, đổi sang azure hoặc elevenlabs **bản trả phí** (gói miễn phí có thể không kèm quyền
-thương mại; nhờ người dùng đọc điều khoản của gói họ mua).
+**Mặc định của người dùng: miễn phí và mã nguồn mở.** Đừng đề nghị dịch vụ trả phí trừ khi họ hỏi.
+
+### Kokoro
+- Model và bộ giọng Kokoro-82M: giấy phép **Apache 2.0**, trang gốc nói rõ dùng được cho sản phẩm thương mại
+  (huggingface.co/hexgrad/Kokoro-82M). Chạy trên máy, không key, không giới hạn số chữ. Bản ONNX: onnx-community, Apache 2.0.
+- Giọng nên dùng (hạng do tác giả model chấm): nữ `af_heart` (A), `af_bella` (A-), `bf_emma` (B-, Anh), `af_nicole` (B-, thì
+  thầm); nam `am_michael`, `am_puck`, `am_fenrir` (C+), `bm_george`, `bm_fable` (C, Anh). Tránh các giọng hạng D, F.
+- Chỉnh được `rate` hoặc `speed`; `pitch` không có tác dụng. Muốn khác nhau thì chọn giọng khác.
+- Câu một, hai chữ đứng riêng dễ kém tự nhiên: viết câu thoại từ 3 chữ trở lên khi được, hoặc cho người dùng nghe câu đó.
+- Chưa có tiếng Việt. Video tiếng Việt vẫn nháp bằng edge; giọng Việt mã nguồn mở (VieNeu-TTS, bản ghi Apache 2.0) chưa nối vào.
+
+### Edge
+**Đường không chính thức**: không tìm thấy văn bản nào của Microsoft cho phép dùng cho video kiếm tiền. `qa.py` cảnh báo khi
+video còn dùng edge.
+
+### Azure, ElevenLabs
+`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (và `pip install azure-cognitiveservices-speech`), hoặc `ELEVENLABS_API_KEY`.
+Gói miễn phí có thể không kèm quyền thương mại; nhờ người dùng đọc điều khoản.
 
 - Azure dùng **cùng tên giọng** với edge: làm nháp bằng edge, chốt xong chỉ đổi `"tts":"azure"` và chạy lại `voice.py`.
   Độ dài câu có thể lệch chút ít nên chạy tiếp `make_clips.js --changed`. Thêm được `"style":"sad"` cho giọng có hỗ trợ.

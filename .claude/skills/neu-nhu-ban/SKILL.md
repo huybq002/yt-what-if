@@ -9,7 +9,7 @@ Video kể chuyện ngôi thứ hai, ngang 1920×1080. Người xem là nhân v�
 **Hình vẽ bằng code** (nền 3D, nhân vật 2D viền đậm): mỗi shot là một hàm JavaScript, nhân vật giống hệt nhau ở mọi
 cảnh và cử động được, không tốn tiền tạo ảnh.
 
-Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js và Playwright
+Cần: Python 3, `pip install edge-tts kokoro-onnx pillow numpy certifi`, ffmpeg, Node.js và Playwright
 (`npm install playwright && npx playwright install chromium`; máy đã có Chromium thì không cài lại, hoặc đặt
 `CHROME_PATH`).
 
@@ -40,7 +40,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
 8. **Dựng:** `python scripts/render.py <dự_án>` → `out/video.mp4`. `--draft` để xem nhanh ở 540p.
 9. **Kiểm tra:** `python scripts/qa.py <dự_án>`. Sửa hết `LỖI`, mở `out/contact_*.jpg`, và nhờ người dùng nghe
    thử (bạn không nghe được âm thanh, nên đừng khẳng định giọng hay nhạc đã ổn).
-   Còn cảnh báo giọng edge thì nói rõ với người dùng: phải đổi sang azure hoặc elevenlabs trả phí trước khi đăng kiếm tiền.
+   Còn cảnh báo giọng edge thì nói rõ với người dùng: chưa nên đăng kiếm tiền; video tiếng Anh thì đổi sang `kokoro` (miễn phí).
 10. **Thumbnail và đăng:** theo `references/hinh-anh.md`. Kèm tiêu đề, mô tả, chương.
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
     short dọc 20-30 giây và tài liệu đăng riêng của nó. Short không cần thumbnail.
@@ -58,7 +58,7 @@ cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thư
 ## project.json
 `voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
 `music` (`"auto"` = nhạc tự tổng hợp theo cảm xúc, đường dẫn file = nhạc của người dùng, `null` = không),
-`tts` (`edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
+`tts` (`kokoro` miễn phí, tiếng Anh · `edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
 Giọng và nhạc: `references/giong-va-nhac.md`.
 Mỗi shot: `id`, `text`, `image`, `motion` (zoom_in zoom_out pan_left pan_right punch shake), `sfx`
 (pop whoosh ding boom, tùy chọn), `label` (1-4 từ bật to, tùy chọn). Số trong lời đọc viết thành chữ.

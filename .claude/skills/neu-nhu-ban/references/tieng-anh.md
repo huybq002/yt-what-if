@@ -10,16 +10,15 @@ viết như cũ. Chỉ lời đọc, tên chương và chữ trên đồ vật l
 - `"tuoi":"teen"`: `me`, `ban1`, `ban2`, `ban3` thành khoảng 16 tuổi (chân dài, gần bằng người lớn).
 - Giọng: xem bảng dưới. Mỗi người nói một giọng khác nhau, đừng để hai người trong cùng cảnh trùng giọng.
 
-| Vai | Giọng gợi ý (edge và azure cùng tên) |
+| Vai | Giọng (`"tts":"kokoro"`, miễn phí, đăng kiếm tiền được) |
 |---|---|
-| Người kể | en-US-GuyNeural |
-| me, 16 tuổi | en-US-BrianNeural, pitch +14Hz |
-| Mẹ, cô giáo | en-US-AvaNeural, en-US-JennyNeural |
-| Bố, thầy, ông | en-US-ChristopherNeural, pitch -12Hz · en-US-EricNeural |
-| Bạn gái | en-US-EmmaNeural |
+| Người kể | `am_michael`, hoặc `af_heart` nếu muốn giọng nữ (chất lượng cao nhất) |
+| me, 16 tuổi | `am_puck` |
+| Mẹ, cô giáo | `af_bella`, `bf_emma` |
+| Bố, thầy, ông | `bm_george`, `am_fenrir` |
+| Bạn gái | `af_heart`, `af_sarah` |
 
-Không dùng `en-US-AnaNeural` (giọng trẻ con) cho nhân vật chính. Bảng này chọn theo tên và giới tính, chưa ai nghe duyệt:
-nhờ người dùng nghe rồi mới chốt.
+Bảng này chọn theo mô tả và hạng chất lượng, chưa ai nghe duyệt: nhờ người dùng nghe rồi mới chốt.
 
 ## Lời
 - Viết thẳng bằng tiếng Anh, **không dịch từ bản tiếng Việt**. Dùng từ rút gọn (don't, you're), câu 4-10 từ.
