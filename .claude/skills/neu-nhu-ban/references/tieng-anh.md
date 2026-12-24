@@ -27,6 +27,7 @@ Không giao `Ryan` cho nhân vật khác. Cách khai người kể: mục Qwen t
 - Nhịp khoảng 2,5-3,2 từ mỗi giây trong câu; video 10 phút khoảng 1.300-1.600 từ kể cả chỗ lặng.
 - Miếng hài: câu ngắn, từ gây cười đặt cuối câu, rồi `hold:.3-.6`.
 - Bối cảnh Mỹ chung chung: high school, locker, dollar, feet/miles. Không nhắc Tết, học sinh giỏi, đồng tiền Việt.
+- Đừng viết "Hm", "Mm", "Shh": máy đọc thành từng chữ cái. Dùng "Huh", "Oh", "Well".
 - Số viết thành chữ: "fifty-six", "sixty seconds". Tên riêng dễ đọc: Max, Lily, Mr. Bell.
 - Tránh tên thương hiệu, bài hát, nhân vật có bản quyền.
 
