@@ -2,3 +2,4 @@ edge-tts
 pillow
 numpy
 certifi
+kokoro-onnx

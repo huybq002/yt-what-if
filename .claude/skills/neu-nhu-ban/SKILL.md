@@ -9,7 +9,7 @@ Video kể chuyện ngôi thứ hai, ngang 1920×1080. Người xem là nhân v�
 **Hình vẽ bằng code** (nền 3D, nhân vật 2D viền đậm): mỗi shot là một hàm JavaScript, nhân vật giống hệt nhau ở mọi
 cảnh và cử động được, không tốn tiền tạo ảnh.
 
-Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js và Playwright
+Cần: Python 3, `pip install edge-tts kokoro-onnx pillow numpy certifi`, ffmpeg, Node.js và Playwright
 (`npm install playwright && npx playwright install chromium`; máy đã có Chromium thì không cài lại, hoặc đặt
 `CHROME_PATH`).
 
@@ -17,7 +17,8 @@ Cần: Python 3, `pip install edge-tts pillow numpy certifi`, ffmpeg, Node.js v�
 thumbnail riêng.
 
 **Kiểu mặc định: đọc `references/kieu-toi.md` trước khi viết lời, `references/dao-dien.md` trước khi viết cảnh.** Nền 3D, nhân vật 2D viền tím than, đối thoại
-nhiều giọng, nhịp nhanh, không phụ đề. Nhân vật chính giữ đầu giọt nước, áo mưa vàng. Kiểu cũ (nền phẳng, một người
+nhiều giọng, nhịp nhanh, không phụ đề. Nhân vật chính giữ đầu giọt nước, áo mưa vàng.
+**Video tiếng Anh hoặc kênh quốc tế: đọc thêm `references/tieng-anh.md`.** Kiểu cũ (nền phẳng, một người
 kể, có phụ đề) vẫn chạy cho video cũ: `project.json` không có `"look":"stage"`.
 
 ## Quy trình
@@ -26,10 +27,12 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
 1. **Hỏi cho đủ:** chủ đề (hoặc để mình đề xuất), ngôn ngữ (mặc định tiếng Việt), độ dài.
 2. **Đóng gói trước:** đọc `references/kich-ban.md`. Đưa 3 ý tưởng kèm tiêu đề và mô tả thumbnail.
 3. **Kịch bản:** viết theo `references/kich-ban.md`, đưa người dùng duyệt.
-4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu 12 cảnh (`project.json` + `scenes.js`).
+4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu 12 cảnh (`project.json` + `scenes.js`);
+   thêm `--en` cho video tiếng Anh.
    Viết lời và cảnh chung trong `scenes.js` bằng `chapter()`, `shot()`, `canh()`; khai giọng từng người ở `voices`
    trong `project.json`; rồi `node scripts/make_clips.js <dự_án> --sync`.
-5. **Giọng đọc:** `python scripts/voice.py <dự_án>`. Ghi mốc giờ từng shot vào `build/timing.json`.
+   Chọn nhạc cho từng chương (`{nhac:'tò mò'}`) theo `references/giong-va-nhac.md`.
+5. **Giọng đọc:** `python scripts/voice.py <dự_án>` (thử giọng trước: thêm `--thu`). Ghi mốc giờ từng shot vào `build/timing.json`.
 6. **Soát hình:** theo mục Soát của `references/dao-dien.md` (kiểu cũ: `references/ve-bang-code.md`). Chụp thử:
    `node scripts/make_clips.js <dự_án> --stills` → `out/stills_*.jpg`. **Mở xem từng trang** và sửa cho đến khi
    không còn đầu/chân bị cắt, chữ đè mặt, nhân vật bị che.
@@ -37,6 +40,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
 8. **Dựng:** `python scripts/render.py <dự_án>` → `out/video.mp4`. `--draft` để xem nhanh ở 540p.
 9. **Kiểm tra:** `python scripts/qa.py <dự_án>`. Sửa hết `LỖI`, mở `out/contact_*.jpg`, và nhờ người dùng nghe
    thử (bạn không nghe được âm thanh, nên đừng khẳng định giọng hay nhạc đã ổn).
+   Còn cảnh báo giọng edge thì nói rõ với người dùng: chưa nên đăng kiếm tiền; video tiếng Anh thì đổi sang `kokoro` (miễn phí).
 10. **Thumbnail và đăng:** theo `references/hinh-anh.md`. Kèm tiêu đề, mô tả, chương.
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
     short dọc 20-30 giây và tài liệu đăng riêng của nó. Short không cần thumbnail.
@@ -49,11 +53,13 @@ dùng chung (đạo cụ, `engine.js`) thì vẽ lại tất cả hoặc nêu `<
 `shot('lời kể', (t,d)=>{...}, {m, fx, lb, f, z, hit})`, rồi `node scripts/make_clips.js <dự_án> --sync` để ghi
 `project.json` trước bước 5. Đạo cụ và cảnh lặp lại viết thành hàm.
 Đo trên máy 4 nhân: video 50 giây mất khoảng một phút rưỡi cho bước 7-8; video 10 phút mất dưới 10 phút vẽ clip
-cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thường, nó tự thử lại. Giọng đọc tùy mạng (10 phút lời từng mất gần 20 phút). Chạy nền cả ba bước.
+cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thường, nó tự thử lại. Giọng đọc tùy mạng. Chạy nền cả ba bước.
 
 ## project.json
 `voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
-`music` (`"auto"` = nhạc nhẹ tự tổng hợp, đường dẫn file = nhạc của người dùng, `null` = không).
+`music` (`"auto"` = nhạc tự tổng hợp theo cảm xúc, đường dẫn file = nhạc của người dùng, `null` = không),
+`tts` (`kokoro` miễn phí, tiếng Anh · `edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
+Giọng và nhạc: `references/giong-va-nhac.md`.
 Tiếng động đặt đúng chữ, tiếng mưa nền, tắt nhạc: xem mục "Âm thanh" trong `references/dao-dien.md`.
 
 Mỗi shot: `id`, `text`, `image`, `motion` (zoom_in zoom_out pan_left pan_right punch shake), `sfx`

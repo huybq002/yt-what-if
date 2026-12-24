@@ -17,6 +17,8 @@ const VAI={
   chu:{coat:'#2f9a94',pants:'#3a3550',hair:'#3b2433',hairStyle:'cap',cap:'#e5484d',top:'apron',tie:'#ffffff',h:2,tall:60},
   cong_an:{coat:'#3a5fae',pants:'#26305a',hair:'#2a2140',hairStyle:'cap',cap:'#26305a',top:'shirt',tie:'#26305a',h:2.05,tall:70},
 };
+/* "tuoi":"teen" trong project.json: cả nhóm bạn khoảng 16 tuổi, chân dài hơn, cao gần bằng người lớn */
+if(window.TUOI==='teen')for(const id of['me','ban1','ban2','ban3'])Object.assign(VAI[id],{h:+(VAI[id].h*1.06).toFixed(2),tall:95});
 function vai(id,o){VAI[id]={h:1.5,...VAI[id],...o}}
 const RG=TALL?.5625:1;   // short dọc chỉ thấy phần giữa khung
 const _lan={};const _cho={};

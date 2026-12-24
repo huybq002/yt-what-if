@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+import nhac
 from common import SFX_PART, SKILL, load, shots
 
 FPS = 30
@@ -173,32 +174,6 @@ def effect(name, sr=48000):
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2
 
 
-def bed_music(path, sr=48000, bpm=96):
-    """Nhạc nền tự tổng hợp (không vướng bản quyền): vòng Đô - Son - La thứ - Fa, lặp được."""
-    beat = 60 / bpm
-    chords = [(261.63, 329.63, 392.00), (196.00, 246.94, 293.66), (220.00, 261.63, 329.63), (174.61, 220.00, 261.63)]
-    out = np.zeros(int(sr * beat * 16))
-
-    def note(freq, start, length, vol, decay):
-        t = np.arange(int(sr * length)) / sr
-        env = np.minimum(1, t / 0.01) * np.exp(-t * decay) * np.minimum(1, (length - t) / 0.05)
-        wav = np.sin(2 * np.pi * freq * t) + 0.25 * np.sin(4 * np.pi * freq * t)
-        a = int(start * sr)
-        out[a:a + len(t)] += (vol * env * wav)[:len(out) - a]
-
-    for bar, c in enumerate(chords):
-        t0 = bar * 4 * beat
-        note(c[0] / 2, t0, 2 * beat, 0.22, 1.5)
-        note(c[0] / 2, t0 + 2 * beat, 2 * beat, 0.18, 1.5)
-        for f in c:
-            note(f, t0, 4 * beat, 0.05, 0.4)
-        for i in range(8):
-            note(c[(0, 1, 2, 1)[i % 4]] * 2, t0 + i * beat / 2, beat / 2, 0.10, 7)
-    with wave.open(str(path), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
-        w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
-
-
 def ramp(timing, value, n, sr, fade):
     """Mức âm lượng theo từng shot, chuyển mềm trong `fade` giây."""
     env = np.zeros(n, np.float32)
@@ -265,9 +240,9 @@ def mix(d, p, timing):
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
         w.writeframes((np.clip(track, -1, 1) * 32767).astype(np.int16).tobytes())
     music = None
-    if p.get("music") == "auto":
-        music = build / "music.wav"
-        bed_music(music)
+    if p.get("music") == "auto" or isinstance(p.get("music"), dict):   # theo cảm xúc từng đoạn, xem nhac.py
+        music, rieng = build / "music.wav", p["music"] if isinstance(p["music"], dict) else None
+        nhac.ghep(music, nhac.doan_nhac(p, timing), rieng, d)
     elif p.get("music"):
         music = d / p["music"]
     if music and any("music" in s for s in by_id.values()):   # mu:0 tắt nhạc, mu:.5 nhạc nhỏ; chuyển mềm 1,5 giây

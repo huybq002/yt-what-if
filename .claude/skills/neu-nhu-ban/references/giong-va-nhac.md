@@ -1,0 +1,51 @@
+# Giọng đọc và nhạc nền
+
+## Giọng: `"tts"` trong project.json
+| tts | Dùng khi | Cần |
+|---|---|---|
+| `kokoro` (mẫu `--en` dùng sẵn) | **video tiếng Anh đăng kiếm tiền, miễn phí** | `pip install kokoro-onnx`; lần đầu tự tải khoảng 350 MB |
+| `edge` | nghe thử, làm nháp | không cần gì |
+| `azure`, `elevenlabs` | người dùng muốn trả tiền để có giọng khác | key trong biến môi trường (xem dưới) |
+
+**Mặc định của người dùng: miễn phí và mã nguồn mở.** Đừng đề nghị dịch vụ trả phí trừ khi họ hỏi.
+
+### Kokoro
+- Model và bộ giọng Kokoro-82M: giấy phép **Apache 2.0**, trang gốc nói rõ dùng được cho sản phẩm thương mại
+  (huggingface.co/hexgrad/Kokoro-82M). Chạy trên máy, không key, không giới hạn số chữ. Bản ONNX: onnx-community, Apache 2.0.
+- Giọng nên dùng (hạng do tác giả model chấm): nữ `af_heart` (A), `af_bella` (A-), `bf_emma` (B-, Anh), `af_nicole` (B-, thì
+  thầm); nam `am_michael`, `am_puck`, `am_fenrir` (C+), `bm_george`, `bm_fable` (C, Anh). Tránh các giọng hạng D, F.
+- Chỉnh được `rate` hoặc `speed`; `pitch` không có tác dụng. Muốn khác nhau thì chọn giọng khác.
+- Câu một, hai chữ đứng riêng dễ kém tự nhiên: viết câu thoại từ 3 chữ trở lên khi được, hoặc cho người dùng nghe câu đó.
+- Chưa có tiếng Việt. Video tiếng Việt vẫn nháp bằng edge; giọng Việt mã nguồn mở (VieNeu-TTS, bản ghi Apache 2.0) chưa nối vào.
+
+### Edge
+**Đường không chính thức**: không tìm thấy văn bản nào của Microsoft cho phép dùng cho video kiếm tiền. `qa.py` cảnh báo khi
+video còn dùng edge.
+
+### Azure, ElevenLabs
+`AZURE_SPEECH_KEY` + `AZURE_SPEECH_REGION` (và `pip install azure-cognitiveservices-speech`), hoặc `ELEVENLABS_API_KEY`.
+Gói miễn phí có thể không kèm quyền thương mại; nhờ người dùng đọc điều khoản.
+
+- Azure dùng **cùng tên giọng** với edge: làm nháp bằng edge, chốt xong chỉ đổi `"tts":"azure"` và chạy lại `voice.py`.
+  Độ dài câu có thể lệch chút ít nên chạy tiếp `make_clips.js --changed`. Thêm được `"style":"sad"` cho giọng có hỗ trợ.
+- ElevenLabs: `voice` là voice_id (mở trang Voices, chọn giọng, copy ID). `rate` tự đổi thành `speed` (0,7-1,2);
+  `pitch` không có tác dụng. Thêm được `stability` (thấp = diễn cảm hơn), `similarity`, `style_strength`, `model`.
+- **Key chỉ để trong biến môi trường.** Không ghi vào `project.json`, không dán vào chat, không commit.
+- `python scripts/voice.py <dự_án> --thu` thử từng giọng trong vài giây. Giọng hỏng thì báo tên và gợi ý giọng thay.
+  `voice.py` cũng tự thử trước khi đọc cả bài, và chỉ đọc lại câu đã đổi.
+
+## Nhạc: chọn cảm xúc
+```js
+chapter('a','The watch',{nhac:'tò mò'});                          // cả chương
+shot('You hugged her once.',canh(...),{nhac:'căng'});             // đổi từ cảnh này tới hết chương
+```
+**vui** (khoe tài, đi chơi) · **tò mò** (mở truyện, phát hiện, manh mối) · **căng** (nguy hiểm, bị lộ) · **buồn** (mất mát) ·
+**ấm** (gia đình, kết) · **im** (lặng hẳn, để dành cho cú lật).
+
+- Đổi cảm xúc theo chuyện, mỗi đoạn nên dài từ 15 giây; đổi liên tục nghe vụn. Video 10 phút thường 6-10 lần đổi.
+- Trước cú lật lớn, dùng `im` cho 1-2 cảnh rồi mới vào `buồn` hoặc `ấm`.
+- Chương không ghi `nhac` thì máy đoán theo vị trí và `qa.py` nhắc.
+- `"music":"auto"` là nhạc tự tổng hợp, không vướng bản quyền, viết mới theo độ dài nên không lặp vòng ngắn. Chất tiếng đơn
+  giản. Có nhạc thật được cấp phép thì thay từng cảm xúc, phần thiếu vẫn tự tổng hợp:
+  `"music":{"vui":"nhac/fun.mp3","căng":"nhac/tense.mp3"}`. `"music":"nhac.mp3"` là một bản cho cả video, `null` là không nhạc.
+- Nhạc tự hạ khi có lời. Bạn không nghe được: nhờ người dùng nghe trước khi nói nhạc đã ổn.

@@ -9,9 +9,12 @@ const HERO={head:'drop',coat:'#ffcc1a',shade:'#eaa200',pants:'#33569b',shoes:'sn
    chapter('c1','Tên chương'); shot('Lời kể.', (t,d)=>{...}, {m:'punch',fx:'boom',lb:'NHÃN',f:[x,y],z:1.1,hit:.4});
    rồi `node make_clips.js <dự án> --sync` để ghi project.json */
 const CHAPTERS=[];
-function chapter(id,title){CHAPTERS.push({id,title,shots:[]})}
+/* chữ trên biển hiệu trong bối cảnh, theo "lang" của dự án; đổi riêng cho truyện: bien({truong:'MAPLE HIGH'}) ở đầu scenes.js */
+const BIEN={truong:'TRƯỜNG HOA NẮNG',cuahang:'TẠP HÓA NẮNG',...(window.LANG==='en'&&{truong:'SUNNY HILL HIGH',cuahang:'SUNNY MART'})};
+function bien(o){for(const k in o)if(!(k in BIEN))throw new Error(`không có biển "${k}"; có: ${Object.keys(BIEN).join(', ')}`);Object.assign(BIEN,o)}
+function chapter(id,title,o={}){CHAPTERS.push({id,title,...(o.nhac&&{nhac:o.nhac}),shots:[]})}   // {nhac:'vui'}: nhạc nền cả chương
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
-  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold})});
+  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.hold&&{hold:o.hold}),...(o.nhac&&{nhac:o.nhac})});
   SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
 /* giây đọc tới chữ thứ n (đếm từ 1) của cảnh đang vẽ; dùng trong them: if(t>=moc(4)) ... */
 const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SHOT.d*.45};

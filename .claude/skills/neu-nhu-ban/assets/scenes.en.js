@@ -1,0 +1,20 @@
+// Short English sample: one line = one shot. Read references/tieng-anh.md and references/dao-dien.md before writing.
+const BOARD={dung:{board:'7 x 8 = ?'}};
+chapter('a','The watch',{nhac:'tò mò'});
+shot('What if you could rewind sixty seconds?',canh('phố','toàn',{me:['idle/down','open/point','smug/hip']}),{fx:'whoosh'});
+shot('Sixteen years old. Math class. Asleep.',canh('lớp học','toàn',{me:['sleep/down','open/down']},BOARD));
+shot('Seven times eight. Anyone?',canh('lớp học','cận',{thay:['idle/down','@4:doubt/point']},BOARD),{who:'thay'});
+shot('Fifty-four.',canh('lớp học','trung',{me:['smug/hip','shock/up']},BOARD),{who:'me',hold:.4});
+shot('Wrong. By two. Again.',canh('lớp học','hai',{thay:['idle/cross','angry/point'],me:['idle/down','sad/head']},BOARD),{who:'thay'});
+shot('So you press the watch.',canh('lớp học','vật',{},{vat:'đồng hồ',...BOARD}),{fx:'ding',hold:.3});
+shot('Seven times eight. Anyone?',canh('lớp học','cận',{thay:['idle/down','@4:doubt/point']},BOARD),{who:'thay',nhac:'vui'});
+shot('Fifty-six, sir.',canh('lớp học','trung',{me:['idle/down','smug/hip']},BOARD),{who:'me',hold:.3});
+shot('Also, there is spinach in your teeth.',canh('lớp học','hai',{me:['smug/hip','@4:smile/point'],thay:['idle/cross','shock/up']},BOARD),{who:'me',hold:.5});
+shot('You just met me. How do you know my name?',canh('sân trường','qua vai',{me:'smug/down',ban2:['doubt/hip','@4:shock/up']}),{who:'ban2'});
+shot('It was a lucky guess. My ninth one.',canh('sân trường','cận',{me:['idle/down','@3:smug/shrug']}),{who:'me',hold:.5});
+chapter('b','Home',{nhac:'ấm'});
+shot('But that night, Mom asks something strange.',canh('bếp đêm','toàn',{me:['open/hold','doubt/down'],me_oi:['idle/down','idle/cross']}));
+shot('Honey, why did you hug me twice today?',canh('bếp đêm','cận',{me_oi:['doubt/hip','@6:touched/chin']}),{who:'me_oi',hold:.3});
+shot('You hugged her once.',canh('bếp đêm','trung',{me:['idle/down','@3:shock/head']}),{hold:.5,nhac:'căng'});
+shot('Nobody remembers a rewind. Nobody.',canh('phòng ngủ đêm','toàn',{me:['doubt/chin','shock/down']}));
+shot('Unless they have a watch too.',canh('bếp đêm','cận',{me_oi:['idle/down','@4:smile/hold']}),{fx:'boom',hold:.7});

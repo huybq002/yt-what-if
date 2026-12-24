@@ -9,6 +9,8 @@ Mở Claude Code trong thư mục repo này, skill tự được nhận. Ví d�
 
 > Làm video "Nếu mỗi ngày bạn được quay lại năm phút thì sao?", tiếng Việt, khoảng 10 phút.
 
+> Make an English video "What If You Could Rewind 60 Seconds?", about 10 minutes.
+
 Muốn dùng ở mọi dự án: chép `.claude/skills/neu-nhu-ban` vào `~/.claude/skills/`.
 
 ## Cài đặt
@@ -36,6 +38,34 @@ node    $K/make_clips.js du-an/thu                       # vẽ từng cảnh
 python3 $K/render.py du-an/thu                           # ra du-an/thu/out/video.mp4
 python3 $K/qa.py du-an/thu                               # kiểm tra tự động
 ```
+
+## Video tiếng Anh
+
+```bash
+python3 $K/new_project.py du-an/rewind --en
+```
+
+Mẫu có sẵn biển hiệu tiếng Anh, nhân vật 16 tuổi và bộ giọng Mỹ. Cách viết: `references/tieng-anh.md` trong skill.
+
+## Giọng đọc để đăng kiếm tiền
+
+Video tiếng Anh (`--en`) dùng sẵn **Kokoro**: miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, không cần key. Lần đầu máy tự
+tải khoảng 350 MB:
+
+```bash
+pip install kokoro-onnx
+```
+
+Giọng `edge` (đang dùng cho tiếng Việt) là đường không chính thức, chỉ nên nghe thử. Azure và ElevenLabs vẫn có sẵn nếu sau này
+muốn trả phí, xem `references/giong-va-nhac.md`.
+
+Thử từng giọng trước khi đọc cả bài:
+
+```bash
+python3 $K/voice.py du-an/thu --thu
+```
+
+Nhạc nền chọn theo cảm xúc từng chương, xem `references/giong-va-nhac.md`.
 
 ## Video dài đầu tiên
 

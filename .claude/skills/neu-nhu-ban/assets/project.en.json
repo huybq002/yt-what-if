@@ -1,0 +1,18 @@
+{
+ "title": "What If You Could Rewind 60 Seconds?",
+ "lang": "en",
+ "tuoi": "teen",
+ "tts": "kokoro",
+ "voice": "am_michael",
+ "rate": "+8%",
+ "voices": {
+  "me": {"voice": "am_puck", "rate": "+8%"},
+  "me_oi": {"voice": "af_bella", "rate": "+4%"},
+  "thay": {"voice": "bm_george", "rate": "+4%"},
+  "ban2": {"voice": "af_heart", "rate": "+6%"}
+ },
+ "look": "stage",
+ "captions": false,
+ "music": "auto",
+ "scenes": []
+}
