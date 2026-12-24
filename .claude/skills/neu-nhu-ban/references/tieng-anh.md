@@ -12,13 +12,14 @@ viết như cũ. Chỉ lời đọc, tên chương và chữ trên đồ vật l
 
 | Vai | Giọng (`"tts":"kokoro"`, miễn phí, đăng kiếm tiền được) |
 |---|---|
-| Người kể | `am_michael`, hoặc `af_heart` nếu muốn giọng nữ (chất lượng cao nhất) |
+| Người kể | `am_michael` (**người dùng đã nghe và chọn, giữ cho mọi video tiếng Anh**) |
 | me, 16 tuổi | `am_puck` |
 | Mẹ, cô giáo | `af_bella`, `bf_emma` |
 | Bố, thầy, ông | `bm_george`, `am_fenrir` |
 | Bạn gái | `af_heart`, `af_sarah` |
 
-Bảng này chọn theo mô tả và hạng chất lượng, chưa ai nghe duyệt: nhờ người dùng nghe rồi mới chốt.
+Trừ người kể, các giọng còn lại chọn theo mô tả và hạng chất lượng, chưa ai nghe duyệt: nhờ người dùng nghe rồi mới chốt.
+Không giao `am_michael` cho nhân vật khác.
 
 ## Lời
 - Viết thẳng bằng tiếng Anh, **không dịch từ bản tiếng Việt**. Dùng từ rút gọn (don't, you're), câu 4-10 từ.
