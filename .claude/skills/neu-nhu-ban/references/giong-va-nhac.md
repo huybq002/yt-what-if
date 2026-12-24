@@ -4,6 +4,7 @@
 | tts | Dùng khi | Cần |
 |---|---|---|
 | `kokoro` (mẫu `--en` dùng sẵn) | **video tiếng Anh đăng kiếm tiền, miễn phí** | `pip install kokoro-onnx`; lần đầu tự tải khoảng 350 MB |
+| `qwen` | **người kể chuyện tiếng Anh**, diễn cảm, miễn phí | `pip install qwen-tts`; lần đầu tải khoảng 5 GB, cần 8 GB RAM |
 | `edge` | nghe thử, làm nháp | không cần gì |
 | `azure`, `elevenlabs` | người dùng muốn trả tiền để có giọng khác | key trong biến môi trường (xem dưới) |
 
@@ -17,6 +18,21 @@
 - Chỉnh được `rate` hoặc `speed`; `pitch` không có tác dụng. Muốn khác nhau thì chọn giọng khác.
 - Câu một, hai chữ đứng riêng dễ kém tự nhiên: viết câu thoại từ 3 chữ trở lên khi được, hoặc cho người dùng nghe câu đó.
 - Chưa có tiếng Việt. Video tiếng Việt vẫn nháp bằng edge; giọng Việt mã nguồn mở (VieNeu-TTS, bản ghi Apache 2.0) chưa nối vào.
+
+### Qwen (Qwen3-TTS, Apache 2.0)
+Khai riêng cho người kể, các nhân vật vẫn dùng kokoro. Mỗi giọng trong `voices` có thể ghi `tts` riêng; `nguoi_ke` là người kể:
+
+```json
+"tts":"kokoro","voice":"am_michael",
+"voices":{"nguoi_ke":{"tts":"qwen","voice":"Ryan","rate":"+8%",
+  "style":"Dry, deadpan storyteller of a comedy cartoon. Quick pace, understated, amused."}, "me":{"voice":"am_puck"}}
+```
+
+- Giọng gốc tiếng Anh: `Ryan`, `Aiden`. `style` là chỉ dẫn cách kể, viết bằng tiếng Anh. Giữ một `style` cho cả phim để giọng đều.
+- Chậm: khoảng 5 giây máy cho mỗi giây tiếng trên máy 4 nhân không có GPU. Chạy nền, câu đã đọc không đọc lại.
+- Model sinh ngẫu nhiên nên đôi khi đọc sai lời. Máy tự dò từng chữ (wav2vec2, Apache 2.0) và đọc lại tối đa bốn lần. Muốn bản
+  đọc khác của một giọng: thêm `"seed":8`.
+- Thư viện nặng (torch); nếu xung đột thì cài vào venv riêng và chạy `voice.py` bằng python của venv đó.
 
 ### Edge
 **Đường không chính thức**: không tìm thấy văn bản nào của Microsoft cho phép dùng cho video kiếm tiền. `qa.py` cảnh báo khi

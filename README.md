@@ -56,6 +56,12 @@ tải khoảng 350 MB:
 pip install kokoro-onnx
 ```
 
+Người kể trong mẫu tiếng Anh có thể dùng **Qwen3-TTS** (Apache 2.0, diễn cảm hơn nhưng nặng, lần đầu tải khoảng 5 GB):
+
+```bash
+pip install qwen-tts
+```
+
 Giọng `edge` (đang dùng cho tiếng Việt) là đường không chính thức, chỉ nên nghe thử. Azure và ElevenLabs vẫn có sẵn nếu sau này
 muốn trả phí, xem `references/giong-va-nhac.md`.
 

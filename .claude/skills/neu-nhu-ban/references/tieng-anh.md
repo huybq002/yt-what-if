@@ -10,16 +10,16 @@ viết như cũ. Chỉ lời đọc, tên chương và chữ trên đồ vật l
 - `"tuoi":"teen"`: `me`, `ban1`, `ban2`, `ban3` thành khoảng 16 tuổi (chân dài, gần bằng người lớn).
 - Giọng: xem bảng dưới. Mỗi người nói một giọng khác nhau, đừng để hai người trong cùng cảnh trùng giọng.
 
-| Vai | Giọng (`"tts":"kokoro"`, miễn phí, đăng kiếm tiền được) |
+| Vai | Giọng (kokoro và qwen, miễn phí, đăng kiếm tiền được) |
 |---|---|
-| Người kể | `am_michael` (**người dùng đã nghe và chọn, giữ cho mọi video tiếng Anh**) |
+| Người kể | **qwen, giọng diễn cảm** (người dùng chọn nhóm giọng này sau khi nghe 32 mẫu, thay cho `am_michael`): `Ryan` kể khô |
 | me, 16 tuổi | `am_puck` |
 | Mẹ, cô giáo | `af_bella`, `bf_emma` |
 | Bố, thầy, ông | `bm_george`, `am_fenrir` |
 | Bạn gái | `af_heart`, `af_sarah` |
 
 Trừ người kể, các giọng còn lại chọn theo mô tả và hạng chất lượng, chưa ai nghe duyệt: nhờ người dùng nghe rồi mới chốt.
-Không giao `am_michael` cho nhân vật khác.
+Không giao `Ryan` cho nhân vật khác. Cách khai người kể: mục Qwen trong `giong-va-nhac.md`.
 
 ## Lời
 - Viết thẳng bằng tiếng Anh, **không dịch từ bản tiếng Việt**. Dùng từ rút gọn (don't, you're), câu 4-10 từ.

@@ -1,7 +1,9 @@
-"""Bốn nguồn giọng đọc, cùng một cách gọi: doc(nguồn, lời, giọng, file_mp3) -> [(chữ, giây đầu, giây cuối)].
+"""Năm nguồn giọng đọc, cùng một cách gọi: doc(nguồn, lời, giọng, file_mp3) -> [(chữ, giây đầu, giây cuối)].
 
   kokoro      miễn phí, mã nguồn mở (Apache 2.0), chạy ngay trên máy, không key: dùng được cho video kiếm tiền.
               Tiếng Anh. Lần đầu tải model khoảng 350 MB về ~/.cache/neu-nhu-ban.
+  qwen        miễn phí, mã nguồn mở (Apache 2.0), chạy trên máy, không key. Diễn cảm, nhận chỉ dẫn cách kể ("style").
+              Chậm (khoảng 5 giây máy cho 1 giây tiếng) và nặng: lần đầu tải khoảng 5 GB, cần 8 GB RAM trống.
   edge        miễn phí, không cần key, KHÔNG chính thức: chỉ để nghe thử, đừng dùng cho video kiếm tiền.
   azure       cùng tên giọng với edge, gói trả phí (S0). Biến môi trường AZURE_SPEECH_KEY, AZURE_SPEECH_REGION.
   elevenlabs  "voice" là voice_id. Biến môi trường ELEVENLABS_API_KEY.
@@ -15,9 +17,9 @@ import certifi
 if os.environ.get("SSL_CERT_FILE"):          # máy chạy sau proxy có CA riêng
     certifi.where = lambda: os.environ["SSL_CERT_FILE"]
 
-NGUON = ("kokoro", "edge", "azure", "elevenlabs")
+NGUON = ("kokoro", "qwen", "edge", "azure", "elevenlabs")
 # giọng thay thế cùng tiếng, cùng giới khi một giọng hỏng 
-THAY = [["am_michael", "am_puck", "am_fenrir", "bm_george", "bm_fable"],
+THAY = [["Ryan", "Aiden"], ["am_michael", "am_puck", "am_fenrir", "bm_george", "bm_fable"],
         ["af_heart", "af_bella", "bf_emma", "af_nicole", "af_sarah", "af_kore"],
         ["en-US-GuyNeural", "en-US-BrianNeural", "en-US-AndrewNeural", "en-US-ChristopherNeural", "en-US-EricNeural"],
         ["en-US-AvaNeural", "en-US-JennyNeural", "en-US-EmmaNeural", "en-US-AriaNeural", "en-US-MichelleNeural"],
@@ -39,7 +41,7 @@ def goi_y(giong):
 def kiem_tra_key(nguon):
     if nguon not in NGUON:
         raise LoiCauHinh(f"\"tts\" phải là một trong {NGUON}, đang là {nguon!r}")
-    can = {"kokoro": (), "edge": (), "azure": ("AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"), "elevenlabs": ("ELEVENLABS_API_KEY",)}[nguon]
+    can = {"kokoro": (), "qwen": (), "edge": (), "azure": ("AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"), "elevenlabs": ("ELEVENLABS_API_KEY",)}[nguon]
     thieu = [k for k in can if not os.environ.get(k)]
     if thieu:
         raise LoiCauHinh(f"tts \"{nguon}\" cần biến môi trường {', '.join(thieu)}. Đừng ghi key vào project.json.")
@@ -48,6 +50,11 @@ def kiem_tra_key(nguon):
             import kokoro_onnx  # noqa: F401
         except ImportError:
             raise LoiCauHinh("thiếu thư viện: pip install kokoro-onnx")
+    if nguon == "qwen":
+        try:
+            import qwen_tts  # noqa: F401
+        except ImportError:
+            raise LoiCauHinh("thiếu thư viện: pip install qwen-tts")
     if nguon == "azure":
         try:
             import azure.cognitiveservices.speech  # noqa: F401
@@ -56,7 +63,7 @@ def kiem_tra_key(nguon):
 
 
 def doc(nguon, loi, giong, mp3):
-    return {"kokoro": _kokoro, "edge": _edge, "azure": _azure, "elevenlabs": _elevenlabs}[nguon](loi, giong, mp3)
+    return {"kokoro": _kokoro, "qwen": _qwen, "edge": _edge, "azure": _azure, "elevenlabs": _elevenlabs}[nguon](loi, giong, mp3)
 
 
 # ---------- kokoro ----------
@@ -120,6 +127,14 @@ def moc_chu(loi, am_tung_chu, am):
     return out
 
 
+def _ghi(x, sr, mp3, nhanh=1.0):
+    import numpy as np
+    x = x * min(.09 / max(1e-4, float(np.sqrt((x[abs(x) > .01] ** 2).mean()))), .95 / float(abs(x).max()))   # các giọng to bằng nhau
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+                    *(["-af", f"atempo={nhanh:.3f}"] if nhanh != 1 else []), "-b:a", "128k", str(mp3)],
+                   input=x.astype("<f4").tobytes(), check=True)
+
+
 def _kokoro(loi, giong, mp3):
     import numpy as np
     ten = giong["voice"]
@@ -134,10 +149,121 @@ def _kokoro(loi, giong, mp3):
         speed = float(giong.get("speed") or 1 + float(giong["rate"].rstrip("%")) / 100)
         x, sr, am = k.create_timed(loi.strip(), ten, min(1.6, max(.6, speed)), ngon)
         am_chu = [k.tokenizer.phonemize(c, ngon) for c in chu]
-    x = x * min(.09 / max(1e-4, float(np.sqrt((x[abs(x) > .01] ** 2).mean()))), .95 / float(abs(x).max()))   # các giọng to bằng nhau
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-b:a", "128k", str(mp3)],
-                   input=x.astype("<f4").tobytes(), check=True)
+    _ghi(x, sr, mp3)
     return moc_chu(chu, am_chu, [(t.phoneme, t.start, t.end) for t in am])
+
+
+# ---------- qwen ----------
+QWEN = ("Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", "0c0e3051f131929182e2c023b9537f8b1c68adfe")
+DO_CHU = ("facebook/wav2vec2-base-960h", "22aad52d435eb6dbaf354bdad9b0da84ce7d6156")   # Apache 2.0, chỉ để dò mốc từng chữ
+_qw = None
+
+
+def _qwen_may():
+    global _qw
+    if not _qw:
+        import torch
+        from huggingface_hub import snapshot_download
+        from qwen_tts import Qwen3TTSModel
+        from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
+        kho = MAY.parent
+        if not (kho / "qwen" / "config.json").exists():
+            print("Tải Qwen3-TTS (khoảng 5 GB, chỉ lần đầu)...", flush=True)
+        a = snapshot_download(QWEN[0], revision=QWEN[1], local_dir=kho / "qwen")
+        b = snapshot_download(DO_CHU[0], revision=DO_CHU[1], local_dir=kho / "do-chu", ignore_patterns=["*.h5", "*.bin", "*.msgpack"])
+        gpu = torch.cuda.is_available()
+        _qw = (Qwen3TTSModel.from_pretrained(a, device_map="cuda:0" if gpu else "cpu", dtype=torch.bfloat16),
+               Wav2Vec2Processor.from_pretrained(b), Wav2Vec2ForCTC.from_pretrained(b).eval())
+    return _qw
+
+
+def can_chu(logp, ma, trong=0):
+    """Căn chuỗi ký tự 'ma' vào bảng log xác suất [khung, ký tự] (CTC Viterbi). Trả về khung đầu, khung cuối và điểm từng ký tự."""
+    import numpy as np
+    T, S = len(logp), [trong] + [x for m in ma for x in (m, trong)]
+    n, S = len(S), np.array(S)
+    d, lui = np.full(n, -1e9), np.zeros((T, n), np.int8)
+    d[0], d[1] = logp[0, S[0]], logp[0, S[1]]
+    nhay = np.array([i >= 2 and S[i] != trong and S[i] != S[i - 2] for i in range(n)])
+    for t in range(1, T):
+        c = np.stack([d, np.r_[-1e9, d[:-1]], np.where(nhay, np.r_[-1e9, -1e9, d[:-2]], -1e9)])
+        lui[t] = c.argmax(0)
+        d = c.max(0) + logp[t, S]
+    i, duong = (n - 1 if d[-1] >= d[-2] else n - 2), []
+    for t in range(T - 1, -1, -1):
+        duong.append((t, i))
+        i -= int(lui[t, i])
+    out = [[None, None, []] for _ in ma]
+    for t, i in reversed(duong):
+        if i % 2:
+            o = out[i // 2]
+            o[0] = t if o[0] is None else o[0]
+            o[1] = t + 1
+            o[2].append(float(logp[t, S[i]]))
+    return out
+
+
+def _do_moc(x, sr, chu, proc, may):
+    """Mốc từng chữ trong tiếng đã đọc, kèm điểm khớp (gần 0 là khớp, dưới -2 là đọc sai lời)."""
+    import numpy as np, torch, torchaudio
+    y = torchaudio.functional.resample(torch.tensor(x, dtype=torch.float32), sr, 16000)
+    y = (y - y.mean()) / (y.std() + 1e-6)
+    with torch.no_grad():
+        logp = torch.log_softmax(may(y[None]).logits[0], -1).numpy()
+    v = proc.tokenizer.get_vocab()
+    ma, thuoc = [], []
+    for k, c in enumerate(chu):
+        if k:
+            ma.append(v["|"]); thuoc.append(-1)
+        for q in c.upper().replace("’", "'"):
+            if q in v:
+                ma.append(v[q]); thuoc.append(k)
+    if 2 * len(ma) > 2 * len(logp):
+        raise RuntimeError("tiếng đọc quá ngắn so với lời")
+    o, giay = can_chu(logp, ma, v["<pad>"]), len(x) / sr / len(logp)
+    moc, diem = [], []
+    for k, c in enumerate(chu):
+        q = [z for z, m in zip(o, thuoc) if m == k and z[0] is not None]
+        if not q:
+            raise LoiCauHinh(f"không dò được chữ {c!r}; viết số thành chữ")
+        moc.append((c, max(0, q[0][0] * giay - .03), q[-1][1] * giay + .04))
+        diem += [np.mean(z[2]) for z in q]
+    return moc, float(np.mean(diem))
+
+
+def _qwen(loi, giong, mp3):
+    import numpy as np, torch
+    chu = re.findall(r"\w+(?:['’]\w+)*", loi)
+    nhanh = float(giong.get("speed") or 1 + float(giong["rate"].rstrip("%")) / 100)
+    with _khoa:
+        tts, proc, may = _qwen_may()
+        if giong["voice"].lower() not in [s.lower() for s in tts.get_supported_speakers()]:
+            raise LoiCauHinh("qwen không có giọng này; giọng tiếng Anh là Ryan, Aiden")
+        tot = None
+        for hat in range(4):   # model sinh ngẫu nhiên: nghe lại bằng máy, sai lời hoặc ngập ngừng thì đọc lại
+            torch.manual_seed(int(giong.get("seed", 7)) + hat)
+            x, sr = tts.generate_custom_voice(text=loi.strip(), language="English", speaker=giong["voice"], instruct=giong.get("style", ""),
+                                              max_new_tokens=60 + 12 * len(chu))
+            x = np.asarray(x[0], np.float32)
+            to = np.flatnonzero(abs(x) > .01)
+            if not len(to):
+                continue
+            x = x[max(0, to[0] - sr // 20):to[-1] + sr // 5]
+            try:
+                moc, diem = _do_moc(x, sr, chu, proc, may)
+            except RuntimeError:
+                continue
+            lang = max([b[1] - a[2] for a, b in zip(moc, moc[1:])] + [moc[0][1], len(x) / sr - moc[-1][2]])
+            diem -= max(0, lang - 1.0) * 2   # khoảng lặng dài hoặc đọc thêm chữ lạ
+            if tot is None or diem > tot[0]:
+                tot = (diem, x, sr, moc)
+            if diem > -.8:
+                break
+    if tot is None or tot[0] < -2.5:
+        raise RuntimeError("đọc sai lời")
+    diem, x, sr, moc = tot
+    _ghi(x, sr, mp3, nhanh)
+    return [(c, a / nhanh, b / nhanh) for c, a, b in moc]
 
 
 # ---------- edge ----------

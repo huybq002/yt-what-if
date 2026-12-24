@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Đọc từng scene, gán mốc giờ cho từng shot -> build/voice.wav, build/timing.json.
-Nguồn giọng ở "tts" trong project.json: kokoro (miễn phí, tiếng Anh) | edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
+Nguồn giọng ở "tts" trong project.json: kokoro, qwen (miễn phí, tiếng Anh) | edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
   python voice.py <dự án>         đọc (chỉ đọc lại câu đã đổi)
   python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay"""
 import hashlib, json, subprocess, sys, time
@@ -18,26 +18,31 @@ def duration(path):
 
 
 def voice_of(p, who):
-    return {"voice": p["voice"], "rate": p.get("rate", "+0%"), "pitch": "+0Hz", **p.get("voices", {}).get(who or "", {})}
+    return {"voice": p["voice"], "rate": p.get("rate", "+0%"), "pitch": "+0Hz", **p.get("voices", {}).get(who or "nguoi_ke", {})}
+
+
+def nguon_cua(p, voice):
+    """Mỗi giọng có thể ghi "tts" riêng; không ghi thì theo "tts" chung."""
+    return voice.get("tts", p.get("tts", "edge"))
 
 
 def cache_key(nguon, voice, text):
     pitch = "" if voice["pitch"] == "+0Hz" else f"|{voice['pitch']}"
-    khac = {k: v for k, v in voice.items() if k not in ("voice", "rate", "pitch")}
+    khac = {k: v for k, v in voice.items() if k not in ("voice", "rate", "pitch", "tts")}
     khac = "" if nguon == "edge" else f"|{nguon}|{json.dumps(khac, sort_keys=True)}"   # edge giữ key cũ, không đọc lại
     return hashlib.sha1(f"{voice['voice']}|{voice['rate']}|{text}{pitch}{khac}".encode()).hexdigest()
 
 
 def probe(d, p, voices):
     """Thử mỗi giọng một câu ngắn trước khi đọc cả bài. Trả về các giọng hỏng."""
-    nguon, thu = p.get("tts", "edge"), d / "build" / "thu.mp3"
+    thu = d / "build" / "thu.mp3"
 
     def one(item):
         i, v = item
         loi = "Thử giọng đọc một hai ba." if v["voice"].startswith("vi-") else "Testing, one two three."
         for lan in range(3):
             try:
-                if tts.doc(nguon, loi, v, thu.with_name(f"thu{i}.mp3")):
+                if tts.doc(nguon_cua(p, v), loi, v, thu.with_name(f"thu{i}.mp3")):
                     return None
                 err = "không có mốc chữ"
             except tts.LoiCauHinh as e:
@@ -101,9 +106,10 @@ def main(project_dir, only_probe=False):
     d, p = load(project_dir)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    nguon = p.get("tts", "edge")
+    dung = sorted({nguon_cua(p, voice_of(p, w)) for w in {s.get("who") for s in shots(p)}})
     try:
-        tts.kiem_tra_key(nguon)
+        for n in dung:
+            tts.kiem_tra_key(n)
     except tts.LoiCauHinh as e:
         sys.exit(f"LỖI: {e}")
     items, jobs = [], []
@@ -114,6 +120,7 @@ def main(project_dir, only_probe=False):
             text += s["text"].strip() + " "
             spans.append((start, len(text)))
         mp3, cache, voice = build / f"{scene['id']}.mp3", build / f"{scene['id']}.words.json", voice_of(p, scene.get("who"))
+        nguon = nguon_cua(p, voice)
         key = cache_key(nguon, voice, text)
         items.append((scene, text, spans, mp3, cache))
         saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and mp3.exists() else {}
@@ -129,13 +136,13 @@ def main(project_dir, only_probe=False):
         report(bad, len(need))
         sys.exit(1)
     if only_probe:
-        return print(f"XONG: {len(need)} giọng ({nguon}) đều đọc được")
+        return print(f"XONG: {len(need)} giọng ({", ".join(dung)}) đều đọc được")
     try:
         with ThreadPoolExecutor(3) as ex:
             list(ex.map(read_one, jobs))
     except (tts.LoiCauHinh, RuntimeError) as e:
         sys.exit(f"LỖI: {e}. Các câu đã đọc được giữ lại; chạy --thu để biết giọng nào hỏng.")
-    (build / "tts.json").write_text(json.dumps({"tts": nguon}))
+    (build / "tts.json").write_text(json.dumps({"tts": "edge" if "edge" in dung else ", ".join(dung)}))
     timing, wavs, t0 = [], [], 0.0
     for scene, text, spans, mp3, cache in items:
         words = json.loads(cache.read_text(encoding="utf-8"))["words"]
