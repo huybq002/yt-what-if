@@ -27,7 +27,8 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
 - **Tùy chọn cuối:** `{ban:1}` ngồi sau bàn ăn · `{dung:{board:'2 + 2 = ?'}}` chữ bảng lớp ·
   `{tien:false}` bỏ vật mờ ở góc · `{goc:1}` đứng chỗ khác trong phòng (0,1,2) ·
   `{them:(v,t,d)=>{...}}` vẽ thêm hiệu ứng bằng `g` trên khung 1920×1080. Người đi vào khung: `{bo:{nhip:[...],vao:1}}`
-  (1 từ phải, -1 từ trái).
+  (1 từ phải, -1 từ trái). Người đứng im như tượng (thời gian dừng): `{me_oi:{nhip:['open/wave'],dong:true}}`.
+  Chạy tại chỗ, người chúi về trước: `{me:{nhip:['det/hold'],chay:1}}` (-1 là chạy sang trái).
 
 ## Đồ vật xuyên truyện và hiệu ứng khớp chữ
 Viết một hàm vẽ rồi gọi qua `them` ở mọi cảnh có nó. `moc(4)` là giây đọc tới chữ thứ 4:
@@ -67,7 +68,7 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
   `fx:'cop@0.1s+let@0.45s*0.6'` (`*` là độ to). `huyt1@sau0.2` là 0,2 giây sau khi đọc hết câu
   (để tiếng không đè lời; hình dùng `sau(.2)`, và cho `hold` đủ dài để tiếng kêu hết). Số chữ phải khớp với `moc()` của hình, để tiếng và hình bật cùng lúc.
 - Tiếng có sẵn: `pop whoosh ding boom`, `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
-  `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `sam` (sấm xa).
+  `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
 - `amb:'mua'` hoặc `amb:'mua*0.5'`: nền mưa cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
 - Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.

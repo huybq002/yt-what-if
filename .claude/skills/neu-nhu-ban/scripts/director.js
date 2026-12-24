@@ -60,7 +60,8 @@ function canh(ten,co,dan={},o={}){
     for(const p of thu){const N=p.ds.length,moc=[];let last=-1;p.ds.forEach((b,i)=>{let a=i?(b.chu&&w[b.chu-1]?w[b.chu-1][0]:d*(i/N)*.92):0;if(i&&a<last+.3)a=last+.3;last=a;moc.push([a,{expr:b.expr,arms:_tay(b.arms,b.turn??p.huong),turn:b.turn??p.huong,tilt:(p.tilt||0)+(i%2?.05:-.03)*s}])});
       if(N===1&&d>1)moc.push([d*.5,{turn:(p.ds[0].turn??p.huong)*.4+(p.huong>0?-.12:.12),tilt:.06*s}]);   // không để ai đứng im
       const u=p.vao?1-ease(t/(d*.55)):0,mo=p.back&&co==='qua vai',{ds,kt,nhip,huong,vao,...r}=p;
-      act(v,[p.x+(vao||0)*u*2.4,p.z,p.y||0],{...r,t:t,seed:p.id.length*.37,...beats(t,moc),...(u>0?{walk:t*9,turn:-Math.sign(vao)*.8}:{}),...(mo?{tilt:.03*Math.sin(t*1.7)}:{})});if(o.ban&&p===thu.at(-1))v.front()}
+      const tt=p.dong?0:t;   // {dong:true}: người bị đứng yên giữa thời gian dừng, không chớp mắt, không mấp máy
+      act(v,[p.x+(vao||0)*u*2.4,p.z,p.y||0],{...r,t:tt,seed:p.id.length*.37,...beats(tt,moc),...(p.dong?{id:undefined}:{}),...(u>0&&!p.dong?{walk:t*9,turn:-Math.sign(vao)*.8}:{}),...(p.chay&&!p.dong?{walk:t*14,turn:p.chay*.7,rot:p.chay*.1}:{}),/* chay: 1 sang phải, -1 sang trái */...(mo?{tilt:.03*Math.sin(t*1.7)}:{})});if(o.ban&&p===thu.at(-1))v.front()}
     if(!o.ban)v.front();
     if(co==='vật'){if(!ITEM[o.vat])throw new Error(`không có đồ vật "${o.vat}"; có: ${Object.keys(ITEM).join(', ')}`);const e=1+.35*Math.exp(-8*t)*Math.cos(20*t),nh=Math.sin(t*2)*.03;g.save();g.translate(960,560+Math.sin(t*2.2)*8);g.rotate(nh-.05*s);g.scale(5.2*e,5.2*e);g.shadowColor='rgba(30,0,70,.45)';g.shadowBlur=40;g.shadowOffsetY=30;g.beginPath();ITEM[o.vat](o.chu,t,1);g.restore()}
     if(o.them){g.beginPath();o.them(v,t,d)}};

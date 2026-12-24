@@ -164,11 +164,16 @@ def effect(name, sr=48000):
         t = np.arange(int(sr * 0.24)) / sr
         ph = 2 * np.pi * np.cumsum(620 + 380 * np.sin(np.pi * t / t[-1])) / sr
         return 0.22 * np.sign(np.sin(ph)) * np.abs(np.sin(2 * np.pi * 38 * t)) * np.sin(np.pi * t / t[-1])
+    if name == "vo":      # một cái vỗ tay
+        t = np.arange(int(sr * 0.14)) / sr
+        n = np.convolve(rnd.standard_normal(len(t) + 1), [1, -0.75], "valid")[:len(t)]
+        n = np.convolve(n, np.ones(6) / 6, "same")
+        return 1.3 * n * (np.exp(-t * 75) + 0.6 * np.exp(-((t - 0.009) / 0.003) ** 2))
     if name == "sam":     # sấm xa
         t = np.arange(int(sr * 1.8)) / sr
         return 4.5 * np.convolve(rnd.standard_normal(len(t)), np.hanning(180) / 90, "same") * np.minimum(1, t / 0.08) * np.exp(-t * 2.2)
     if name != "whoosh":
-        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam)")
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket vo sam)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2
