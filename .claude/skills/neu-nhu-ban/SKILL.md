@@ -38,10 +38,13 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
    không còn đầu/chân bị cắt, chữ đè mặt, nhân vật bị che.
 7. **Xuất clip:** `node scripts/make_clips.js <dự_án>` (vẽ lại riêng vài shot: thêm id vào sau).
 8. **Dựng:** `python scripts/render.py <dự_án>` → `out/video.mp4`. `--draft` để xem nhanh ở 540p.
+   **Không tạo bản video 720p** (kể cả bản xem thử), rất tốn tài nguyên. Gửi thẳng `out/video.mp4` 1080p.
 9. **Kiểm tra:** `python scripts/qa.py <dự_án>`. Sửa hết `LỖI`, mở `out/contact_*.jpg`, và nhờ người dùng nghe
    thử (bạn không nghe được âm thanh, nên đừng khẳng định giọng hay nhạc đã ổn).
    Còn cảnh báo giọng edge thì nói rõ với người dùng: chưa nên đăng kiếm tiền; video tiếng Anh thì đổi sang `kokoro` (miễn phí).
 10. **Thumbnail và đăng:** theo `references/hinh-anh.md`. Kèm tiêu đề, mô tả, chương.
+    `python scripts/phu_de.py <dự_án>` ra phụ đề `out/phu-de-<lang>.srt` để tải lên YouTube và in mốc chương
+    (chương cuối đổi tên khi chép vào mô tả nếu tên lộ kết).
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
     short dọc 20-30 giây và tài liệu đăng riêng của nó. Short không cần thumbnail.
 
