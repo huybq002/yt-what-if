@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Đọc từng scene bằng Edge TTS, gán mốc giờ cho từng shot -> build/voice.wav, build/timing.json."""
-import asyncio, hashlib, json, os, subprocess, sys, time
+"""Đọc từng scene, gán mốc giờ cho từng shot -> build/voice.wav, build/timing.json.
+Nguồn giọng ở "tts" trong project.json: edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py.
+  python voice.py <dự án>         đọc (chỉ đọc lại câu đã đổi)
+  python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay"""
+import hashlib, json, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
 
-import certifi
-if os.environ.get("SSL_CERT_FILE"):          # máy chạy sau proxy có CA riêng
-    certifi.where = lambda: os.environ["SSL_CERT_FILE"]
-import edge_tts
-
+import tts
 from common import load, shots
 
 GAP = 0.25  # nghỉ giữa hai scene (giây)
@@ -17,22 +17,49 @@ def duration(path):
                                           "-of", "csv=p=0", str(path)]))
 
 
-async def speak(text, voice, rate, pitch, mp3):
-    words = []
-    com = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary",
-                               proxy=os.environ.get("HTTPS_PROXY"))
-    stream = com.stream()
-    with open(mp3, "wb") as f:
-        while True:
-            try:   # mạng chậm thì cứ chờ; im lặng quá 60 giây mới coi là treo
-                m = await asyncio.wait_for(stream.__anext__(), 60)
-            except StopAsyncIteration:
-                break
-            if m["type"] == "audio":
-                f.write(m["data"])
-            elif m["type"] == "WordBoundary":
-                words.append((m["text"], m["offset"] / 1e7, (m["offset"] + m["duration"]) / 1e7))
-    return words
+def voice_of(p, who):
+    return {"voice": p["voice"], "rate": p.get("rate", "+0%"), "pitch": "+0Hz", **p.get("voices", {}).get(who or "", {})}
+
+
+def cache_key(nguon, voice, text):
+    pitch = "" if voice["pitch"] == "+0Hz" else f"|{voice['pitch']}"
+    khac = {k: v for k, v in voice.items() if k not in ("voice", "rate", "pitch")}
+    khac = "" if nguon == "edge" else f"|{nguon}|{json.dumps(khac, sort_keys=True)}"   # edge giữ key cũ, không đọc lại
+    return hashlib.sha1(f"{voice['voice']}|{voice['rate']}|{text}{pitch}{khac}".encode()).hexdigest()
+
+
+def probe(d, p, voices):
+    """Thử mỗi giọng một câu ngắn trước khi đọc cả bài. Trả về các giọng hỏng."""
+    nguon, thu = p.get("tts", "edge"), d / "build" / "thu.mp3"
+
+    def one(item):
+        i, v = item
+        loi = "Thử giọng đọc một hai ba." if v["voice"].startswith("vi-") else "Testing, one two three."
+        for lan in range(3):
+            try:
+                if tts.doc(nguon, loi, v, thu.with_name(f"thu{i}.mp3")):
+                    return None
+                err = "không có mốc chữ"
+            except tts.LoiCauHinh as e:
+                return v["voice"], str(e)
+            except Exception as e:
+                err = f"{type(e).__name__}: {str(e)[:90]}"
+            time.sleep(1 + lan)
+        return v["voice"], err
+    with ThreadPoolExecutor(3) as ex:
+        bad = [x for x in ex.map(one, enumerate(voices)) if x]
+    for f in thu.parent.glob("thu*.mp3"):
+        f.unlink()
+    return bad
+
+
+def report(bad, tong):
+    if len(bad) == tong and tong > 1 and len({e[:60] for _, e in bad}) == 1:   # hỏng hết cùng một kiểu: không phải do giọng
+        return print(f"LỖI: cả {tong} giọng đều không đọc được, do key, gói dịch vụ hoặc mạng: {bad[0][1]}", file=sys.stderr)
+    for name, err in bad:
+        thay = tts.goi_y(name)
+        print(f"LỖI: giọng {name} không đọc được ({err})."
+              + (f" Đổi trong project.json sang: {', '.join(thay)}" if thay else " Kiểm tra lại tên giọng."), file=sys.stderr)
 
 
 def units(p):
@@ -53,38 +80,65 @@ def units(p):
     return out
 
 
-def main(project_dir):
+def read_one(job):
+    nguon, scene_id, text, voice, mp3, cache, key = job
+    cache.unlink(missing_ok=True)   # đứt giữa chừng thì mp3 dở, không được dùng lại
+    for attempt in range(5):
+        try:
+            words = tts.doc(nguon, text, voice, mp3)
+            break
+        except tts.LoiCauHinh:
+            raise
+        except Exception as e:
+            if attempt == 4:
+                raise RuntimeError(f"{scene_id}: giọng {voice['voice']} hỏng sau 5 lần ({type(e).__name__})") from e
+            print(f"Thử lại giọng đọc {voice['voice']} ({type(e).__name__})", file=sys.stderr)
+            time.sleep(2 * attempt)
+    cache.write_text(json.dumps({"key": key, "words": words}, ensure_ascii=False), encoding="utf-8")
+
+
+def main(project_dir, only_probe=False):
     d, p = load(project_dir)
     build = d / "build"
     build.mkdir(exist_ok=True)
-    timing, wavs, t0 = [], [], 0.0
+    nguon = p.get("tts", "edge")
+    try:
+        tts.kiem_tra_key(nguon)
+    except tts.LoiCauHinh as e:
+        sys.exit(f"LỖI: {e}")
+    items, jobs = [], []
     for scene in units(p):
         text, spans = "", []
         for s in scene["shots"]:
             start = len(text)
             text += s["text"].strip() + " "
             spans.append((start, len(text)))
-        mp3 = build / f"{scene['id']}.mp3"
-        cache = build / f"{scene['id']}.words.json"   # lời không đổi thì không đọc lại
-        voice = {"voice": p["voice"], "rate": p.get("rate", "+0%"), "pitch": "+0Hz",
-                 **p.get("voices", {}).get(scene.get("who") or "", {})}
-        pitch = "" if voice["pitch"] == "+0Hz" else f"|{voice['pitch']}"
-        key = hashlib.sha1(f"{voice['voice']}|{voice['rate']}|{text}{pitch}".encode()).hexdigest()
+        mp3, cache, voice = build / f"{scene['id']}.mp3", build / f"{scene['id']}.words.json", voice_of(p, scene.get("who"))
+        key = cache_key(nguon, voice, text)
+        items.append((scene, text, spans, mp3, cache))
         saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and mp3.exists() else {}
-        if saved.get("key") == key:
-            words = saved["words"]
-        else:
-            cache.unlink(missing_ok=True)   # đứt giữa chừng thì mp3 dở, không được dùng lại
-            for attempt in range(6):
-                try:
-                    words = asyncio.run(speak(text, voice["voice"], voice["rate"], voice["pitch"], mp3))
-                    break
-                except Exception as e:
-                    if attempt == 5:
-                        raise
-                    print(f"Thử lại giọng đọc ({type(e).__name__})", file=sys.stderr)
-                    time.sleep(2 * attempt)
-            cache.write_text(json.dumps({"key": key, "words": words}, ensure_ascii=False), encoding="utf-8")
+        if saved.get("key") != key:   # lời không đổi thì không đọc lại
+            jobs.append((nguon, scene["id"], text, voice, mp3, cache, key))
+    if only_probe:
+        need = [voice_of(p, w) for w in [None, *p.get("voices", {})]]
+    else:
+        need = [j[3] for j in jobs]
+    need = list({v["voice"]: v for v in need}.values())
+    bad = probe(d, p, need) if need else []
+    if bad:
+        report(bad, len(need))
+        sys.exit(1)
+    if only_probe:
+        return print(f"XONG: {len(need)} giọng ({nguon}) đều đọc được")
+    try:
+        with ThreadPoolExecutor(3) as ex:
+            list(ex.map(read_one, jobs))
+    except (tts.LoiCauHinh, RuntimeError) as e:
+        sys.exit(f"LỖI: {e}. Các câu đã đọc được giữ lại; chạy --thu để biết giọng nào hỏng.")
+    (build / "tts.json").write_text(json.dumps({"tts": nguon}))
+    timing, wavs, t0 = [], [], 0.0
+    for scene, text, spans, mp3, cache in items:
+        words = json.loads(cache.read_text(encoding="utf-8"))["words"]
         wav = build / f"{scene['id']}.wav"
         length = duration(mp3) + GAP
         if "who" in scene:   # đối thoại: cắt khoảng lặng cuối câu, chờ thêm "hold" giây nếu cần nhịp
@@ -119,4 +173,4 @@ def main(project_dir):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main([a for a in sys.argv[1:] if a != "--thu"][0], "--thu" in sys.argv)

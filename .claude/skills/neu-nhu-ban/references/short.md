@@ -25,7 +25,7 @@ chapter('s','Short');   // id khác mọi chương của video dài
 shot('Bạn còn đúng một chữ.',(t,d)=>{night(t);me(960,1150,1.2,{t})},{m:'punch',fx:'boom',f:[960,640],z:1.35});
 ```
 
-Video kiểu TOI: `project.json` của short thêm `"look":"stage"`, `"captions":false` và chép `voices`; cảnh viết bằng
+Video kiểu TOI: `project.json` của short thêm `"look":"stage"`, `"captions":false` và chép `voices`, `tts`, `lang`, `tuoi`; cảnh viết bằng
 `canh()` như video dài, chủ yếu `cận`, `trung`, `qua vai` vì khung đứng hẹp; không cần `f`, `z`.
 
 Kiểu cũ: khung đứng 1080×1920 nhìn vào thế giới vẽ 1920×1080: `f` là điểm giữa khung, `z` là độ phóng. Với `z:1.35`

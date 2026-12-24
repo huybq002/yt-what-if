@@ -9,11 +9,12 @@ timing = json.loads((d / "build" / "timing.json").read_text(encoding="utf-8"))
 video = d / "out" / "video.mp4"
 errors, warns = [], []
 lens = [t["end"] - t["start"] for t in timing]
-if sum(lens) / len(lens) > 5.5:
-    errors.append(f"shot trung bình {sum(lens)/len(lens):.1f}s > 5,5s: tách câu thành nhiều shot")
+TB, MAX = (2.8, 4.5) if p.get("look") == "stage" else (5.5, 8)   # cùng ngưỡng với make_clips.js
+if sum(lens) / len(lens) > TB:
+    errors.append(f"shot trung bình {sum(lens)/len(lens):.1f}s > {TB}s: tách câu thành nhiều shot")
 for t, n in zip(timing, lens):
-    if n > 8:
-        errors.append(f"{t['id']} dài {n:.1f}s > 8s")
+    if n > MAX:
+        errors.append(f"{t['id']} dài {n:.1f}s > {MAX}s")
     elif t["start"] < 30 and n > 3.5:
         warns.append(f"{t['id']} trong 30s đầu dài {n:.1f}s > 3,5s")
 motions = [s.get("motion", "zoom_in") for s in shots(p)]
@@ -32,6 +33,24 @@ dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", 
                                      "-of", "csv=p=0", str(video)]))
 if abs(dur - timing[-1]["end"]) > 0.5:
     errors.append(f"hình/tiếng lệch: video {dur:.1f}s, lời {timing[-1]['end']:.1f}s")
+nguon = d / "build" / "tts.json"
+nguon = json.loads(nguon.read_text())["tts"] if nguon.exists() else "edge"
+if nguon == "edge":
+    warns.append('giọng đọc từ edge (không chính thức): chỉ để nghe thử. Trước khi đăng video kiếm tiền, đổi "tts" sang '
+                 'azure hoặc elevenlabs bản trả phí')
+if p.get("music") == "auto" or isinstance(p.get("music"), dict):
+    thieu = [c["id"] for c in p["scenes"] if not c.get("nhac")]
+    if p.get("look") == "stage" and thieu:
+        warns.append(f"chương {', '.join(thieu)} chưa chọn nhạc ({{nhac:'...'}}), đang đoán theo vị trí trong truyện")
+if p.get("lang") == "en":
+    viet = [s["id"] for s in shots(p) if re.search("[ăâđêôơưĂÂĐÊÔƠƯ\u1ea0-\u1ef9]", s["text"] + s.get("label", ""))]
+    if viet:
+        errors.append(f"video tiếng Anh mà lời còn tiếng Việt: {', '.join(viet[:8])}")
+    nho = [s["id"] for s in shots(p) if re.search(
+        r"\b(you|you're|i|i'm|me)\b[^.?!]{0,20}\b(five|six|seven|eight|nine|ten|eleven|twelve)( years? old|-year-old)|"
+        r"\b(kindergarten|preschool|(first|second|third|fourth|fifth)[- ]grade(r)?|elementary school)\b", s["text"], re.I)]
+    if nho:
+        warns.append(f"{', '.join(nho[:8])}: nhân vật nghe như dưới 13 tuổi, dễ bị coi là nội dung cho trẻ em; xem references/tieng-anh.md")
 tall = p.get("format") == "short"
 if tall and not 20 <= dur <= 30:
     errors.append(f"short dài {dur:.1f}s, cần 20-30s")

@@ -47,6 +47,7 @@ function loadPlaywright() {
     pg.on('pageerror', e => errors.push(e.message));
     await pg.setContent(`<style>@font-face{font-family:BVP;src:url(data:font/ttf;base64,${font})}</style><canvas id="c" width="${cw}" height="${ch}"></canvas>`);
     await pg.evaluate(() => document.fonts.load('40px BVP'));
+    await pg.evaluate(([l, t]) => { window.LANG = l; window.TUOI = t; }, [p.lang || 'vi', p.tuoi || '']);
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
     if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
@@ -121,7 +122,8 @@ function loadPlaywright() {
   const nguon = id => dong[id] ? goc.slice(dong[id] - 1, Math.min(moi.find(x => x > dong[id]) ?? goc.length + 1, dong[id] + 40) - 1).filter(l => !/^\s*(\/\/|chapter\()/.test(l)).join('\n') : '';
   const code = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(
     ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit, ...(c.who ? [c.who] : [])].join('|')])));
-  const mark = s => crypto.createHash('sha1').update(code[s.id] + nguon(s.id) + '|' + (s.motion || 'zoom_in')).digest('hex');
+  const bien = await first.evaluate(() => JSON.stringify(BIEN));   // chữ biển hiệu đổi thì vẽ lại clip và nền
+  const mark = s => crypto.createHash('sha1').update(code[s.id] + nguon(s.id) + '|' + (s.motion || 'zoom_in') + bien).digest('hex');
   const markFile = s => path.join(dir, 'clips', `${s.id}.json`);
   if (changed && !stills) {
     queue = queue.filter(s => {
@@ -140,7 +142,7 @@ function loadPlaywright() {
     const need = await pg.evaluate(([id, m, d]) => { window.PLATE_ASK = []; try { frame(id, m, d * 0.5, d); } finally { const q = window.PLATE_ASK; window.PLATE_ASK = null; return q; } },
       [s.id, s.motion || 'zoom_in', n / 30]);
     for (const [key, code] of need) {
-      const file = path.join(plateDir, crypto.createHash('sha1').update([key, code, setsCode, tall, stills ? 5 : 18].join('|')).digest('hex') + '.jpg');
+      const file = path.join(plateDir, crypto.createHash('sha1').update([key, code, setsCode, bien, tall, stills ? 5 : 18].join('|')).digest('hex') + '.jpg');
       if (busy.has(file)) await busy.get(file);
       if (!fs.existsSync(file)) {
         let free; busy.set(file, new Promise(r => { free = r; }));
