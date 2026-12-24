@@ -61,4 +61,13 @@ shot('Ai đấy?',(t,d)=>{const v=stage('phòng ngủ',{pos:[.6,1.25,2.9],look:[
 - Nhân vật phụ: `hair` + `hairStyle` (bowl bun spiky long bald), `glasses`, `stache`, `top` (shirt apron stripe).
 - `hold`: giây im lặng sau câu, để miếng hài kịp ngấm.
 - Vẽ bằng CPU nên chậm hơn kiểu cũ; xem thử bằng `--stills <id...>` từng nhóm cảnh trước khi vẽ hết.
-- Vật trong nền không che được nhân vật (nhân vật luôn ở lớp trên): đừng đặt nhân vật sau bàn.
+- **Đồ vật che trước nhân vật:** thêm `near:z` vào `stage()`, vẽ người đứng sau, rồi gọi `v.front()`. Mọi vật nằm trọn
+  phía trước mặt phẳng `z` được vẽ đè lên. Nhiều lớp: `near:[-.9,1.95]`, gọi `v.front(0)`, vẽ người giữa, `v.front(1)`.
+  Ngồi bàn học: `stage('lớp học',{near:-.98,face:1,desks:[[0,-.6]],...})`, `act(v,[0,-1.2,.22],{noContact:true,arms:'desk'})`.
+- **Tiền cảnh:** `props:[['plant',x,y,z,cỡ],['bush',x,z,cỡ],['fence',x0,x1,z]]` đặt thêm đồ sát máy quay (kèm `near`).
+- **Góc máy:** đừng để mọi cảnh thẳng và ngang tầm mắt. Máy thấp (`pos` y .75-1.05), `roll` ±3..6 độ, `fov` 36-42 và đứng gần.
+  Đổi hướng nghiêng giữa hai cảnh liền nhau. Cận mặt: đầu chiếm 60-80% chiều cao khung.
+- **Mỗi cảnh trên 1 giây có ít nhất hai tư thế:** `act(v,p,{id,t,...beats(t,[[0,{expr:'idle',arms:'down'}],[d*.4,{expr:'shock',
+  arms:'up',turn:.6}]])})`. Tay và đầu chuyển mượt, vọt nhẹ; các mục sau kế thừa mục trước. Đổi đúng chữ gây cười.
+- Tay `up` che mắt khi chỉ giơ một tay ở toàn cảnh; dùng `hip`, `wave` hoặc giơ cả hai.
+- Short dọc dùng được y nguyên `stage()`: nền tự vẽ thành dải đứng. Đặt nhân vật giữa khung (x gần `look` x).

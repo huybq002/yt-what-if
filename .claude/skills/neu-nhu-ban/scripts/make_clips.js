@@ -112,18 +112,21 @@ function loadPlaywright() {
     const need = await pg.evaluate(([id, m, d]) => { window.PLATE_ASK = []; try { frame(id, m, d * 0.5, d); } finally { const q = window.PLATE_ASK; window.PLATE_ASK = null; return q; } },
       [s.id, s.motion || 'zoom_in', n / 30]);
     for (const [key, code] of need) {
-      const file = path.join(plateDir, crypto.createHash('sha1').update([key, code, setsCode, stills ? 5 : 18].join('|')).digest('hex') + '.jpg');
+      const file = path.join(plateDir, crypto.createHash('sha1').update([key, code, setsCode, tall, stills ? 5 : 18].join('|')).digest('hex') + '.jpg');
       if (busy.has(file)) await busy.get(file);
       if (!fs.existsSync(file)) {
         let free; busy.set(file, new Promise(r => { free = r; }));
         try {
-          const url = await pg.evaluate(k => { stage(...JSON.parse(k)); return PLATES.get(k).toDataURL('image/jpeg', 0.96); }, key);
-          fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
+          const urls = await pg.evaluate(k => { stage(...JSON.parse(k)); const q = PLATES.get(k); return [q.toDataURL('image/jpeg', 0.96), ...q.fronts.map(f => f.toDataURL('image/webp', 0.95))]; }, key);
+          urls.slice(1).forEach((u, i) => fs.writeFileSync(`${file}.${i}.webp`, Buffer.from(u.split(',')[1], 'base64')));
+          fs.writeFileSync(file, Buffer.from(urls[0].split(',')[1], 'base64'));   // ghi sau cùng: có tệp này nghĩa là đủ lớp
         } finally { free(); busy.delete(file); }
       }
-      await pg.evaluate(async ([k, b64]) => { if (PLATES.has(k)) return; const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode();
-        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0);
-        PLATES.set(k, c); if (PLATES.size > 4) PLATES.delete(PLATES.keys().next().value); }, [key, fs.readFileSync(file).toString('base64')]);
+      const near = JSON.parse(key)[1].near, layers = [file, ...(near === undefined ? [] : [].concat(near)).map((_, i) => `${file}.${i}.webp`)];
+      await pg.evaluate(async ([k, all]) => { if (PLATES.has(k)) return;
+        const [c, ...fronts] = await Promise.all(all.map(async u => { const im = new Image(); im.src = u; await im.decode();
+          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })); c.fronts = fronts;
+        PLATES.set(k, c); if (PLATES.size > 4) PLATES.delete(PLATES.keys().next().value); }, [key, layers.map((f, i) => `data:image/${i ? 'webp' : 'jpeg'};base64,` + fs.readFileSync(f).toString('base64'))]);
     }
   }
   const draw = (pg, s, i, n) => pg.evaluate(a => frame(...a), [s.id, s.motion || 'zoom_in', i / 30, n / 30])
@@ -135,11 +138,15 @@ function loadPlaywright() {
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
     fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
-    for (let k = 0; k < queue.length; k++) {
-      const n = frames(queue[k].id);
-      await plates(first, queue[k], n);
-      fs.writeFileSync(path.join(out, String(k).padStart(4, '0') + '.jpg'), await draw(first, queue[k], Math.floor(n * 0.7), n));
-    }
+    let next = 0;
+    await Promise.all([...Array(Math.min(4, os.cpus().length, queue.length)).keys()].map(async w => {
+      const pg = w ? await newPage() : first;
+      for (let k; (k = next++) < queue.length;) {
+        const n = frames(queue[k].id);
+        await plates(pg, queue[k], n);
+        fs.writeFileSync(path.join(out, String(k).padStart(4, '0') + '.jpg'), await draw(pg, queue[k], Math.floor(n * 0.7), n));
+      }
+    }));
     for (let page = 0; page * 18 < queue.length; page++) {
       const sheet = path.join(dir, 'out', `stills_${page + 1}.jpg`);
       execFileSync('ffmpeg', ['-y', '-v', 'error', '-start_number', String(page * 18), '-i', path.join(out, '%04d.jpg'),

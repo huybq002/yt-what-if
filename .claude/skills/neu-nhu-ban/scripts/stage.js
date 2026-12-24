@@ -60,7 +60,8 @@ function builder(scene){
     cloud:(x,y,z,s)=>{for(const[a,c,r]of[[-.9,0,.6],[0,.2,.9],[.9,0,.65],[.4,-.1,.7],[-.45,-.1,.6]])b.ball(x+a*s,y+c*s,z,r*s,'#ffffff',{glow:.5,noCast:true})},
   };return b}
 function sky3(a,b){return tex(16,512,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,a);q.addColorStop(1,b);c.fillStyle=q;c.fillRect(0,0,w,h)})}
-const PX=96,PY=54,PW=1920+2*PX,PH=1080+2*PY;   // nền rộng hơn khung để máy quay lia không hở mép
+const TALL=cv.height>cv.width,PS=TALL?1.35:1,PX=TALL?-440:96,PY=TALL?420:54,VW=1920+2*PX,VH=1080+2*PY,PW=Math.round(VW*PS),PH=Math.round(VH*PS);   // short dọc: nền là dải đứng, nét gấp 1,35
+// nền rộng hơn khung để máy quay lia không hở mép
 function stage(name,o={}){
   const S=SETS[name];if(!S)throw new Error('chưa có setdef '+name);
   const L={sun:[4,7,5],sunColor:'#fff0d0',sunI:2.6,skyColor:'#cfe0ff',skyI:1.5,amb:1.1,bg:['#4f9ff0','#cfeaff'],...S.light,...o.light};
@@ -68,13 +69,14 @@ function stage(name,o={}){
   cam.position.set(...pos);const tl=(o.roll||0)*Math.PI/180;cam.up.set(Math.sin(tl),Math.cos(tl),0);cam.lookAt(...look);cam.updateMatrixWorld();cam.updateProjectionMatrix();
   const at=(x,y,z)=>{const v=new THREE.Vector3(x,y,z),e=v.clone().applyMatrix4(cam.matrixWorldInverse),p=v.project(cam);
     return[(p.x+1)*960,(1-p.y)*540,540/(-e.z*Math.tan(cam.fov*Math.PI/360))]};
-  const key=JSON.stringify([name,o]);if(window.PLATE_ASK){window.PLATE_ASK.push([key,String(S.build)+JSON.stringify(S.light)]);return{at,cam,light:L}}
-  let plate=PLATES.get(key);
+  const key=JSON.stringify([name,o]);if(window.PLATE_ASK){window.PLATE_ASK.push([key,String(S.build)+JSON.stringify(S.light)]);return{at,cam,light:L,roll:tl,front(){}}}
+  const near=o.near===undefined?[]:[].concat(o.near);let plate=PLATES.get(key);
   if(!plate){
     if(!R3){R3=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R3.setPixelRatio(1);R3.setSize(PW,PH,false);R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.BasicShadowMap;
       R3.toneMapping=THREE.NeutralToneMapping;R3.toneMappingExposure=1}
     const sc=new THREE.Scene();sc.background=sky3(...L.bg);if(L.fog)sc.fog=new THREE.Fog(...L.fog);
-    const b=builder(sc);S.build(b,o);
+    const b=builder(sc);S.build(b,o);for(const[k,...a]of o.props||[])b[k](...a);   // đồ thêm riêng cho góc máy này
+    const solid=[];sc.traverse(m=>{if(m.isMesh)solid.push(m)});
     for(const[x,z,h=1.5,y=0]of o.cast||[]){   // bóng đổ của nhân vật (hình nhân vật vẽ 2D ở lớp trên)
       const hid=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
       for(const[geo,yy]of[[new THREE.SphereGeometry(h*.2,20,14),h*.72],[new THREE.CylinderGeometry(h*.1,h*.15,h*.55,16),h*.28]]){const m=new THREE.Mesh(geo,hid);m.position.set(x,y+yy,z);m.castShadow=true;sc.add(m)}}
@@ -83,14 +85,14 @@ function stage(name,o={}){
     const sun=dl(L.sunColor,L.sunI),dome=dl(L.skyColor,L.skyI);sc.add(new THREE.AmbientLight(L.skyColor,L.amb));
     if(L.gobo)for(const[gx,gy,gz,gs]of L.gobo){const q=rng(Math.round(gx*7+gy*3)+13);for(let i=0;i<34;i++){const m=new THREE.Mesh(new THREE.SphereGeometry((.1+q()*.13)*gs,8,6),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));m.position.set(gx+(q()-.5)*2.6*gs,gy+(q()-.5)*1.5*gs,gz+(q()-.5)*.6*gs);m.castShadow=true;sc.add(m)}}   // tán lá ngoài khung: chỉ đổ bóng
     const pts=(L.points||[]).map(([p,col,i,dist])=>{const l=new THREE.PointLight(col,i,dist||0,1.6);l.position.set(...p);l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-.004;sc.add(l);return[l,p]});
-    const N=o.n||window.PLATE_N||18,acc=new Float32Array(PW*PH*3),gl=R3.getContext(),px=new Uint8Array(PW*PH*4),r=rng(77);
+    const shots=[],N=window.PLATE_N===5?5:Math.max(o.n||0,(o.dof||0)>=.06?36:18),acc=new Float32Array(PW*PH*3),gl=R3.getContext(),px=new Uint8Array(PW*PH*4),r=rng(77);
     const fwd=new THREE.Vector3(...look).sub(cam.position).normalize(),right=new THREE.Vector3().crossVectors(fwd,cam.up).normalize(),up=new THREE.Vector3().crossVectors(right,fwd);
     const fd=o.focus||new THREE.Vector3(...look).distanceTo(cam.position),ap=o.dof||0,lens=cam.clone();
     for(let i=0;i<N;i++){
       const a=i*2.399963,q=Math.sqrt((i+.5)/N),dx=Math.cos(a)*q*ap,dy=Math.sin(a)*q*ap;     // ống kính thật: mờ dần theo khoảng cách
       lens.position.copy(cam.position).addScaledVector(right,dx).addScaledVector(up,dy);
       lens.up.copy(cam.up);lens.lookAt(cam.position.clone().addScaledVector(fwd,fd));
-      lens.setViewOffset(1920,1080,-PX+r()-.5,-PY+r()-.5,PW,PH);
+      const jx=r()-.5,jy=r()-.5;lens.setViewOffset(1920,1080,-PX+jx/PS,-PY+jy/PS,VW,VH);shots.push([lens.position.clone(),lens.quaternion.clone(),jx,jy]);
       const sd=new THREE.Vector3(...L.sun);sun.position.copy(c).addScaledVector(sd.normalize(),25).add(new THREE.Vector3(r()-.5,r()-.5,r()-.5).multiplyScalar(L.soft??1.6));
       const y=.15+.85*((i*.618+.3)%1),ph=i*2.399963+1,h=Math.sqrt(1-y*y);dome.position.copy(c).add(new THREE.Vector3(Math.cos(ph)*h,y,Math.abs(Math.sin(ph))*h).multiplyScalar(25));
       for(const[l,p]of pts)l.position.set(p[0]+(r()-.5)*.12,p[1]+(r()-.5)*.12,p[2]+(r()-.5)*.12);
@@ -102,9 +104,15 @@ function stage(name,o={}){
     {const sm=document.createElement('canvas');sm.width=PW/4;sm.height=PH/4;const q=sm.getContext('2d');q.filter='brightness(.92) contrast(1.9) blur(9px) saturate(1.3)';q.drawImage(plate,0,0,sm.width,sm.height);   // quầng sáng, tương phản, tối góc
      const cp=document.createElement('canvas');cp.width=PW;cp.height=PH;const c2=cp.getContext('2d');c2.filter=L.grade||'contrast(1.1) saturate(1.12) brightness(1.03)';c2.drawImage(plate,0,0);p2.drawImage(cp,0,0);
      p2.globalCompositeOperation='screen';p2.globalAlpha=L.bloom??.16;p2.drawImage(sm,0,0,PW,PH);p2.globalAlpha=1;p2.globalCompositeOperation='multiply';
-     const v=p2.createRadialGradient(PW/2,PH*.48,PH*.45,PW/2,PH*.5,PW*.62);v.addColorStop(0,'#fff');v.addColorStop(1,L.vig||'#c3b2da');p2.fillStyle=v;p2.fillRect(0,0,PW,PH);p2.globalCompositeOperation='source-over'}
+     const v=p2.createRadialGradient(PW/2,PH*.48,TALL?PH*.34:PH*.45,PW/2,PH*.5,TALL?PH*.62:PW*.62);v.addColorStop(0,'#fff');v.addColorStop(1,L.vig||'#c3b2da');p2.fillStyle=v;p2.fillRect(0,0,PW,PH);p2.globalCompositeOperation='source-over'}
+    // lớp trước: mọi vật nằm trọn phía trước mặt phẳng z=near, tách ra để che lên nhân vật
+    plate.fronts=near.map(z=>{const white=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),keep=new Set(solid.filter(m=>new THREE.Box3().setFromObject(m).min.z>=z)),old=[];
+      sc.traverse(m=>{if(m.isMesh){old.push([m,m.visible,m.material]);m.visible=keep.has(m);if(m.visible)m.material=white}});const bg=sc.background,fog=sc.fog,ma=new Float32Array(PW*PH);sc.background=null;sc.fog=null;R3.setClearColor(0,1);R3.shadowMap.enabled=false;
+      for(const[p,q,jx,jy]of shots){lens.position.copy(p);lens.quaternion.copy(q);lens.setViewOffset(1920,1080,-PX+jx/PS,-PY+jy/PS,VW,VH);R3.render(sc,lens);gl.readPixels(0,0,PW,PH,gl.RGBA,gl.UNSIGNED_BYTE,px);for(let j=0;j<ma.length;j++)ma[j]+=px[j*4]}
+      R3.shadowMap.enabled=true;sc.background=bg;sc.fog=fog;for(const[m,v,mt]of old){m.visible=v;m.material=mt}white.dispose();
+      const f=document.createElement('canvas');f.width=PW;f.height=PH;const c=f.getContext('2d'),im=p2.getImageData(0,0,PW,PH);for(let y=0;y<PH;y++)for(let x=0;x<PW;x++)im.data[(y*PW+x)*4+3]=ma[(PH-1-y)*PW+x]/N;c.putImageData(im,0,0);return f});
     sc.traverse(m=>{m.geometry&&m.geometry.dispose();if(m.material){m.material.map&&m.material.map.dispose();m.material.dispose()}m.shadow&&m.shadow.dispose&&m.shadow.dispose()});sc.background.dispose();
     PLATES.set(key,plate);if(PLATES.size>4)PLATES.delete(PLATES.keys().next().value)}
-  g.drawImage(plate,-PX,-PY);
-  return{at,cam,light:L};
+  g.drawImage(plate,-PX,-PY,VW,VH);
+  return{at,cam,light:L,roll:tl,front(i=0){const f=plate.fronts&&plate.fronts[i];if(f)g.drawImage(f,-PX,-PY,VW,VH)}};   // gọi v.front() sau khi vẽ người đứng sau đồ vật
 }

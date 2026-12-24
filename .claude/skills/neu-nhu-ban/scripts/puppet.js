@@ -41,7 +41,7 @@ function hairFront(o,turn){const c=o.hair,st=o.hairStyle,q=turn*30;g.beginPath()
     if(st==='bowl'){g.lineTo(122,-44);g.lineTo(-122,-44)}else{g.quadraticCurveTo(110+q,-84,36+q,-96);g.quadraticCurveTo(-60+q,-88,-149,-6)}g.closePath()}
   g.fillStyle=c;g.fill();ink(12);g.save();g.clip();g.strokeStyle=lum(c,.2);g.lineWidth=5;for(let i=-4;i<=4;i++){g.beginPath();g.moveTo(-10,-168);g.quadraticCurveTo(i*34,-140,i*42,-40);g.stroke()}g.restore()}
 function face(o,t){
-  const e=EXPR[o.expr]||EXPR.idle,turn=o.turn||0,dx=turn*46,blink=!e.shut&&((t+(o.seed||0))%3.1)>2.98,L=blink?1:(e.lid||0);
+  const e=EXPR[o.expr]||EXPR.idle,turn=o.turn||0,dx=turn*42,blink=!e.shut&&((t+(o.seed||0))%3.1)>2.98,L=blink?1:(e.lid||0);
   const talk=o.id&&TALK.who===o.id?TALK.open:(o.talk||0);
   const ey=16,rx=31*(e.big||1),ry=38*(e.big||1);
   for(const s of[-1,1]){const nar=1-Math.max(0,s*turn)*.28,x=s*62*nar+dx,rX=rx*nar;g.save();g.translate(x,ey);
@@ -53,7 +53,7 @@ function face(o,t){
       if(L<.45&&!o.shadow){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.ellipse(-8+turn*8,-ry*(L?.02:.36),8*(e.wet?1.5:1),11*(e.wet?1.4:1),0,0,TAU);g.ellipse(10+turn*8,ry*.32,5,6,0,0,TAU);g.fill()}
       else if(!o.shadow){g.fillStyle='rgba(214,200,240,.9)';g.beginPath();g.ellipse(-9+turn*8,top+15,7,7,0,0,TAU);g.fill()}g.restore();
       if(L>0){const w=rX+10;g.beginPath();g.moveTo(-w,top+w*tl);g.lineTo(w,top-w*tl);ink(20)}}
-    const by=-ry-30-(e.brow||0)-(s>0&&e.one?e.one:0),bt=(e.tilt||0)*1.1*s;g.beginPath();g.moveTo(-38*nar,by+38*bt+(s<0?5:-2));g.quadraticCurveTo(0,by-10,38*nar,by-38*bt+(s<0?-2:5));ink(21);
+    const by=-ry-30-(e.brow||0)-(s>0&&e.one?e.one:0),bt=(e.tilt||0)*1.1*s;g.beginPath();const cut=Math.max(0,s*turn)*20;g.moveTo(-38*nar+(s<0?cut:0),by+38*bt+(s<0?5:-2));g.quadraticCurveTo(0,by-10,38*nar-(s>0?cut:0),by-38*bt+(s<0?-2:5));ink(21);
     if(e.tear){const p=(t*.9+(s>0?.4:0))%1;g.beginPath();g.ellipse(s*10,ry+12+p*70,9,14,0,0,TAU);g.fillStyle='#7fd0ff';g.fill();ink(5)}
     if(e.blush||o.blush){g.strokeStyle='rgba(255,80,130,.75)';g.lineWidth=6;for(const k of[-14,0,14]){g.beginPath();g.moveTo(s*28+k-4,62);g.lineTo(s*28+k+5,50);g.stroke()}}
     g.restore()}
@@ -78,17 +78,17 @@ function puppetHead(o,t){const turn=o.turn||0,skin=o.skin||'#fdf9ff';
   g.restore();headPath(o.head||'round');ink(13);
   if(o.back){if(o.head==='drop'&&o.coat===HERO3.coat){g.beginPath();g.moveTo(-128,84);g.quadraticCurveTo(-60,60,0,66);g.quadraticCurveTo(60,60,128,84);g.quadraticCurveTo(96,186,0,198);g.quadraticCurveTo(-96,186,-128,84);g.closePath();g.fillStyle=o.coat;g.fill();ink(12)}if(o.hair){g.beginPath();g.ellipse(0,-14,148,146,0,0,TAU);g.fillStyle=o.hair;g.fill();ink(12)}return}
   if(!o.shadow)face(o,t);if(o.hair)hairFront(o,turn)}
-const LAYER=document.createElement('canvas');LAYER.width=W;LAYER.height=H;const LG=LAYER.getContext('2d'),MAIN=g;
+const LAYER=document.createElement('canvas');LAYER.width=cv.width;LAYER.height=cv.height;const LG=LAYER.getContext('2d'),MAIN=g;
 function puppet(x,y,s,o={}){
   if(o.main!==false&&!o.coat)o={...HERO3,...o};
   const t=(o.t||0)+(o.seed||0),br=Math.sin(t*2.6)*3,turn=o.turn||0,coat=o.coat,pants=o.pants||'#2b2f63',skin=o.skin||'#fdf9ff',H2=o.tall||0,tk=o.id&&TALK.who===o.id?TALK.open:0;
-  const M=MAIN.getTransform();LG.setTransform(1,0,0,1,0,0);LG.clearRect(0,0,W,H);LG.setTransform(M);
+  const M=MAIN.getTransform();LG.setTransform(1,0,0,1,0,0);LG.clearRect(0,0,LAYER.width,LAYER.height);LG.setTransform(M);
   const t0=o.t||0,sq=(o.squash||1)*(1+(o.shadow?0:.045)*Math.exp(-7*t0)*Math.cos(24*t0));const place=()=>{g.translate(x,y);if(o.mat)g.transform(...o.mat,0,0);g.rotate(o.rot||0);g.scale(s*(o.flip?-1:1)*(2-sq),s*sq)};g=LG;g.save();place();
   const st=o.walk?Math.sin(o.walk)*40:0,l1=o.walk?Math.max(0,Math.cos(o.walk))*30:0,l2=o.walk?Math.max(0,-Math.cos(o.walk))*30:0,leg=(sx,off,up)=>{const hip=[sx*36,-150-H2],foot=[sx*42+off,-26-up],kn=[(hip[0]+foot[0])/2+(o.walk?14:0),(hip[1]+foot[1])/2-up*.3];
     seg(kn,foot,52,50,pants);seg(hip,kn,56,52,pants);const c=o.shoe||'#e5484d',d=turn<-.2?-1:turn>.2?1:sx;g.save();g.translate(foot[0],foot[1]+24);g.beginPath();g.moveTo(-24*1,-34);g.lineTo(24,-34);g.quadraticCurveTo(d>0?62:26,-24,d>0?58:28,0);g.lineTo(d>0?-28:-58,0);g.quadraticCurveTo(d>0?-26:-62,-24,-24,-34);g.closePath();g.fillStyle=c;g.fill();ink(9);g.beginPath();g.moveTo(d>0?-28:-58,-3);g.lineTo(d>0?58:28,-3);g.strokeStyle='#fff';g.lineWidth=7;g.stroke();g.restore()};
   if(!o.sit){leg(-1,st,l1);leg(1,-st,l2)}
   g.translate(0,br-H2+(o.walk?Math.abs(Math.sin(o.walk))*-6:0));
-  const A=(Array.isArray(o.arms)?o.arms:[o.arms||'down',o.arms||'down']).map(a=>ARMS[a]||ARMS.down);
+  const A=(Array.isArray(o.arms)?o.arms:[o.arms||'down',o.arms||'down']).map(a=>Array.isArray(a)?a:ARMS[a]||ARMS.down);
   const arm=(i)=>{const sd=i?1:-1,a=A[i],m=p=>[-sd*p[0],p[1]],wv=(o.arms===undefined?0:1)&&(Array.isArray(o.arms)?o.arms[i]:o.arms)==='wave'?Math.sin(t*9)*26:Math.sin(t*2.1+i)*3+tk*8,sh=[sd*92,-280],el2=m(a[0]),h=m([a[1][0]-wv,a[1][1]-tk*6]);
     seg(el2,h,54,46,o.sleeve===false?skin:coat);seg(sh,el2,70,58,coat);hand(h[0],h[1],sd<0?a[2]:Math.PI-a[2],a[3],skin,sd<0?1:-1)};
   const front=A.map(a=>Math.abs(a[1][0])<100&&a[1][1]<-260||a===ARMS.head||a[1][1]<-380);
@@ -112,17 +112,24 @@ function puppet(x,y,s,o={}){
   if(o.extra)o.extra();
   g.restore();
   const li=o.light;LG.save();LG.setTransform(1,0,0,1,0,0);
-  if(o.shadow){LG.globalCompositeOperation='source-in';LG.fillStyle=o.shadow===true?'#2b1157':o.shadow;LG.fillRect(0,0,W,H)}
+  if(o.shadow){LG.globalCompositeOperation='source-in';LG.fillStyle=o.shadow===true?'#2b1157':o.shadow;LG.fillRect(0,0,LAYER.width,LAYER.height)}
   else if(li){LG.globalCompositeOperation='source-atop';   // ánh sáng của bối cảnh nhuộm lên nhân vật
-    if(li.wash){LG.fillStyle=li.wash;LG.fillRect(0,0,W,H)}
-    if(li.side){const p=M.transformPoint(new DOMPoint(x,y)),w=190*s*M.a,d=li.dir||1,q=LG.createLinearGradient(p.x-d*w,0,p.x+d*w,0);q.addColorStop(0,li.shade||'rgba(40,10,90,.13)');q.addColorStop(.5,'rgba(40,10,90,0)');q.addColorStop(1,li.side);LG.fillStyle=q;LG.fillRect(0,0,W,H)}}
+    if(li.wash){LG.fillStyle=li.wash;LG.fillRect(0,0,LAYER.width,LAYER.height)}
+    if(li.side){const p=M.transformPoint(new DOMPoint(x,y)),w=190*s*M.a,d=li.dir||1,q=LG.createLinearGradient(p.x-d*w,0,p.x+d*w,0);q.addColorStop(0,li.shade||'rgba(40,10,90,.13)');q.addColorStop(.5,'rgba(40,10,90,0)');q.addColorStop(1,li.side);LG.fillStyle=q;LG.fillRect(0,0,LAYER.width,LAYER.height)}}
   LG.restore();
   if(o.shadow){g.save();place();g.translate(turn*12,-440-H2+br+(o.hdy||0)-tk*5);g.rotate((o.tilt||0)+Math.sin(t*1.6)*.022+tk*.025);g.scale(1.14,1.14*(1+tk*.012));INKC='#fff3c4';face(o,t);INKC=INK2;g.restore()}
   g=MAIN;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=o.alpha||1;g.filter=[o.blur&&`blur(${o.blur}px)`,o.halo&&'drop-shadow(0 0 14px rgba(255,150,70,.75))'].filter(Boolean).join(' ')||'none';g.drawImage(LAYER,0,0);g.restore();
 }
 /* đứng trong sân khấu: v = stage(...), p = [x,z] hoặc [x,z,y]; o.h = chiều cao thật (nhân vật chính 1,5) */
 function act(v,p,o={}){let[x,y,u]=v.at(p[0],p[2]||0,p[1]);
+  if(!o.shadow&&!o.noContact){const w=(o.h||1.5)*u*.2,[gx,gy]=v.at(p[0],0,p[1]),k=1/(1+(p[2]||0)*4);g.save();g.translate(gx,gy);g.rotate(-(v.roll||0));g.scale(1,.2);const q=g.createRadialGradient(0,0,0,0,0,w);q.addColorStop(0,`rgba(35,5,70,${.5*k})`);q.addColorStop(.55,`rgba(35,5,70,${.3*k})`);q.addColorStop(1,'rgba(35,5,70,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,w,0,TAU);g.fill();g.restore()}   // bóng tiếp đất
   const pr=o.shadow?0:clamp(u/900)*.05*ease((o.t||0)/3);x=960+(x-960)*(1+pr);y=540+(y-540)*(1+pr);   // người ở gần trôi nhanh hơn nền
-puppet(x,y,(o.h||1.5)*u/690*(1+pr),{light:v.light.puppet,...o});return[x,y,u]}
+puppet(x,y,(o.h||1.5)*u/690*(1+pr),{light:v.light.puppet,...o,rot:(o.rot||0)-(v.roll||0)});return[x,y,u]}
+/* đổi tư thế trong một cảnh: ...beats(t,[[0,{expr:'idle',arms:'down'}],[.7,{expr:'shock',arms:'up',turn:.5}]])  (mốc tính bằng giây)
+   Tay, đầu chuyển mượt và vọt quá đà một chút; mặt đổi ngay, người nhún nhẹ. */
+function beats(t,list){let i=0;while(i+1<list.length&&t>=list[i+1][0])i++;let a={};for(let k=0;k<i;k++)a={...a,...list[k][1]};const b={...a,...list[i][1]},dt=t-list[i][0];if(!i)return b;
+  const u=clamp(dt/.26),c=1.7,q=1+(c+1)*(u-1)**3+c*(u-1)**2,o={...b};if(u<1){for(const k of['turn','tilt','hdy','rot','h'])if(a[k]!==undefined||b[k]!==undefined){if(k==='h'&&(a[k]===undefined||b[k]===undefined))continue;o[k]=lerp(a[k]||0,b[k]||0,k==='h'?u:q)}
+    const P=v=>(Array.isArray(v)?v:[v||'down',v||'down']).map(n=>Array.isArray(n)?n:ARMS[n]||ARMS.down),A=P(a.arms),B=P(b.arms);if(a.arms!==b.arms)o.arms=[0,1].map(s=>{const p=A[s],r=B[s],m=(x,y)=>[lerp(x[0],y[0],q),lerp(x[1],y[1],q)];return[m(p[0],r[0]),m(p[1],r[1]),lerp(p[2],r[2],u),u<.5?p[3]:r[3]]})}
+  o.squash=1-.07*Math.exp(-9*dt)*Math.cos(22*dt);return o}
 /* mức há miệng tại giây t, theo mốc từng chữ của giọng đọc */
 function setTalk(who,words,t){let open=0;for(const[a,b]of words||[])if(t>=a-.03&&t<=b+.02){const u=(t-a)/Math.max(.08,b-a);open=Math.sin(clamp(u*1.05)*Math.PI)*(.75+.25*Math.sin(t*31))}TALK={who:who||null,open:clamp(open)}}
