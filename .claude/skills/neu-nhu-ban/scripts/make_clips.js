@@ -77,12 +77,12 @@ function loadPlaywright() {
     return b.close();
   }
   const have = await first.evaluate(() => Object.keys(SCENES));
-  if (thumb) {   // cảnh SCENES.thumb -> out/thumbnail.jpg 1280x720
+  if (thumb) {   // cảnh SCENES.thumb -> out/thumbnail.jpg 1280x720 (short: 1080x1920)
     if (!have.includes('thumb')) throw new Error('scenes.js chưa có SCENES.thumb');
     const url = await first.evaluate(() => frame('thumb', 'zoom_in', 0, 1));
     fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
     const out = path.join(dir, 'out', 'thumbnail.jpg');
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', '-', '-vf', 'scale=1280:720', '-q:v', '2', out],
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', '-', '-vf', tall ? 'scale=1080:1920' : 'scale=1280:720', '-q:v', '2', out],
       { input: Buffer.from(url.split(',')[1], 'base64') });
     console.log(`XONG: ${out}`);
     return b.close();
