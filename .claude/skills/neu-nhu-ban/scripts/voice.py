@@ -4,9 +4,9 @@ Nguồn giọng ở "tts" trong project.json (hoặc riêng từng người tron
 | edge (mặc định, nghe thử) | azure | elevenlabs. Xem tts.py. Người kể: "voices":{"nguoi_ke":{...}}.
   python voice.py <dự án>         đọc (chỉ đọc lại câu đã đổi)
   python voice.py <dự án> --thu   thử từng giọng, báo giọng hỏng và gợi ý giọng thay
-  python voice.py <dự án> --phan 0/2   chỉ đọc nửa đầu số câu (chạy 0/2 và 1/2 cùng lúc cho nhanh), xong chạy lại không có --phan
+  python voice.py <dự án> --phan 0/2   chỉ đọc nửa đầu số câu (chạy 0/2 và 1/2 cùng lúc cho nhanh, máy từ 20 GB RAM), xong chạy lại không có --phan
   python voice.py <dự án> --lai c1_05 c2_30   đọc lại các câu nghe chưa ưng bằng lần đọc mới (giọng máy: qwen-viet, vieneu)"""
-import hashlib, json, random, subprocess, sys, time
+import hashlib, json, os, random, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 import tts
@@ -158,6 +158,9 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
     if phan:
         jobs = jobs[phan[0]::phan[1]]
     if any(j[0] in tts.TREN_MAY for j in jobs):
+        ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30 if hasattr(os, "sysconf") else 99
+        if phan and ram < 8 * phan[1] + 4:   # mỗi phần nuốt ~8 GB, thiếu RAM thì đứng yên chứ không nhanh hơn
+            sys.exit(f"LỖI: máy {ram:.0f} GB RAM không chạy nổi {phan[1]} phần cùng lúc, chạy voice.py không có --phan")
         import tts_viet
         tts_viet.LUONG = max(1, tts_viet.LUONG // (phan[1] if phan else 1))
     try:

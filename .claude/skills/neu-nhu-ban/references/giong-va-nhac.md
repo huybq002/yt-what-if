@@ -41,8 +41,8 @@ Mỗi người nói chọn nguồn riêng, trộn được trong một video. `n
   có đọc số từng giọng cho họ chọn, đừng tự khẳng định giọng hay.
 - Máy tự nghe lại từng câu (Whisper), đọc tối đa 4-5 lần, giữ lần đúng nhất. Dòng `NGHE LẠI CHƯA KHỚP` là câu cần xem: thường chỉ là
   tiếng tượng thanh ngắn ("Tách."), còn lại thì đổi `hat` (số bất kỳ) của người nói hoặc viết lại câu.
-- Không GPU thì chậm: video 10 phút mất khoảng 1,5-2 giờ. Chạy nền hai nửa cùng lúc (cần 12 GB RAM):
-  `voice.py <dự_án> --phan 0/2` và `--phan 1/2`, xong chạy lại không có `--phan` để ghép. Đứt giữa chừng thì chạy lại, câu đã đọc còn giữ.
+- Không GPU thì chậm: video 10 phút mất khoảng 1,5-2 giờ. Máy từ 20 GB RAM thì chạy nền hai nửa cùng lúc:
+  `voice.py <dự_án> --phan 0/2` và `--phan 1/2`, xong chạy lại không có `--phan` để ghép. Máy 16 GB chạy một lượt không `--phan` (khoảng 4 câu/phút). Đứt giữa chừng thì chạy lại, câu đã đọc còn giữ.
   Câu bị báo `NGHE LẠI CHƯA KHỚP` hoặc nghe chưa ưng: `voice.py <dự_án> --lai c1_05 c2_30` đọc lại riêng các câu đó bằng lần đọc mới.
 - **Bản quyền.** VieNeu v3 Turbo: Apache 2.0, tác giả ghi tự luyện từ đầu. Qwen3-TTS gốc: Apache 2.0 nhưng **không có tiếng Việt**; bản tiếng
   Việt ở đây do cộng đồng luyện (ShiniChien, ghi Apache 2.0 và "distillation"), tên giọng trùng tên giọng Gemini của Google nên nguồn dữ

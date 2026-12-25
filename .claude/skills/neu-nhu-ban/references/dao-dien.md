@@ -47,6 +47,7 @@ Cũng báo lỗi khi quá 45% số cảnh chỉ có một người đứng nói.
   `giu:'bánh mì'`) · bánh mì (chu nóng|nửa) · khăn đắp (trong) · tờ lịch (chu `'CHỦ NHẬT|27'` thì đỏ) · lịch bloc · diều (nhen, giay, duoi) · cuộn dây ·
   xe bánh mì (người lái đứng ở dx-.8, tay `lái1+lái2` xem scenes) · hải đăng (sang, lech, vo) · que kem · đĩa trứng cháy · bát cơm · gối · quyển vở ·
   xe giấy bạc · chồng ghế. `ngủ` nhận `ai:'bo'`, `them:{...}` để người khác nằm ngủ.
+- **Bố ôm con:** bố `dang:'ngồi'`, tay `om+hold`, `dx:.34`; con đứng `dang:'ôm'`, tay `ẩn`, `dx:-.4`, `tilt:.08`. Con cũng ngồi hoặc với tay thì mặt bị tay bố che, bàn tay con thò ra dưới người bố.
 - **Tay dài vươn xa:** `vuonTay(x0,y0,x1,y1,màu,bề rộng,u 0..1,'fist'|'open',độ cong)` gọi trong `them`, tọa độ lấy từ `v.at(x,y,z)`.
 - **Cận bàn tay** (cỡ `vật`): tay chộp · hai sẹo · kéo bánh (chu đứt) · thò hộp (chu sâu) · thước tay (chu 1|2|3) · lật ngày (chu đỏ) · giữ lịch (chu lắc|cù) ·
   mặt sau (chu lời viết) · xấp lịch · xé lịch (chu `'THỨ BẢY|12>THỨ HAI|14'`) · cứa nắp · dưới khăn (chu nhãn) · nắm tay bố · hai tay run · ngoắc ngón út · mượn tay bà · tay đập cột · cổ tay áo cộc · buộc dây giày · trang sổ · trang vạch.

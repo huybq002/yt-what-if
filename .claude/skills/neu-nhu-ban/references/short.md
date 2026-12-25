@@ -48,3 +48,4 @@ Viết khác tài liệu của video dài, không chép lại:
 - Đồ vật là mấu chốt câu chuyện (lon nước, cái khăn...) phải thấy ngay khi lướt qua: khi nhân vật cầm nó, thêm
   `itemCo:2.1`. Cỡ mặc định bị bàn tay và phụ đề che mất.
 - Đừng dùng tay `point` ở cỡ `cận`: khung dọc hẹp, bàn tay bị cắt ở mép. Dùng `hip`, `chin` hoặc `hold`.
+- Lớp phủ kín màn hình tự vẽ (tối, đỏ, chớp) phải tô rộng `g.fillRect(-900,-1100,3720,3600)`: khung dọc cao hơn 1080, tô vừa khung ngang thì lộ một vệt sáng ở đáy.
