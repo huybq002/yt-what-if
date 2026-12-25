@@ -41,3 +41,19 @@ Ghi kịch bản ra `kich-ban.md` (mỗi chương một đoạn văn liền) đ�
 - Câu ngắn, hiện tại, ngôi hai. Có đối thoại ngắn. Cụ thể ("1000 kg") hơn chung chung ("rất nặng").
 - Số viết thành chữ trong lời đọc để giọng đọc đúng.
 - Không nhân vật trẻ em trong tình huống lãng mạn hoặc gợi cảm; không bạo lực máu me.
+
+## Soát trùng (bắt buộc, trước khi viết)
+YouTube không cho kiếm tiền với kênh có nội dung chung chung, dựng theo khuôn, xem tập nào cũng thấy như nhau. Người duyệt xem cả tiêu đề,
+thumbnail và mô tả. Loại phim dài kỳ dùng chung dàn nhân vật vẫn được phép, miễn mỗi tập có cốt truyện riêng.
+Nguồn: https://support.google.com/youtube/answer/1311392 (mục Generic or Repetitive Content, đọc ngày 25/12/2026).
+
+1. Tìm mỗi ý tưởng bằng 2-3 cách nói: `python scripts/soat_trung.py "..." "..."`.
+2. **Bỏ ý tưởng** nếu đã có video cùng phép màu và cùng tình huống, dù ít người xem. Đổi tên hay đổi nhân vật không tính là khác.
+   "What if you could <năng lực quen>" (tua thời gian, nghe lời nói dối, đọc ý nghĩ, tàng hình, giờ thứ 25...) coi như đã trùng.
+3. Tìm không ra chỉ có nghĩa là chưa thấy trong trang đầu; nói đúng như vậy với người dùng.
+4. So với chính các tập đã làm của kênh: không lặp khuôn "có năng lực → lạm dụng → mất bạn → hiểu ra". Đổi người mang năng lực, thể loại, chỗ lật.
+5. Ghi câu đã tìm và kết quả gần nhất vào `kich-ban.md` của dự án.
+
+## Phim dài kỳ
+Mỗi tập giải quyết trọn chuyện của tập đó, rồi 15-20 giây cuối dẫn sang tập sau: một chuyện lạ xảy ra với người mà người xem đã quý, cắt ở câu
+lạ nhất, không giải thích. Nhân vật giữ nguyên tạo hình ở mọi tập. Đồ dùng chung (bối cảnh, đạo cụ, vai) để trong một tệp, các tập khai `"base"`.

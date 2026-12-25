@@ -26,7 +26,8 @@ kể, có phụ đề) vẫn chạy cho video cũ: `project.json` không có `"l
 Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và ảnh tĩnh rẻ hơn dựng lại video.
 
 1. **Hỏi cho đủ:** chủ đề (hoặc để mình đề xuất), ngôn ngữ (mặc định tiếng Việt), độ dài.
-2. **Đóng gói trước:** đọc `references/kich-ban.md`. Đưa 3 ý tưởng kèm tiêu đề và mô tả thumbnail.
+2. **Đóng gói trước:** đọc `references/kich-ban.md`. **Soát trùng từng ý tưởng bằng `python scripts/soat_trung.py`** (mục Soát trùng), bỏ ý
+   đã có kênh khác làm. Đưa 3 ý tưởng còn lại kèm tiêu đề và mô tả thumbnail.
 3. **Kịch bản:** viết theo `references/kich-ban.md`, đưa người dùng duyệt.
 4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu 12 cảnh (`project.json` + `scenes.js`);
    thêm `--en` cho video tiếng Anh.
@@ -48,7 +49,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
     (chương nào có tên lộ kết thì đổi tên khi chép vào mô tả). **Video tiếng Anh bắt buộc có 3 thứ tiếng Anh, Việt, Pháp**,
     cả video dài lẫn short: cách dịch ở `references/tieng-anh.md`.
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
-    short dọc 20-30 giây và tài liệu đăng riêng của nó. Short không cần thumbnail.
+    short dọc 20-30 giây, thumbnail và tài liệu đăng riêng của nó.
 
 Sửa lời hoặc sửa cảnh: chạy lại `--sync` (nếu dùng `shot()`), `voice.py`, rồi `make_clips.js <dự_án> --changed`
 và dựng. `voice.py` chỉ đọc lại chương có lời đổi; `--changed` chỉ vẽ cảnh mới, đã sửa hoặc đổi độ dài. Sửa hàm
