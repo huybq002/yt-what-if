@@ -9,7 +9,7 @@ Ghi `kich-ban.md` theo cảnh: `NGOÀI TRỜI / TRONG NHÀ, NƠI, THỜI GIAN`, 
 
 | Lời kể | Đổi thành |
 |---|---|
-| "Nhà cậu ấy rất vắng." | Bàn ăn một đĩa, một nĩa, một ghế. Kéo ghế thứ hai ra, phủi bụi |
+| "Nhà cậu ấy rất vắng." | Bàn ăn chỉ có một cái đĩa, một cái ghế |
 | "Bạn ghét nói chuyện buồn." | Mẹ hỏi. Bạn chộp cặp sách, bỏ đi làm bài tập. |
 | "Ba ngày trôi qua." | Kim đồng hồ quay, hoặc cùng góc máy mà đổi ánh sáng |
 | "Cậu ấy đang giấu một điều." | Ánh mắt lảng đi, câu trả lời chậm một nhịp |
