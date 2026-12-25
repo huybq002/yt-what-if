@@ -47,7 +47,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
     (chương nào có tên lộ kết thì đổi tên khi chép vào mô tả). **Video tiếng Anh bắt buộc có 3 thứ tiếng Anh, Việt, Pháp**,
     cả video dài lẫn short: cách dịch ở `references/tieng-anh.md`.
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
-    short dọc 20-30 giây và tài liệu đăng riêng của nó. Short không cần thumbnail.
+    short dọc 20-30 giây và tài liệu đăng riêng của nó. Short có ảnh bìa riêng (`--thumb`).
 
 Sửa lời hoặc sửa cảnh: chạy lại `--sync` (nếu dùng `shot()`), `voice.py`, rồi `make_clips.js <dự_án> --changed`
 và dựng. `voice.py` chỉ đọc lại chương có lời đổi; `--changed` chỉ vẽ cảnh mới, đã sửa hoặc đổi độ dài. Sửa hàm

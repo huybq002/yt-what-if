@@ -1,7 +1,7 @@
 # Short kèm mỗi video dài
 
 Mỗi video dài có thêm **một short 20-30 giây** để dẫn người xem sang video dài. Giao cùng lúc, không đợi người
-dùng nhắc. Short **không làm thumbnail**.
+dùng nhắc. Short có **ảnh bìa riêng**: viết `SCENES.thumb` trong `short/scenes.js` rồi chạy `make_clips.js <dự án>/short --thumb`.
 
 ## Kịch bản
 - Khoảng 65-78 tiếng (giọng +8% đọc chừng 2,8 tiếng mỗi giây), 8-10 shot, shot nào cũng ≤ 3,5 giây.
@@ -42,7 +42,7 @@ Viết khác tài liệu của video dài, không chép lại:
 - Bình luận ghim mời xem video dài.
 - Nhắc đặt **Video liên quan** trong YouTube Studio là video dài (đăng video dài trước, short sau). Đây là chỗ
   tạo liên kết bấm được; link dán trong mô tả short không bấm được.
-- Không mục ảnh bìa, không chương.
+- Không chương. Ảnh bìa khác ảnh bìa video dài.
 
 ## Hai lỗi hay gặp trong khung dọc
 - Đồ vật là mấu chốt câu chuyện (lon nước, cái khăn...) phải thấy ngay khi lướt qua: khi nhân vật cầm nó, thêm

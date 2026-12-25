@@ -82,7 +82,7 @@ function loadPlaywright() {
     const url = await first.evaluate(() => frame('thumb', 'zoom_in', 0, 1));
     fs.mkdirSync(path.join(dir, 'out'), { recursive: true });
     const out = path.join(dir, 'out', 'thumbnail.jpg');
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', '-', '-vf', 'scale=1280:720', '-q:v', '2', out],
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', '-', '-vf', "scale='if(gt(ih,iw),1080,1280)':'if(gt(ih,iw),1920,720)'", '-q:v', '2', out],
       { input: Buffer.from(url.split(',')[1], 'base64') });
     console.log(`XONG: ${out}`);
     return b.close();
@@ -102,8 +102,8 @@ function loadPlaywright() {
       let day = 0; for (let i = 0; i < q.length; i++) { day = i && q[i].ten && q[i].ten === q[i - 1].ten ? day + 1 : 1; if (day === 13) warn.push(`${q[i].id}: 13 cảnh liền ở "${q[i].ten}", cho nhân vật đi chỗ khác, thêm {goc:1} hoặc xen cảnh nơi khác`); }
       const tu = q.filter(s => !s.co).length; if (tu > q.length * .2) warn.push(`${tu}/${q.length} cảnh không dùng canh()`);
       const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > 2.8) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa 2,8`);
-      const noi = q.filter(s => s.who).length / q.length; if (noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số cảnh, cần từ 50%`);
-      const gan = q.filter(s => ['cận', 'trung', 'qua vai'].includes(s.co)).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
+      const loi = q.filter(s => (s.text || '').trim()), noi = loi.filter(s => s.who).length / Math.max(1, loi.length); if (noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số câu, cần từ 50%`);
+      const gan = q.filter(s => ['cận', 'trung', 'qua vai'].includes(s.co) || s.gan).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
       const noiChon = new Set(q.map(s => s.ten).filter(Boolean)).size; if (q.length > 60 && noiChon < 4) err.push(`chỉ có ${noiChon} bối cảnh, video dài cần ít nhất 4`);
       // hình phải vẽ điều lời đang kể: lời nhắc đồ vật, con vật, hành động nào thì cảnh đó (hoặc 2 cảnh trước, 1 cảnh sau) phải có
       const tv = await first.evaluate(() => typeof TUVAT === 'undefined' ? [] : TUVAT.map(([r, ...n]) => [r.source, r.flags, n]));

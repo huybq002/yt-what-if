@@ -12,17 +12,17 @@ let TALK={who:null,open:0};
 function lum(c,k){const n=parseInt(c.slice(1),16),f=v=>Math.round(k>0?v+(255-v)*k:v*(1+k)),r=f(n>>16),gg=f(n>>8&255),b=f(n&255);return`rgb(${r},${gg},${b})`}
 function ink(lw=11){g.lineWidth=lw;g.strokeStyle=INKC;g.lineJoin=g.lineCap='round';g.stroke()}
 /* cả cánh tay/chân là MỘT ống liền uốn cong qua khớp: không có vạch ở khuỷu, gối, cổ tay. w = bề rộng ở gốc, khớp, ngọn */
-function limb(a,k,b,w,col,torso,lw=12){const L=(p,q,u)=>[lerp(p[0],q[0],u),lerp(p[1],q[1],u)],P=L(a,k,.5),Q=L(k,b,.5),c=[];
-  for(let i=0;i<14;i++)c.push([...L(a,P,i/14),lerp(w[0],w[1],i/28)]);
-  for(let i=0;i<=20;i++){const u=i/20;c.push([...L(L(P,k,u),L(k,Q,u),u),lerp(lerp(w[0],w[1],.5),lerp(w[1],w[2],.5),u)])}
-  for(let i=1;i<=14;i++)c.push([...L(Q,b,i/14),lerp(w[1],w[2],.5+i/28)]);
+function limb(a,k,b,w,col,torso,lw=12){const L=(p,q,u)=>[lerp(p[0],q[0],u),lerp(p[1],q[1],u)],P=L(a,k,.5),Q=L(k,b,.5),c=[],T=g.getTransform(),m=Math.hypot(T.a,T.b)>1.7?3:1;   // vẽ phóng to thì dày điểm hơn, mép ống không răng cưa
+  for(let i=0;i<14*m;i++)c.push([...L(a,P,i/14/m),lerp(w[0],w[1],i/28/m)]);
+  for(let i=0;i<=20*m;i++){const u=i/20/m;c.push([...L(L(P,k,u),L(k,Q,u),u),lerp(lerp(w[0],w[1],.5),lerp(w[1],w[2],.5),u)])}
+  for(let i=1;i<=14*m;i++)c.push([...L(Q,b,i/14/m),lerp(w[1],w[2],.5+i/28/m)]);
   const n=c.map((p,i)=>{const q=c[Math.max(0,i-1)],r=c[Math.min(c.length-1,i+1)],d=Math.hypot(r[0]-q[0],r[1]-q[1])||1;return[(r[1]-q[1])/d,-(r[0]-q[0])/d]});
   const sd=n.reduce((t,p)=>t+p[0]*.7-p[1],0)<0?-1:1;   // phía sáng: trên, phải
   const tube=(f,off,dr=0)=>{g.beginPath();c.forEach((p,i)=>{const x=p[0]+n[i][0]*sd*p[2]*off,y=p[1]+n[i][1]*sd*p[2]*off,r=Math.max(1,p[2]*f+dr);g.moveTo(x+r,y);g.arc(x,y,r,0,TAU)})};
   const line=(off,wd,cl,i0,i1)=>{g.beginPath();for(let i=i0;i<i1;i++)g.lineTo(c[i][0]+n[i][0]*sd*c[i][2]*off,c[i][1]+n[i][1]*sd*c[i][2]*off);g.strokeStyle=cl;g.lineWidth=wd;g.lineCap=g.lineJoin='round';g.stroke()};
   g.fillStyle=INKC;if(torso){g.save();g.beginPath();g.rect(-2000,-2000,4000,4000);torso(1);g.clip('evenodd');tube(.5,0,lw/2);g.fill();g.restore();tube(.5,0,0);g.fill()}else{tube(.5,0,lw/2);g.fill()}   // trên áo thì nét mảnh hơn
   tube(.5,0,-lw/2);g.fillStyle=lum(col,-.22);g.fill();g.save();tube(.5,0,-lw/2);g.clip();tube(.42,.2);g.fillStyle=col;g.fill();
-  line(.27,w[1]*.13,lum(col,.24),8,30);g.restore()}
+  line(.27,w[1]*.13,lum(col,.24),8*m,30*m);g.restore()}
 /* hand: relax fist open point. Lòng bàn tay tô sau cùng, không viền, nên ngón mọc liền ra */
 function hand(x,y,rot,kind,col,sd,rim,k=1.32){g.save();g.translate(x,y);g.rotate(rot);g.scale(k,sd*k);if(col==='#fdf9ff')col='#f6eafb';
   const fin=(a,l,w=19,ox=4,oy=0)=>{g.save();g.translate(ox,oy);g.rotate(a);const p=()=>{g.beginPath();g.roundRect(0,-w/2,l,w,w/2)};p();g.fillStyle=col;g.fill();ink(6.5);g.restore()};

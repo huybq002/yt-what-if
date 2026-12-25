@@ -43,11 +43,18 @@ Cũng báo lỗi khi quá 45% số cảnh chỉ có một người đứng nói.
   Có: xe buýt (toe) · biển bến xe · cột · mái bến xe · vũng nước · mèo · chim · ốc sên · muỗi · dép · dép len · huy chương · răng · chuối · bóng · cục tẩy ·
   cặp (mau) · bánh sinh nhật (chu) · gậy · ô mở · ô ngửa · lá · ghế dài · khung cửa · bục · khăn đan (chu 0..1) · khăn dài (dai) · khăn cổ · giày tuột dây ·
   giày nút lệch · hai giày buộc nhau · ngủ (trum). Thêm món mới: `dodac('tên', cao, mét, (o,t)=>{ khoi(đường, màu) })`.
-- **Cận bàn tay** (cỡ `vật`): hai tay run · ngoắc ngón út · mượn tay bà · tay đập cột · cổ tay áo cộc · buộc dây giày · trang sổ · trang vạch.
+  Đồ của truyện "vay ngày mai": hộp bánh quy (chu mở|rỗng, `tay:1` tay thò ra, `ra:t=>0..1`) · nắp hộp · tay thò (mọc ở bất cứ đâu: `ra`, `rot`, `ban`,
+  `giu:'bánh mì'`) · bánh mì (chu nóng|nửa) · khăn đắp (trong) · tờ lịch (chu `'CHỦ NHẬT|27'` thì đỏ) · lịch bloc · diều (nhen, giay, duoi) · cuộn dây ·
+  xe bánh mì (người lái đứng ở dx-.8, tay `lái1+lái2` xem scenes) · hải đăng (sang, lech, vo) · que kem · đĩa trứng cháy · bát cơm · gối · quyển vở ·
+  xe giấy bạc · chồng ghế. `ngủ` nhận `ai:'bo'`, `them:{...}` để người khác nằm ngủ.
+- **Tay dài vươn xa:** `vuonTay(x0,y0,x1,y1,màu,bề rộng,u 0..1,'fist'|'open',độ cong)` gọi trong `them`, tọa độ lấy từ `v.at(x,y,z)`.
+- **Cận bàn tay** (cỡ `vật`): tay chộp · hai sẹo · kéo bánh (chu đứt) · thò hộp (chu sâu) · thước tay (chu 1|2|3) · lật ngày (chu đỏ) · giữ lịch (chu lắc|cù) ·
+  mặt sau (chu lời viết) · xấp lịch · xé lịch (chu `'THỨ BẢY|12>THỨ HAI|14'`) · cứa nắp · dưới khăn (chu nhãn) · nắm tay bố · hai tay run · ngoắc ngón út · mượn tay bà · tay đập cột · cổ tay áo cộc · buộc dây giày · trang sổ · trang vạch.
+- `vatCo:3` thu nhỏ đồ ở cỡ `vật` (mặc định 5.2); short dọc cần 3 đến 3.6 cho đồ ngang.
 - **Cỡ `cảnh`:** tự chọn khung, dùng cho hành động và cảnh không người: `canh('phố','cảnh',{me:{...,dx:-.7}},{V:2.6,x:0,cy:1.2,dat:[...]})`; `V` = chiều cao khung
   tính bằng mét (1 = cận đồ vật, 2,5 = hai người, 4 trở lên = toàn cảnh). `may:'cao'` nhìn từ trên xuống, `may:'thấp'` ngước lên. Người quay lưng: `back:true`.
 - **Cảnh không lời:** `shot('',canh(...),{dai:1.6,fx:'vo@0.4s'})`. Dành cho cú vỗ tay, cú ngã, ánh mắt, lúc nhận ra. Đừng để người kể đọc tiếng động.
-- **Nơi thêm:** thềm nhà · bến xe · trong xe · sân nhà · cánh đồng (màu ảnh cũ) · hành lang; thêm ` bão` cho phố, bến xe, thềm nhà, hoặc `baoto('tên')`.
+- **Nơi thêm:** nhà nhỏ (một phòng: bàn, lịch tường, khung diều, tủ, cửa; `dung:{lich:'THỨ HAI|7',dieu:0,hop:0}`) · bệnh viện · bến sông · đồi gió · phố sớm (bình minh; `roll:-13` thành dốc) · thềm nhà · bến xe · trong xe · sân nhà · cánh đồng (màu ảnh cũ) · hành lang; thêm ` bão` cho phố, bến xe, thềm nhà, hoặc `baoto('tên')`.
 - Áo: `sleeve:'dài'` trùm tay, `sleeve:'cộc'` cộc tới khuỷu. `sun:1` răng sún. `extra:()=>{...}` vẽ thêm lên người (huy chương, khăn cổ).
 
 ## Đồ vật xuyên truyện và hiệu ứng khớp chữ
