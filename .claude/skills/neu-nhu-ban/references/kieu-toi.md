@@ -2,7 +2,7 @@
 
 Phân tích từ "Et Si Tu Pouvais Parler aux Animaux ?" (20:17, 4,8 triệu lượt xem lúc xem) và 36 khung hình của 12 video.
 Học cách làm; **truyện, nhân vật phụ, tên, thumbnail phải là của mình**. Nhân vật chính lấy từ bảng `HEROES`
-trong `puppet.js` qua `"nhan_vat"` của `project.json` (`giot`: đầu giọt nước, áo mưa vàng; `hoi`: dấu hỏi, kênh tiếng Anh), không dùng cậu đầu tròn áo hoodie xanh của họ.
+trong `puppet.js` qua `"nhan_vat"` của `project.json` (`giot`: đầu giọt nước, áo mưa vàng; `anime`: người anime, kênh tiếng Anh), không dùng cậu đầu tròn áo hoodie xanh của họ.
 
 ## Hình
 - **Nền 3D, nhân vật 2D.** Nền khối tròn, ánh sáng và bóng đổ thật, KHÔNG viền. Nhân vật phẳng, viền tím than

@@ -8,7 +8,7 @@ viết như cũ. Chỉ lời đọc, tên chương và chữ trên đồ vật l
 - `"lang":"en"`: biển hiệu trong bối cảnh thành tiếng Anh. Đổi tên riêng cho truyện ở đầu `scenes.js`:
   `bien({truong:'MAPLE HIGH',cuahang:'JOE\'S MART'})`.
 - `"tuoi":"teen"`: `me`, `ban1`, `ban2`, `ban3` thành khoảng 16 tuổi (chân dài, gần bằng người lớn).
-- `"nhan_vat":"hoi"`: nhân vật chính của kênh tiếng Anh, da bạc hà, lọn tóc đỏ hình dấu hỏi, áo khoác đỏ. Lời gọi cậu bằng dấu hỏi
+- `"nhan_vat":"anime"`: nhân vật chính của kênh tiếng Anh, người kiểu anime, tóc xanh đêm có lọn xanh ngọc, áo khoác đỏ chữ "?". Vai phụ có `hair` tự thành anime (xem dao-dien.md, "Dàn anime"). Lời gọi cậu bằng dấu hỏi
   ("You, with the question mark."), không nhắc áo mưa. Vai phụ không mặc áo đỏ để khỏi lẫn.
 - Giọng: xem bảng dưới. Mỗi người nói một giọng khác nhau, đừng để hai người trong cùng cảnh trùng giọng.
 

@@ -6,8 +6,8 @@ const VAI={
   me:{...HERO3,h:1.5},
   me_oi:{coat:'#e0607e',pants:'#4b3a7a',hair:'#7a3f1f',hairStyle:'bun',top:'apron',h:1.95,tall:60},
   bo:{coat:'#3f78c8',pants:'#3a3550',hair:'#3b2433',hairStyle:'part',top:'plaid',tie:'#7fb0ee',stache:'#3b2433',h:2.05,tall:70},
-  ong:{coat:'#a86a3c',pants:'#5a5470',hair:'#d9d3e6',hairStyle:'bald',glasses:'#2a2140',stache:'#d9d3e6',top:'vest',tie:'#fff1d6',h:1.8,tall:30},
-  ba:{coat:'#8a5fc0',pants:'#5a4a70',hair:'#d9d3e6',hairStyle:'bun',glasses:'#7a3f5f',top:'dots',tie:'#e9d5ff',h:1.72,tall:20},
+  ong:{coat:'#a86a3c',pants:'#5a5470',hair:'#d9d3e6',hairStyle:'bald',glasses:'#2a2140',stache:'#d9d3e6',gia:1,top:'vest',tie:'#fff1d6',h:1.8,tall:30},
+  ba:{coat:'#8a5fc0',pants:'#5a4a70',hair:'#d9d3e6',hairStyle:'bun',glasses:'#7a3f5f',gia:1,top:'dots',tie:'#e9d5ff',h:1.72,tall:20},
   thay:{coat:'#3d7a5b',hair:'#4a2c1f',hairStyle:'part',glasses:'#c0562b',top:'shirt',tie:'#e5484d',h:2.05,tall:70},   // không ria, có tóc: khỏi lẫn với ông
   co:{coat:'#2f9a94',pants:'#3a3550',hair:'#2f2440',hairStyle:'long',glasses:'#c0392b',top:'shirt',tie:'#ffd23f',h:1.95,tall:60},
   ban1:{coat:'#8a4fc0',hair:'#3a2030',hairStyle:'spiky',top:'stripe',tie:'#ffd23f',h:1.5},
@@ -26,7 +26,7 @@ const CO={'cận':1,'trung':1,'hai':2,'nhóm':3,'toàn':1,'qua vai':2,'vật':0}
 function _nhip(s,i){const m=/^(?:@(\d+):)?([^/]+)(?:\/([^/]+))?(?:\/(-?[\d.]+))?$/.exec(s);if(!m)throw new Error(`nhịp sai "${s}", mẫu đúng: 'shock/up' hoặc '@4:shock/hip+up/.5'`);
   const a=(m[3]||'down').split('+');if(!EXPR[m[2]])throw new Error(`không có mặt "${m[2]}"; có: ${Object.keys(EXPR).join(' ')}`);for(const q of a)if(!ARMS[q])throw new Error(`không có tay "${q}"; có: ${Object.keys(ARMS).join(' ')}`);
   return{chu:m[1]&&+m[1],expr:m[2],arms:a.length>1?a:a[0],turn:m[4]===undefined?null:+m[4]}}
-const _kt=v=>{const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
+const _kt=v=>{v=animeHoa(v);const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='anime'?ANIME_CAO[v.toc]||216:v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
 /* chỉ, vẫy, chống cằm viết một tên = MỘT tay, về phía nhân vật đang quay */
 const _tay=(a,turn)=>typeof a==='string'&&['point','wave','chin'].includes(a)?(turn>0?[a==='chin'?'down':'hip',a]:[a,a==='chin'?'down':'hip']):a;
 const _r=a=>a.map(x=>+x.toFixed(3));

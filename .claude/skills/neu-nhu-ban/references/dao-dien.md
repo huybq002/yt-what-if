@@ -75,6 +75,12 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.
 - Đồ vật hay âm thanh là linh hồn của truyện (tiếng huýt, tiếng bước chân) thì phải nghe thấy thật, không thay bằng `ding`.
 
+## Dàn anime (`"nhan_vat":"anime"`)
+Khai báo vai phụ như thường (`hair`, `hairStyle`, `glasses`, `stache`, `cap`), máy tự vẽ thành người anime. Không tự vẽ đầu trong scenes.js.
+- `hairStyle` thành kiểu tóc: bowl mái dài · spiky dựng · curly xoăn · part rẽ ngôi · long dài sau lưng · pony đuôi ngựa · bun búi · bob ngắn ngang cằm · bald hói · cap đội mũ.
+- Thêm khi cần: `skin` (người một nhà cùng màu da), `mat2` màu mắt, `gia:1` nếp nhăn cho người già, `nu:1` mi dài (long, pony, bun tự có), `phu` `'tai nghe'` · `'kẹp'` · `'băng'`.
+- Lọn tóc xanh ngọc (`lon2`) chỉ dành cho nhân vật chính.
+
 ## Nhân vật không được lẫn nhau
 Hai người trong cùng một truyện phải khác nhau ít nhất hai thứ nhìn thấy ở cỡ 320 px: kiểu tóc, màu kính, ria, màu áo.
 Kiểm bằng cảnh cận cạnh nhau. Trùng thì đổi bằng `vai('thay',{hairStyle:'part',...})` ở đầu scenes.js.
