@@ -49,7 +49,7 @@ function loadPlaywright() {
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.evaluate(([l, t]) => { window.LANG = l; window.TUOI = t; }, [p.lang || 'vi', p.tuoi || '']);
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
-    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'sets.js', 'director.js'])
+    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'daocu.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
     await pg.evaluate(([w, n]) => { window.WORDS = w; window.PLATE_N = n; },
       [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([, a, b]) => [a - x.start, b - x.start])])), stills ? 5 : 18]);
@@ -88,8 +88,8 @@ function loadPlaywright() {
     return b.close();
   }
   if (stage3d) {   // luật dựng cảnh, tự soát để ai viết cảnh cũng ra cùng một chất lượng
-    const info = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).filter(([, c]) => c.draw.canh).map(([id, c]) => [id, { ...c.draw.canh, who: c.who }])));
-    const err = [], warn = [], q = shots.map(s => ({ id: s.id, giay: timing ? frames(s.id) / 30 : 0, ...info[s.id] }));
+    const info = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).filter(([, c]) => c.draw.canh).map(([id, c]) => [id, { ...c.draw.canh, who: c.who, mien: c.mien }])));
+    const err = [], warn = [], q = shots.map(s => ({ id: s.id, text: s.text, giay: timing ? frames(s.id) / 30 : 0, ...info[s.id] }));
     if (Object.keys(info).length) {
       for (let i = 2; i < q.length; i++) {
         if (q[i].co && q[i].co === q[i - 1].co && q[i].co === q[i - 2].co) err.push(`${q[i].id}: ba cảnh liền cùng cỡ "${q[i].co}", đổi một cảnh sang cỡ khác`);
@@ -105,6 +105,12 @@ function loadPlaywright() {
       const noi = q.filter(s => s.who).length / q.length; if (noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số cảnh, cần từ 50%`);
       const gan = q.filter(s => ['cận', 'trung', 'qua vai'].includes(s.co)).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
       const noiChon = new Set(q.map(s => s.ten).filter(Boolean)).size; if (q.length > 60 && noiChon < 4) err.push(`chỉ có ${noiChon} bối cảnh, video dài cần ít nhất 4`);
+      // hình phải vẽ điều lời đang kể: lời nhắc đồ vật, con vật, hành động nào thì cảnh đó (hoặc 2 cảnh trước, 1 cảnh sau) phải có
+      const tv = await first.evaluate(() => typeof TUVAT === 'undefined' ? [] : TUVAT.map(([r, ...n]) => [r.source, r.flags, n]));
+      q.forEach((s, i) => { if (s.mien) return; const gan2 = q.slice(Math.max(0, i - 2), i + 2).flatMap(x => x.nhan || []);
+        for (const [src, fl, n] of tv) { const m = new RegExp(src, fl).exec(s.text || ''); if (!m || n.some(x => gan2.includes(x))) continue;
+          if (s.who && n[0][0] === '~') continue; (s.who ? warn : err).push(`${s.id}: lời nhắc "${m[0]}" mà hình không có (${n.join(' / ')}): "${s.text}"`); } });
+      const don = q.filter(s => s.don); if (q.length > 20 && don.length > q.length * .45) err.push(`${don.length}/${q.length} cảnh chỉ có một người đứng nói (tối đa 45%): thêm dáng, đồ vật, người thứ hai: ${don.slice(0, 14).map(s => s.id).join(' ')}`);
       for (const w of warn) console.log('CẢNH BÁO:', w);
       for (const e of err) console.log('LỖI:', e);
       console.log(`Soát cảnh: ${err.length} lỗi, ${warn.length} cảnh báo`);

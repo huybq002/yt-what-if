@@ -10,7 +10,7 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
 ```
 
 ## Chọn
-- **Nơi:** phòng ngủ · bếp · phòng khách · lớp học · sân trường · phố · công viên · cửa hàng. Thêm ` đêm` vào sau
+- **Nơi** (thêm sáu nơi ở mục dưới)**:** phòng ngủ · bếp · phòng khách · lớp học · sân trường · phố · công viên · cửa hàng. Thêm ` đêm` vào sau
   tên nào cũng được ('phố đêm').
 - **Cỡ:** `cận` (mặt) · `trung` (ngực trở lên) · `hai` (từ 2 người) · `nhóm` (3-4 người) · `toàn` (cả người, đổi nơi) ·
   `qua vai` (người nghe trước, người nói sau) · `vật` (một đồ vật, cần `{vat:'thư',chu:'chữ trên đồ'}`).
@@ -29,6 +29,26 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
   `{them:(v,t,d)=>{...}}` vẽ thêm hiệu ứng bằng `g` trên khung 1920×1080. Người đi vào khung: `{bo:{nhip:[...],vao:1}}`
   (1 từ phải, -1 từ trái). Người đứng im như tượng (thời gian dừng): `{me_oi:{nhip:['open/wave'],dong:true}}`.
   Chạy tại chỗ, người chúi về trước: `{me:{nhip:['det/hold'],chay:1}}` (-1 là chạy sang trái).
+
+## Hình phải vẽ điều lời đang kể
+Lời nhắc xe buýt thì phải thấy xe buýt; "bạn kéo" thì phải thấy kéo. `make_clips.js` đối chiếu lời với đồ vật, dáng người trong cảnh (bảng `TUVAT` cuối
+`scripts/daocu.js`, thêm từ mới vào đó) và báo `LỖI`. Vẽ bằng `them` thì khai `{co:['cặp','~ôm']}`; cố ý không cho thấy thì `shot(...,{mien:1})`.
+Cũng báo lỗi khi quá 45% số cảnh chỉ có một người đứng nói.
+
+- **Dáng:** `{me:{nhip:['det/voi+cheo'],dang:'kéo',ve:-1,keo:1}}`. Có: ngồi · ngồi xổm · quỳ · cúi · kéo · đẩy · ngã · nằm · nhảy · gục · nấp · lao.
+  `ve`: 1 quay phải, -1 quay trái (kéo vật ở bên trái thì `ve:-1`). `keo:1` nhấp nhô theo sức. `khoc:1` nấc.
+- **Tay thêm:** `voi+cheo` hai tay với sang trái, `cheo+voi` sang phải · `gang` hai bàn tay cách một gang · `chap` chập lại (vỗ: `['x/gang','@9:x/chap']`)
+  · `mat` che mắt · `dang` dang tay · `giau` giấu sau lưng · `gay` chống gậy · `ngoay` ngoáy mũi.
+- **Đồ đặt trong cảnh:** `{dat:[['mèo',dx,z,{y:2.2,h:.6,lat:1,rot:.2,im:1,roi:t=>({dx,dy,rot})}]]}`; dx tính từ tâm khung, mét; `im:1` đứng im; `roi` cho chuyển động.
+  Có: xe buýt (toe) · biển bến xe · cột · mái bến xe · vũng nước · mèo · chim · ốc sên · muỗi · dép · dép len · huy chương · răng · chuối · bóng · cục tẩy ·
+  cặp (mau) · bánh sinh nhật (chu) · gậy · ô mở · ô ngửa · lá · ghế dài · khung cửa · bục · khăn đan (chu 0..1) · khăn dài (dai) · khăn cổ · giày tuột dây ·
+  giày nút lệch · hai giày buộc nhau · ngủ (trum). Thêm món mới: `dodac('tên', cao, mét, (o,t)=>{ khoi(đường, màu) })`.
+- **Cận bàn tay** (cỡ `vật`): hai tay run · ngoắc ngón út · mượn tay bà · tay đập cột · cổ tay áo cộc · buộc dây giày · trang sổ · trang vạch.
+- **Cỡ `cảnh`:** tự chọn khung, dùng cho hành động và cảnh không người: `canh('phố','cảnh',{me:{...,dx:-.7}},{V:2.6,x:0,cy:1.2,dat:[...]})`; `V` = chiều cao khung
+  tính bằng mét (1 = cận đồ vật, 2,5 = hai người, 4 trở lên = toàn cảnh). `may:'cao'` nhìn từ trên xuống, `may:'thấp'` ngước lên. Người quay lưng: `back:true`.
+- **Cảnh không lời:** `shot('',canh(...),{dai:1.6,fx:'vo@0.4s'})`. Dành cho cú vỗ tay, cú ngã, ánh mắt, lúc nhận ra. Đừng để người kể đọc tiếng động.
+- **Nơi thêm:** thềm nhà · bến xe · trong xe · sân nhà · cánh đồng (màu ảnh cũ) · hành lang; thêm ` bão` cho phố, bến xe, thềm nhà, hoặc `baoto('tên')`.
+- Áo: `sleeve:'dài'` trùm tay, `sleeve:'cộc'` cộc tới khuỷu. `sun:1` răng sún. `extra:()=>{...}` vẽ thêm lên người (huy chương, khăn cổ).
 
 ## Đồ vật xuyên truyện và hiệu ứng khớp chữ
 Viết một hàm vẽ rồi gọi qua `them` ở mọi cảnh có nó. `moc(4)` là giây đọc tới chữ thứ 4:

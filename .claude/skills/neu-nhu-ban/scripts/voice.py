@@ -78,6 +78,9 @@ def units(p):
     for scene in p["scenes"]:
         for s in scene["shots"]:
             who = s.get("who")
+            if not s["text"].strip():   # cảnh không lời: im lặng "dai" giây
+                out.append({"id": f"{scene['id']}_{s['id']}", "scene": None, "who": who, "cam": None, "im": s.get("dai", 1.2), "shots": [s]})
+                continue
             if who and who not in p["voices"]:
                 sys.exit(f"LỖI: {s['id']}: chưa khai báo giọng '{who}' trong \"voices\"")
             last = out[-1] if out and out[-1]["scene"] == scene["id"] else None
@@ -121,6 +124,9 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
     if la := set(lai) - {s["id"] for s in shots(p)}:
         sys.exit(f"LỖI: --lai không thấy shot {sorted(la)}")
     for scene in units(p):
+        if scene.get("im"):
+            items.append((scene, "", [], None, None))
+            continue
         text, spans = "", []
         for s in scene["shots"]:
             start = len(text)
@@ -164,6 +170,14 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
     (build / "tts.json").write_text(json.dumps({"tts": "edge" if "edge" in dung else ", ".join(dung)}))
     timing, wavs, t0 = [], [], 0.0
     for scene, text, spans, mp3, cache in items:
+        if scene.get("im"):
+            s, wav = scene["shots"][0], build / f"{scene['id']}.wav"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", f"{scene['im']:.3f}", str(wav)], check=True)
+            length = duration(wav)
+            wavs.append(wav)
+            timing.append({"id": s["id"], "start": round(t0, 3), "end": round(t0 + length, 3), "words": []})
+            t0 += length
+            continue
         words = json.loads(cache.read_text(encoding="utf-8"))["words"]
         wav = build / f"{scene['id']}.wav"
         length = duration(mp3) + GAP

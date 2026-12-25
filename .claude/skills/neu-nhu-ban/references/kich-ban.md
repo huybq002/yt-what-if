@@ -35,6 +35,17 @@ Viết xong bản nháp thì đọc lại như người xem khó tính, đọc t
 
 Ghi kịch bản ra `kich-ban.md` (mỗi chương một đoạn văn liền) để người dùng đọc như một câu chuyện.
 
+## Sáu điều một kịch bản hút người phải có
+1. **Mở ở giữa lúc nguy nhất, bằng một mệnh lệnh.** "Đừng vỗ tay. Vỗ một cái, tấm biển này rơi. Dưới nó là mẹ bạn." Rồi mới "một tháng trước". Không mở bằng giải thích ý tưởng.
+2. **Nhân vật muốn một điều cụ thể, nói ra trước phút 1:30.** Điều đó tới ở giữa truyện theo cách đau nhất, và đảo chiều ở câu cuối.
+3. **Cái giá lộ dần từ sớm** (tay áo ngắn đi, khăn dài ra), nói thẳng trước nửa truyện.
+4. **Có ít nhất một thất bại dạy được luật.** Nhân vật dùng sức mạnh, làm hỏng, và hiểu giới hạn của nó trước cao trào.
+5. **Một câu hoặc một cử chỉ quay lại ít nhất ba lần, mỗi lần một nghĩa.** Cử chỉ hơn lời: vỗ tay để gọi, để cứu, để tìm thấy nhau.
+6. **Khoảng 45-50 giây một chương mới** với mối nguy hoặc câu hỏi mới.
+
+Viết kịch bản hai cột trong một: dòng nghiêng là **hình người xem phải thấy**, dưới nó mới là lời. Đoạn nào hình chỉ là "hai người đứng nói" thì
+nghĩ lại: họ đang làm gì bằng tay? Khoảng 15-20% số cảnh nên không có lời nào. Cuối tệp ghi bảng gài và trả, luật, và kiểm số.
+
 ## Giữ người xem
 - Mỗi 45-60 giây có một thay đổi: tin mới, người mới, đổi nơi, đảo tình thế.
 - Trước mỗi đoạn chậm, treo một câu hỏi.
