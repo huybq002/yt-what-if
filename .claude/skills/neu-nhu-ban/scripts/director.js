@@ -26,7 +26,7 @@ const CO={'cận':1,'trung':1,'hai':2,'nhóm':3,'toàn':1,'qua vai':2,'vật':0}
 function _nhip(s,i){const m=/^(?:@(\d+):)?([^/]+)(?:\/([^/]+))?(?:\/(-?[\d.]+))?$/.exec(s);if(!m)throw new Error(`nhịp sai "${s}", mẫu đúng: 'shock/up' hoặc '@4:shock/hip+up/.5'`);
   const a=(m[3]||'down').split('+');if(!EXPR[m[2]])throw new Error(`không có mặt "${m[2]}"; có: ${Object.keys(EXPR).join(' ')}`);for(const q of a)if(!ARMS[q])throw new Error(`không có tay "${q}"; có: ${Object.keys(ARMS).join(' ')}`);
   return{chu:m[1]&&+m[1],expr:m[2],arms:a.length>1?a:a[0],turn:m[4]===undefined?null:+m[4]}}
-const _kt=v=>{v=animeHoa(v);const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='anime'?ANIME_CAO[v.toc]||216:v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
+const _kt=v=>{v=animeHoa(v);const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='anime'?(ANIME_CAO[v.toc]||216)+30:v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
 /* chỉ, vẫy, chống cằm viết một tên = MỘT tay, về phía nhân vật đang quay */
 const _tay=(a,turn)=>typeof a==='string'&&['point','wave','chin'].includes(a)?(turn>0?[a==='chin'?'down':'hip',a]:[a,a==='chin'?'down':'hip']):a;
 const _r=a=>a.map(x=>+x.toFixed(3));

@@ -80,6 +80,8 @@ Khai báo vai phụ như thường (`hair`, `hairStyle`, `glasses`, `stache`, `c
 - `hairStyle` thành kiểu tóc: bowl mái dài · spiky dựng · curly xoăn · part rẽ ngôi · long dài sau lưng · pony đuôi ngựa · bun búi · bob ngắn ngang cằm · bald hói · cap đội mũ.
 - Thêm khi cần: `skin` (người một nhà cùng màu da), `mat2` màu mắt, `gia:1` nếp nhăn cho người già, `nu:1` mi dài (long, pony, bun tự có), `phu` `'tai nghe'` · `'kẹp'` · `'băng'`.
 - Lọn tóc xanh ngọc (`lon2`) chỉ dành cho nhân vật chính.
+- Quần áo máy tự may theo `top`, chỉ khai `top`, `coat` (màu áo), `tie` (màu phụ), không tự vẽ áo trong scenes.js: shirt len cổ tim có sơ mi và cà vạt · vest khoác len cài cúc · plaid sơ mi kẻ · dots chấm bi · stripe kẻ ngang · apron tạp dề có dây đeo · bomber khoác bóng chày (`tayAo` màu tay, `chu` chữ ngực) · phao áo phao. Giày có màu sẵn, muốn khác thì khai `shoe`.
+- Sửa quần áo thì sửa `animeThan`, `animeAo`, `animeTay`, `animeCo` trong puppet.js. Soát phóng to vai, nách, cổ tay ở các tay `hold`, `cross`, `chin`, `head`, `up`, `hip`: thân áo không được lòi ra ngoài tay áo, không có nét kẻ ở khuỷu và cổ tay.
 
 ## Nhân vật không được lẫn nhau
 Hai người trong cùng một truyện phải khác nhau ít nhất hai thứ nhìn thấy ở cỡ 320 px: kiểu tóc, màu kính, ria, màu áo.
