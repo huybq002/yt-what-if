@@ -47,9 +47,28 @@ def chunks(words, n=4):
         yield " ".join(w[0] for w in g), g[0][1]
 
 
+def phim_cau(text, words, dai=52):
+    """Chia lời thành từng câu phụ đề, tối đa `dai` ký tự, giữ dấu câu."""
+    tu, dong, i = text.split(), [], 0
+    for w in tu:
+        if not dong or len(dong[-1][0]) + len(w) + 1 > dai or dong[-1][0][-1] in ".?!" and len(dong[-1][0]) > dai * .45:
+            dong.append([w, i])
+        else:
+            dong[-1][0] += " " + w
+        i += 1
+    n = len(words)
+    return [(t, words[min(n - 1, round(k * n / len(tu)))][1]) for t, k in dong] if n else []
+
+
 def camera(motion, t, dur):
     """Trả về (zoom, lệch x, lệch y) theo tỉ lệ khung; zoom >= 1."""
     u = min(1.0, t / max(dur, 0.1))
+    if motion == "dung":
+        return 1.04, 0, 0
+    if motion == "day":
+        return 1.03 + 0.11 * u * u * (3 - 2 * u), 0, 0
+    if motion == "lui":
+        return 1.14 - 0.11 * u * u * (3 - 2 * u), 0, 0
     if motion == "zoom_out":
         return 1.16 - 0.12 * u, 0, 0
     if motion in ("pan_left", "pan_right"):
@@ -86,7 +105,9 @@ def render_shot(job):
             src = placeholder(shot, size)
         src = ImageOps.fit(src, (int(W * 1.25), int(H * 1.25)), Image.LANCZOS)
     label = text_layer(shot["label"], min(H // 8, W // 7), (255, 222, 40), W * 0.9) if shot.get("label") else None
-    caps = [(text_layer(t, min(H // 17, W // 13), "white", W * 0.92), a - tm["start"]) for t, a in chunks(tm["words"])] \
+    phim = shot.get("_phim")   # phụ đề như phim: cả câu, chữ nhỏ, đứng yên dưới đáy
+    caps = [(text_layer(t, H // (32 if tall else 23) if phim else min(H // 17, W // 13), "white", W * 0.92), a - tm["start"])
+            for t, a in (phim_cau(shot["text"], tm["words"]) if phim else chunks(tm["words"]))] \
         if captions else []
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -118,7 +139,7 @@ def render_shot(job):
                 cur = layer
         if cur:
             # short: giao diện YouTube che phần dưới, nên phụ đề đặt cao hơn
-            img.paste(cur, ((W - cur.width) // 2, int(H * (0.72 if tall else 0.88)) - cur.height // 2), cur)
+            img.paste(cur, ((W - cur.width) // 2, int(H * (0.72 if tall else 0.925 if phim else 0.88)) - cur.height // 2), cur)
         enc.stdin.write(img.tobytes())
     enc.stdin.close()
     if reader:
@@ -175,8 +196,44 @@ def effect(name, sr=48000):
                 for i, (r, a, q) in enumerate([(.5, .35 * (k > 2), .8), (1, .8, 1), (1.19, .45, 1.3), (1.5, .3, 1.6), (2, .6, 1.8), (2.67, .3, 2.6), (3.01, .25, 3.2), (4.17, .16, 4.5)]))
         x += .3 * rnd.standard_normal(len(t)) * np.exp(-t * 300)
         return (.13 + .085 * k) * x * np.minimum(1, (dur - t) / .15)
+    if name == "tink":    # mẩu kim loại nhỏ rơi xuống sàn, nảy hai lần
+        x = np.zeros(int(sr * .7))
+        for a, k in ((0, 1), (.13, .5), (.21, .28)):
+            t = np.arange(int(sr * .3)) / sr
+            x[int(a * sr):int(a * sr) + len(t)] += k * (np.sin(2 * np.pi * 4100 * t) + .6 * np.sin(2 * np.pi * 6350 * t)) * np.exp(-t * 26)
+        return .3 * x
+    if name == "cach":    # bấm ghim: hai nhịp
+        t = np.arange(int(sr * .2)) / sr
+        a = rnd.standard_normal(len(t))
+        return .8 * a * np.exp(-t * 170) + np.where(t > .07, .9 * a * np.exp(-(t - .07) * 110) + .6 * np.sin(2 * np.pi * 190 * t) * np.exp(-(t - .07) * 40), 0)
+    if name == "ghe":     # kéo ghế trên sàn gỗ
+        t = np.arange(int(sr * .8)) / sr
+        ph = 2 * np.pi * np.cumsum(150 + 30 * np.sin(2 * np.pi * 3 * t) + 14 * np.convolve(rnd.standard_normal(len(t)), np.ones(900) / 30, "same")) / sr
+        return .22 * np.tanh(3 * np.sin(ph)) * (.6 + .4 * np.sin(2 * np.pi * 23 * t)) * np.sin(np.pi * t / t[-1]) ** .6
+    if name == "cua":     # mở hoặc đóng cửa: chốt rồi cánh
+        t = np.arange(int(sr * .5)) / sr
+        a = np.convolve(rnd.standard_normal(len(t)), np.ones(24) / 10, "same")
+        return .5 * a * np.exp(-t * 60) + np.where(t > .16, 1.0 * np.sin(2 * np.pi * 88 * t) * np.exp(-(t - .16) * 20) + .5 * a * np.exp(-(t - .16) * 34), 0)
+    if name == "cuoivit":   # tiếng cười quàng quạc, tụt dần như vịt ngã cầu thang
+        x, a = np.zeros(int(sr * 1.75)), .0
+        for k in range(8):
+            t = np.arange(int(sr * .15)) / sr
+            f = (330 - 17 * k + 22 * (k % 2)) * (1 + .22 * np.exp(-t * 30) - .8 * t)
+            saw = 2 * ((np.cumsum(f) / sr) % 1) - 1
+            q = np.fft.rfft(saw * np.sin(np.pi * t / t[-1]) ** .5)
+            fr = np.fft.rfftfreq(len(t), 1 / sr)
+            q *= sum(g * np.exp(-((fr - c) / w) ** 2) for c, w, g in ((950, 170, 1), (1750, 240, .8), (2900, 380, .4))) + .04 * (fr < 700)
+            y = np.fft.irfft(q, len(t))
+            i = int(a * sr)
+            x[i:i + len(t)] += y / np.abs(y).max() * (1 - .055 * k)
+            a += .2 - .008 * k + .03 * (k % 3 == 2)
+        return .42 * x
+    if name == "phui":    # tay phủi vải, phủi bụi
+        t = np.arange(int(sr * .55)) / sr
+        a = rnd.standard_normal(len(t))
+        return .5 * (a - np.convolve(a, np.ones(20) / 20, "same")) * np.abs(np.sin(2 * np.pi * 1.85 * t)) ** 2 * .5
     if name != "whoosh":
-        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam chuong1-5 chuongto)")
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket sam chuong1-5 chuongto tink cach ghe cua phui cuoivit)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2
@@ -194,28 +251,60 @@ def ramp(timing, value, n, sr, fade):
     return ((c[k:] - c[:-k]) / k)[k // 2:k // 2 + n].astype(np.float32)
 
 
+def nen(name, sr=48000):
+    """Một vòng 10 giây của từng tiếng nền."""
+    rnd, n = np.random.default_rng(7), sr * 11
+    x, t = rnd.standard_normal(n).astype(np.float32), np.arange(n) / sr
+    tron = lambda a, k: np.convolve(a, np.ones(k) / k, "same")
+    y = np.zeros(n, np.float32)
+
+    def them(a, e):
+        k = min(len(e), n - a)
+        y[a:a + k] += e[:k]
+    if name == "mua":
+        for i in rnd.integers(0, n - 900, 700):   # giọt rơi gần
+            q = np.arange(900) / sr
+            y[i:i + 900] += rnd.uniform(.1, .5) * np.sin(2 * np.pi * rnd.uniform(1500, 4200) * q) * np.exp(-q * 260)
+        y = (tron(x, 6) - tron(x, 90)) * .05 + y * .05
+    elif name == "phong":     # phòng trống: hơi gió rất khẽ
+        y = tron(tron(x, 60), 60) * .09
+    elif name == "tulanh":    # tủ lạnh ù
+        y = .012 * (np.sin(2 * np.pi * 60 * t) + .8 * np.sin(2 * np.pi * 120 * t) + .3 * np.sin(2 * np.pi * 240 * t)) * (1 + .15 * np.sin(2 * np.pi * .7 * t)) + tron(x, 40) * .02
+    elif name == "dongho":    # tích tắc mỗi giây hai tiếng
+        q = np.arange(int(.05 * sr)) / sr
+        for k in range(22):
+            them(int(k * .5 * sr), (.05 if k % 2 else .065) * np.sin(2 * np.pi * (2100 if k % 2 else 2600) * q) * np.exp(-q * 150))
+    elif name == "pho":       # ngoài trời ban ngày: gió và chim
+        y = tron(tron(x, 50), 50) * .1
+        for k in range(9):
+            a, f = int(rnd.uniform(0, 10) * sr), rnd.uniform(2800, 4200)
+            for m in range(rnd.integers(2, 5)):
+                q = np.arange(int(.09 * sr)) / sr
+                them(a + int(m * .13 * sr), .018 * np.sin(2 * np.pi * (f * q + 5200 * q * q)) * np.sin(np.pi * q / q[-1]))
+    elif name == "de":        # dế đêm
+        y = .014 * np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 17 * t) > .1) * (np.sin(2 * np.pi * .8 * t) > -.2) + tron(tron(x, 60), 60) * .05
+        y = tron(y, 3)
+    elif name == "tiec":      # tiếng người xôn xao
+        for f in (190, 260, 340, 470, 620, 900):
+            e = np.abs(tron(rnd.standard_normal(n), 5200)) * 40
+            y += .012 * e * tron(rnd.standard_normal(n), max(2, sr // f // 2)) * 4
+    elif name == "hutbui":
+        y = .05 * np.tanh(2 * np.sin(2 * np.pi * 118 * t)) * .5 + .03 * np.sin(2 * np.pi * 354 * t) + (tron(x, 4) - tron(x, 40)) * .11
+    elif name == "dongco":    # xe buýt nổ máy
+        y = .1 * np.tanh(3 * np.sin(2 * np.pi * 46 * t) * (1 + .3 * np.sin(2 * np.pi * 11.5 * t))) * .6 + tron(x, 30) * .1
+    y = np.asarray(y, np.float32)
+    w = np.linspace(0, 1, sr, dtype=np.float32)   # nối vòng không nghe thấy mối
+    return np.concatenate([y[:sr] * w ** .5 + y[-sr:] * (1 - w) ** .5, y[sr:-sr]])
+
+
 def ambience(timing, by_id, n, sr):
-    """Nền tiếng mưa cho những shot có amb:'mua' (số sau dấu * là độ to)."""
-    def level(i):
-        a = by_id[i].get("amb") or ""
-        if a and a.split("*")[0] != "mua":
-            raise SystemExit(f"LỖI: không có tiếng nền '{a}' (có: mua)")
-        return float(a.split("*")[1]) if "*" in a else float(bool(a))
-    env = ramp(timing, level, n, sr, 0.8)
-    if not env.any():
-        return 0
-    rnd = np.random.default_rng(7)
-    x = rnd.standard_normal(sr * 11).astype(np.float32)
-    soft = np.convolve(x, np.ones(6) / 6, "same") - np.convolve(x, np.ones(90) / 90, "same")
-    drops = np.zeros_like(x)
-    for i in rnd.integers(0, len(x) - 900, 700):   # giọt rơi gần
-        t = np.arange(900) / sr
-        drops[i:i + 900] += rnd.uniform(.1, .5) * np.sin(2 * np.pi * rnd.uniform(1500, 4200) * t) * np.exp(-t * 260)
-    loop = soft * 0.05 + drops * 0.05
-    k = sr   # nối vòng không nghe thấy mối
-    w = np.linspace(0, 1, k, dtype=np.float32)
-    loop = np.concatenate([loop[:k] * w ** .5 + loop[-k:] * (1 - w) ** .5, loop[k:-k]])
-    return np.resize(loop, n) * env
+    """Tiếng nền của từng shot: amb:'phong+dongho*0.5' (số sau dấu * là độ to). Shot liền nhau cùng nền thì nối thành một dải."""
+    doc = {i: {a.split("*")[0]: float((a.split("*") + [1])[1]) for a in filter(None, (s.get("amb") or "").replace(" ", "").split("+"))} for i, s in by_id.items()}
+    out = 0
+    for ten in sorted({k for v in doc.values() for k in v}):
+        env = ramp(timing, lambda i: doc[i].get(ten, 0), n, sr, 0.8 if ten == "mua" else 0.25)
+        out = out + np.resize(nen(ten, sr), n) * env
+    return out
 
 
 def mix(d, p, timing):
@@ -238,7 +327,7 @@ def mix(d, p, timing):
                 at = float(m[3])
             elif m[3]:   # lúc đọc tới chữ thứ n
                 k = int(float(m[3])) - 1
-                at = ws[k][1] - tm["start"] if k < len(ws) else (tm["end"] - tm["start"]) * 0.45
+                at = 0 if k < 0 else ws[k][1] - tm["start"] if k < len(ws) else (tm["end"] - tm["start"]) * 0.45   # @0 = đầu shot
             e = effect(m[1]) * 0.6 * float(m[5] or 1)
             a = int((tm["start"] + at) * sr)
             n = min(len(e), len(track) - a)
@@ -263,12 +352,13 @@ def mix(d, p, timing):
             w.writeframes((np.clip(full, -1, 1) * 32767).astype(np.int16).tobytes())
     out = build / "mix.wav"
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(build / "dry.wav")]
+    to = "5.6" if p.get("kieu") == "phim" else "1.8"   # phim nhiều đoạn lặng nên phải bù thêm
     if music:   # nhạc tự hạ xuống khi có giọng đọc
         cmd += ["-stream_loop", "-1", "-i", str(music), "-filter_complex",
                 "[0]asplit[v][k];[1]volume=0.25[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:release=400[duck];"
-                "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.84:level=0,aresample=48000"]
+                "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,volume=" + to + "dB,alimiter=limit=0.84:level=0,aresample=48000"]
     else:
-        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.84:level=0,aresample=48000"]
+        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11,volume=" + to + "dB,alimiter=limit=0.84:level=0,aresample=48000"]
     subprocess.run(cmd + ["-ar", "48000", "-ac", "2", str(out)], check=True)
     return out
 
@@ -312,7 +402,7 @@ def main():
     jobs = []
     for s, tm in zip(shots(p), timing):
         n = round(tm["end"] * FPS) - round(tm["start"] * FPS)  # không trôi tiếng
-        jobs.append((d, s, tm, n, size, a.placeholder, p.get("captions", True),
+        jobs.append((d, {**s, "_phim": p.get("kieu") == "phim"}, tm, n, size, a.placeholder, p.get("captions", True),
                      d / "build" / "shots" / f"{s['id']}.mp4"))
     with ProcessPoolExecutor(a.jobs) as ex:
         clips = list(ex.map(render_shot, jobs))

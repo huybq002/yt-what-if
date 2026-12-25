@@ -24,7 +24,7 @@ def ngat(t):
 d = Path(sys.argv[1])
 p = json.loads((d / 'project.json').read_text())
 tm = {x['id']: x for x in json.loads((d / 'build/timing.json').read_text())}
-shots = [s for c in p['scenes'] for s in c['shots']]
+shots = [s for c in p['scenes'] for s in c['shots'] if s['text'].strip()]   # cảnh không lời thì không có phụ đề
 ban = {p.get('lang', 'vi'): {s['id']: s['text'] for s in shots}}
 for f in sorted((d / 'dich').glob('*.json')):
     ban[f.stem] = json.loads(f.read_text())

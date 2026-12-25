@@ -9,17 +9,18 @@ timing = json.loads((d / "build" / "timing.json").read_text(encoding="utf-8"))
 video = d / "out" / "video.mp4"
 errors, warns = [], []
 lens = [t["end"] - t["start"] for t in timing]
-TB, MAX = (2.8, 4.5) if p.get("look") == "stage" else (5.5, 8)   # cùng ngưỡng với make_clips.js
+PHIM = p.get("kieu") == "phim"
+TB, MAX = (3.2, 8) if PHIM else (2.8, 4.5) if p.get("look") == "stage" else (5.5, 8)   # cùng ngưỡng với make_clips.js
 if sum(lens) / len(lens) > TB:
     errors.append(f"shot trung bình {sum(lens)/len(lens):.1f}s > {TB}s: tách câu thành nhiều shot")
 for t, n in zip(timing, lens):
     if n > MAX:
         errors.append(f"{t['id']} dài {n:.1f}s > {MAX}s")
-    elif t["start"] < 30 and n > 3.5:
+    elif t["start"] < 30 and n > 3.5 and not PHIM:
         warns.append(f"{t['id']} trong 30s đầu dài {n:.1f}s > 3,5s")
 motions = [s.get("motion", "zoom_in") for s in shots(p)]
 for i in range(2, len(motions)):
-    if motions[i] == motions[i - 1] == motions[i - 2]:
+    if motions[i] != "dung" and motions[i] == motions[i - 1] == motions[i - 2]:
         errors.append(f"{timing[i]['id']}: ba shot liền cùng motion {motions[i]}")
 info = json.loads((d / "out" / "render.json").read_text())
 if info["placeholder"]:

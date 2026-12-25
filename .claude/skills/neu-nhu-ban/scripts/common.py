@@ -2,10 +2,11 @@ import json, re, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
-MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake")
+MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake", "dung", "day", "lui")
 CAM_XUC = ("vui", "tò mò", "căng", "buồn", "ấm", "im")   # nhạc nền, xem nhac.py
 CAM_DOC = ("vui", "hóm", "tò mò", "căng", "sợ", "giận", "buồn", "nghẹn", "ấm", "khẽ", "gọi")   # cách đọc, xem tts_viet.py
-SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "sam", "chuong1", "chuong2", "chuong3", "chuong4", "chuong5", "chuongto")
+SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "sam", "chuong1", "chuong2", "chuong3", "chuong4", "chuong5", "chuongto", "tink", "cach", "ghe", "cua", "phui", "cuoivit")
+NEN = ("mua", "phong", "tulanh", "dongho", "pho", "de", "tiec", "hutbui", "dongco")   # tiếng nền, "phong+dongho*0.5"
 SFX_PART = re.compile(r"(\w+)(?:@(sau)?(\d+(?:\.\d+)?)(s?))?(?:\*(\d*\.?\d+))?")   # "huyt1@4+cop@1.2s*0.5+let@sau0.2"
 
 
@@ -32,6 +33,11 @@ def load(project_dir):
             if s["id"] in seen:
                 sys.exit(f"LỖI: trùng id shot '{s['id']}'")
             seen.add(s["id"])
+            if not s["text"].strip() and not s.get("im"):
+                sys.exit(f"LỖI: {s['id']}: không có lời thì phải ghi số giây im lặng, ví dụ {{im:2}}")
+            for a in filter(None, (s.get("amb") or "").replace(" ", "").split("+")):
+                if a.split("*")[0] not in NEN:
+                    sys.exit(f"LỖI: {s['id']}: không có tiếng nền '{a}' (có: {' '.join(NEN)})")
             if s.get("motion", "zoom_in") not in MOTIONS:
                 sys.exit(f"LỖI: {s['id']}: motion phải là một trong {MOTIONS}")
             if p.get("lang", "vi") == "vi" and s.get("cam") and s["cam"] not in CAM_DOC:   # tiếng Anh: cam là câu chỉ dẫn tự do

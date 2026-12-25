@@ -14,7 +14,7 @@ const BIEN={truong:'TRƯỜNG HOA NẮNG',cuahang:'TẠP HÓA NẮNG',...(window
 function bien(o){for(const k in o)if(!(k in BIEN))throw new Error(`không có biển "${k}"; có: ${Object.keys(BIEN).join(', ')}`);Object.assign(BIEN,o)}
 function chapter(id,title,o={}){CHAPTERS.push({id,title,...(o.nhac&&{nhac:o.nhac}),shots:[]})}   // {nhac:'vui'}: nhạc nền cả chương
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
-  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.cam&&{cam:o.cam}),...(o.hold&&{hold:o.hold}),...(o.nhac&&{nhac:o.nhac})});
+  c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.cam&&{cam:o.cam}),...(o.hold&&{hold:o.hold}),...(o.im&&{im:o.im}),...(o.cho&&{cho:o.cho}),...(o.nhac&&{nhac:o.nhac})});
   SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
 /* giây đọc tới chữ thứ n (đếm từ 1) của cảnh đang vẽ; dùng trong them: if(t>=moc(4)) ... */
 const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SHOT.d*.45};
@@ -232,6 +232,7 @@ function camera(motion,t,d,sc){
   if(cv.height>cv.width)return portrait(motion,t,d,sc);
   const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,600],hit=sc.hit||0;
   let z=1.02+.13*u,dx=0,sx=0,sy=0;
+  if(motion==='dung')z=1.04;else if(motion==='day')z=1.03+.11*ease(u);else if(motion==='lui')z=1.14-.11*ease(u);   // kiểu phim: đứng yên, đẩy vào chậm, lùi ra chậm
   if(motion==='zoom_out')z=1.16-.13*u;
   else if(motion==='pan_left'||motion==='pan_right'){z=1.14;dx=(motion==='pan_left'?-1:1)*110*(1-2*u)}
   else if(motion==='punch')z=1.02+.13*(1-(1-clamp(t/.22))**3)+.03*u;
@@ -244,6 +245,7 @@ function camera(motion,t,d,sc){
 function portrait(motion,t,d,sc){
   const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,640],hit=sc.hit||0;
   let z=1+.08*u,dx=0,sx=0,sy=0;
+  if(motion==='dung')z=1.02;else if(motion==='day')z=1+.09*ease(u);else if(motion==='lui')z=1.09-.09*ease(u);
   if(motion==='zoom_out')z=1.08-.08*u;
   else if(motion==='pan_left'||motion==='pan_right'){z=1.06;dx=(motion==='pan_left'?-1:1)*60*(1-2*u)}
   else if(motion==='punch')z=1+.08*(1-(1-clamp(t/.22))**3)+.02*u;

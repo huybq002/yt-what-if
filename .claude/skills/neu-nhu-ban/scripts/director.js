@@ -50,11 +50,12 @@ function canh(ten,co,dan={},o={}){
   for(let i=0;;i++){D=V/2/TG(fov);py=Math.max(.32,cy-low*D);px=cx+s*.1*D;if(i>14||co==='vật'||co==='cận'||co==='qua vai')break;
     const xau=Math.min(...ng.map(p=>chieu(p.x,p.kt.top,p.z)[1])),le=Math.max(...ng.map(p=>{const q=chieu(p.x,p.kt.top*.7,p.z);return Math.abs(q[0]-960)+q[2]*p.h*.27}));if(xau>=(TALL?-200:90)&&le<=960*RG-20)break;if(xau<(TALL?-200:90)){cy+=V*.02;V*=1.035}else V*=1.05}
   const st={...goc.o,...o.dung,pos:_r([px,py,z0+D]),look:_r([cx,cy,z0]),fov,dof,roll:+roll.toFixed(1),props:[...(goc.o&&goc.o.props||[]),...(o.do||[])],cast:ng.filter(p=>p.x!==undefined&&!o.ban).map(p=>_r([p.x,p.z,p.h]))};
-  if(o.ban){st.props.push(['table',+cx.toFixed(3),+(z0+.55).toFixed(3),+Math.max(1.3,(n-1)*1.15+1.3).toFixed(2)]);st.near=z0+.2;ng.forEach(p=>{p.noContact=true})}
+  if(o.ban){st.props.push(['table',+cx.toFixed(3),+(z0+.55).toFixed(3),+Math.max(1.3,(n-1)*1.15+1.3).toFixed(2),...(goc.mauBan?[goc.mauBan]:[])]);st.near=z0+.2;ng.forEach(p=>{p.noContact=true})}
   const tien=o.tien??(!TALL&&!o.ban&&n<3&&(co==='toàn'||((co==='hai'||co==='trung')&&k%2===0)));
   if(tien&&co!=='vật'){const f=.62,hh=D*(1-f)*TG(fov),yl=py+(cy-py)*(1-f),kind=typeof tien==='string'?tien:goc.tien||'plant',sd=-s,xe=px+(cx-px)*(1-f)+sd*hh*1.78*.9*RG;   // vật mờ ở góc khung, sát máy
     st.props.push(kind==='la'?['la',..._r([xe,yl-hh*.78,z0+D*f]),+(hh*.75).toFixed(3)]:['plant',..._r([xe,yl-hh*1.25,z0+D*f]),+(hh*1.25).toFixed(3)]);st.near=st.near??+(z0+.45).toFixed(3)}
   if(co==='qua vai'){const p=ng[0],f=TALL?.42:.3,hh=D*(1-f)*TG(fov);p.x=px+(cx-px)*(1-f)-s*hh*1.78*(TALL?.92:.8+Math.max(0,p.h/ng[1].h-1)*.45);p.z=z0+D*f;p.y=py+(cy-py)*(1-f)+hh*(TALL?.12:.42)-p.kt.top;p.back=true;p.noContact=true;p.blur=5;p.huong=0;st.cast=st.cast.slice(1)}
+  if(window.KIEU==='phim')st.roll=o.nghieng||0;   // kiểu phim: máy thẳng, chỉ nghiêng khi cố ý {nghieng:4}
   st.co=co;const thu=ng.slice().sort((a,b)=>a.z-b.z);
   const ve=(t,d)=>{const v=stage(ten,st),w=(window.WORDS||{})[SHOT.id]||[];
     for(const p of thu){const N=p.ds.length,moc=[];let last=-1;p.ds.forEach((b,i)=>{let a=i?(b.chu&&w[b.chu-1]?w[b.chu-1][0]:d*(i/N)*.92):0;if(i&&a<last+.3)a=last+.3;last=a;moc.push([a,{expr:b.expr,arms:_tay(b.arms,b.turn??p.huong),turn:b.turn??p.huong,tilt:(p.tilt||0)+(i%2?.05:-.03)*s}])});
