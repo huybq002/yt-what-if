@@ -172,8 +172,56 @@ def effect(name, sr=48000):
     if name == "sam":     # sấm xa
         t = np.arange(int(sr * 1.8)) / sr
         return 4.5 * np.convolve(rnd.standard_normal(len(t)), np.hanning(180) / 90, "same") * np.minimum(1, t / 0.08) * np.exp(-t * 2.2)
+    if name in ("nuot", "nuotto"):   # con thú nuốt: cổ họng tụt xuống rồi bật lên, có tiếng nước
+        to = name == "nuotto"
+        d, f0 = (0.62, 150) if to else (0.3, 340)
+        t = np.arange(int(sr * d)) / sr
+        u = t / d
+        f = f0 * (1 - 0.55 * np.minimum(1, u / 0.45) + 0.9 * np.maximum(0, u - 0.5))
+        ph = 2 * np.pi * np.cumsum(f) / sr
+        e = np.minimum(1, t / 0.012) * (np.exp(-((u - 0.2) / 0.16) ** 2) + 0.8 * np.exp(-((u - 0.68) / 0.12) ** 2))
+        x = np.sin(ph) + 0.35 * np.sin(2 * ph)
+        return (1.0 if to else 0.6) * e * x + (0.8 * np.sin(2 * np.pi * 52 * t) * np.exp(-t * 6) if to else 0)
+    if name in ("onho", "oto"):      # ợ: xung thanh quản thấp, rung, qua hai cộng hưởng miệng
+        to = name == "oto"
+        d, f0 = (1.05, 58) if to else (0.42, 128)
+        t = np.arange(int(sr * d)) / sr
+        u = t / d
+        f = f0 * (1 + 0.35 * np.sin(np.pi * u) + 0.05 * np.sin(2 * np.pi * 23 * t)) * (1 + 0.04 * np.convolve(rnd.standard_normal(len(t)), np.ones(400) / 20, "same"))
+        x = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f) / sr)) ** 6
+        X, fr = np.fft.rfft(x - x.mean()), np.fft.rfftfreq(len(x), 1 / sr)
+        k = 0.72 if to else 1.25
+        H = sum(a / (1 + ((fr - c * k) / w) ** 2) for a, c, w in ((1, 430, 130), (0.7, 900, 170), (0.18, 2300, 400)))
+        y = np.fft.irfft(X * H, len(x))
+        y = y / np.abs(y).max() * np.minimum(1, t / 0.03) * np.minimum(1, (d - t) / 0.12) * (0.75 + 0.25 * np.sin(2 * np.pi * 9 * t))
+        return (0.95 if to else 0.6) * y
+    if name == "reo":     # bụng réo ùng ục
+        t = np.arange(int(sr * 1.1)) / sr
+        f = 95 + 45 * np.sin(2 * np.pi * 2.2 * t) + 25 * np.sin(2 * np.pi * 7.3 * t)
+        return 0.7 * np.sin(2 * np.pi * np.cumsum(f) / sr) * (0.4 + 0.6 * np.sin(2 * np.pi * 5.2 * t) ** 2) * np.sin(np.pi * t / t[-1])
+    if name == "lan":     # hòn bi lăn trên gỗ
+        t = np.arange(int(sr * 0.8)) / sr
+        n = np.convolve(rnd.standard_normal(len(t)), np.hanning(40) / 20, "same")
+        return 0.5 * n * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(16 + 10 * t) / sr)) * np.sin(np.pi * t / t[-1]) ** 0.7
+    if name == "vonhe":   # bàn tay vỗ nhẹ lên lưng
+        t = np.arange(int(sr * 0.18)) / sr
+        return 0.9 * np.sin(2 * np.pi * (125 * t - 130 * t * t)) * np.exp(-t * 34) + 0.35 * np.convolve(rnd.standard_normal(len(t)), np.ones(14) / 6, "same") * np.exp(-t * 60)
+    if name == "phut":    # quả bóng xì hơi
+        t = np.arange(int(sr * 1.3)) / sr
+        f = 210 + 90 * np.sin(2 * np.pi * 6 * t) + 160 * (1 - t / 1.3)
+        return (0.28 * np.sign(np.sin(2 * np.pi * np.cumsum(f) / sr)) * (0.5 + 0.5 * np.sin(2 * np.pi * 31 * t)) + 0.35 * np.convolve(rnd.standard_normal(len(t)), np.ones(6) / 6, "same")) * np.minimum(1, t / 0.03) * np.minimum(1, (1.3 - t) / 0.3)
+    if name == "song":    # một con sóng xô
+        t = np.arange(int(sr * 1.8)) / sr
+        return 1.1 * np.convolve(rnd.standard_normal(len(t)), np.ones(16) / 16, "same") * np.sin(np.pi * t / t[-1]) ** 1.6
+    if name == "maykhau": # máy khâu chạy một hơi
+        t = np.arange(int(sr * 1.2)) / sr
+        k = np.exp(-(np.mod(t * 15, 1)) * 9)
+        return (0.35 * np.convolve(rnd.standard_normal(len(t)), np.ones(9) / 5, "same") * k + 0.2 * np.sin(2 * np.pi * 180 * t) * k) * np.minimum(1, t / 0.05) * np.minimum(1, (1.2 - t) / 0.15)
+    if name == "gach":    # bậc gạch rơi
+        t = np.arange(int(sr * 0.4)) / sr
+        return 0.7 * np.sin(2 * np.pi * (120 * t - 90 * t * t)) * np.exp(-t * 16) + 0.6 * np.convolve(rnd.standard_normal(len(t)), np.ones(20) / 8, "same") * np.exp(-t * 20)
     if name != "whoosh":
-        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket vo sam)")
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket vo sam nuot nuotto onho oto reo lan vonhe phut song maykhau gach)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2
@@ -191,28 +239,42 @@ def ramp(timing, value, n, sr, fade):
     return ((c[k:] - c[:-k]) / k)[k // 2:k // 2 + n].astype(np.float32)
 
 
-def ambience(timing, by_id, n, sr):
-    """Nền tiếng mưa cho những shot có amb:'mua' (số sau dấu * là độ to)."""
-    def level(i):
-        a = by_id[i].get("amb") or ""
-        if a and a.split("*")[0] != "mua":
-            raise SystemExit(f"LỖI: không có tiếng nền '{a}' (có: mua)")
-        return float(a.split("*")[1]) if "*" in a else float(bool(a))
-    env = ramp(timing, level, n, sr, 0.8)
-    if not env.any():
-        return 0
+def _nen(ten, sr):
+    """Một vòng tiếng nền 10 giây: mua (mưa), bien (sóng biển), gio (gió trên cao), maykhau (máy khâu ở phòng bên)."""
     rnd = np.random.default_rng(7)
     x = rnd.standard_normal(sr * 11).astype(np.float32)
-    soft = np.convolve(x, np.ones(6) / 6, "same") - np.convolve(x, np.ones(90) / 90, "same")
-    drops = np.zeros_like(x)
-    for i in rnd.integers(0, len(x) - 900, 700):   # giọt rơi gần
-        t = np.arange(900) / sr
-        drops[i:i + 900] += rnd.uniform(.1, .5) * np.sin(2 * np.pi * rnd.uniform(1500, 4200) * t) * np.exp(-t * 260)
-    loop = soft * 0.05 + drops * 0.05
-    k = sr   # nối vòng không nghe thấy mối
-    w = np.linspace(0, 1, k, dtype=np.float32)
-    loop = np.concatenate([loop[:k] * w ** .5 + loop[-k:] * (1 - w) ** .5, loop[k:-k]])
-    return np.resize(loop, n) * env
+    t = np.arange(len(x)) / sr
+    ma = lambda q, k: np.convolve(q, np.ones(k) / k, "same")
+    if ten == "mua":
+        drops = np.zeros_like(x)
+        for i in rnd.integers(0, len(x) - 900, 700):   # giọt rơi gần
+            u = np.arange(900) / sr
+            drops[i:i + 900] += rnd.uniform(.1, .5) * np.sin(2 * np.pi * rnd.uniform(1500, 4200) * u) * np.exp(-u * 260)
+        return (ma(x, 6) - ma(x, 90)) * 0.05 + drops * 0.05
+    if ten == "bien":
+        return ma(x, 10) * 0.11 * (0.35 + 0.65 * np.sin(np.pi * np.mod(t / 5, 1)) ** 2) + ma(x, 120) * 0.12
+    if ten == "gio":
+        return (ma(x, 60) - ma(x, 400)) * 0.2 * (0.6 + 0.4 * np.sin(2 * np.pi * t / 5)) + ma(x, 14) * 0.02
+    if ten == "maykhau":
+        k = np.exp(-np.mod(t * 13, 1) * 8) * (np.mod(t, 5) < 3.6)
+        return (ma(x, 14) * 0.16 + 0.03 * np.sin(2 * np.pi * 170 * t)) * k
+    raise SystemExit(f"LỖI: không có tiếng nền '{ten}' (có: mua bien gio maykhau)")
+
+
+def ambience(timing, by_id, n, sr):
+    """Tiếng nền cho những shot có amb:'mua' | 'bien' | 'gio' | 'maykhau' (số sau dấu * là độ to)."""
+    out = 0
+    for ten in sorted({(by_id[tm["id"]].get("amb") or "").split("*")[0] for tm in timing} - {""}):
+        def level(i):
+            a = (by_id[i].get("amb") or "").split("*")
+            return (float(a[1]) if len(a) > 1 else 1.0) if a[0] == ten else 0.0
+        env = ramp(timing, level, n, sr, 0.8)
+        loop = _nen(ten, sr).astype(np.float32)
+        k = sr   # nối vòng không nghe thấy mối
+        w = np.linspace(0, 1, k, dtype=np.float32)
+        loop = np.concatenate([loop[:k] * w ** .5 + loop[-k:] * (1 - w) ** .5, loop[k:-k]])
+        out = out + np.resize(loop, n) * env
+    return out
 
 
 def mix(d, p, timing):
@@ -267,7 +329,23 @@ def mix(d, p, timing):
     else:
         cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
     subprocess.run(cmd + ["-ar", "48000", "-ac", "2", str(out)], check=True)
+    du_to(out)
     return out
+
+
+def du_to(wav, dich=-14.0):
+    """loudnorm một lượt hay ra nhỏ hơn đích khi video có nhiều đoạn êm: đo lại, bù phần thiếu, chặn đỉnh."""
+    for _ in range(3):
+        log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(wav), "-af", "ebur128", "-f", "null", "-"],
+                             capture_output=True, text=True, check=True).stderr
+        thieu = dich - float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
+        if abs(thieu) < 0.4:
+            return
+        tam = wav.with_name("mix_bu.wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-af",
+                        f"volume={thieu:.2f}dB,aresample=192000,alimiter=limit=0.82:attack=5:release=80:level=0,aresample=48000",
+                        "-ar", "48000", "-ac", "2", str(tam)], check=True)
+        tam.replace(wav)
 
 
 def main():

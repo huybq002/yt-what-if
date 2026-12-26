@@ -49,7 +49,7 @@ function loadPlaywright() {
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.evaluate(([l, t]) => { window.LANG = l; window.TUOI = t; }, [p.lang || 'vi', p.tuoi || '']);
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
-    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'daocu.js', 'sets.js', 'director.js'])
+    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'daocu.js', 'daocu2.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
     await pg.evaluate(([w, n]) => { window.WORDS = w; window.PLATE_N = n; },
       [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([, a, b]) => [a - x.start, b - x.start])])), stills ? 5 : 18]);

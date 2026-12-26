@@ -32,7 +32,7 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
 
 ## Hình phải vẽ điều lời đang kể
 Lời nhắc xe buýt thì phải thấy xe buýt; "bạn kéo" thì phải thấy kéo. `make_clips.js` đối chiếu lời với đồ vật, dáng người trong cảnh (bảng `TUVAT` cuối
-`scripts/daocu.js`, thêm từ mới vào đó) và báo `LỖI`. Vẽ bằng `them` thì khai `{co:['cặp','~ôm']}`; cố ý không cho thấy thì `shot(...,{mien:1})`.
+`scripts/daocu.js`, `daocu2.js`, thêm từ mới vào đó) và báo `LỖI`. Vẽ bằng `them` thì khai `{co:['cặp','~ôm']}`; cố ý không cho thấy thì `shot(...,{mien:1})`.
 Cũng báo lỗi khi quá 45% số cảnh chỉ có một người đứng nói.
 
 - **Dáng:** `{me:{nhip:['det/voi+cheo'],dang:'kéo',ve:-1,keo:1}}`. Có: ngồi · ngồi xổm · quỳ · cúi · kéo · đẩy · ngã · nằm · nhảy · gục · nấp · lao.
@@ -72,6 +72,27 @@ shot('Con ngoan lắm.',canh('bếp','cận',{me:['smile/hip','@2:shock/up']},de
 - Luôn `g.beginPath()` trước khi vẽ và `ink()` **sau** khi tô. `ink()` gọi trước sẽ tô viền hình cũ.
 - `--changed` thấy lời gọi `shot()` đổi, nhưng không thấy hàm dùng chung như `den` đổi: khi đó vẽ lại hết hoặc nêu id.
 
+## Bộ đồ "con thú", nhà bay, bãi biển (`daocu2.js`)
+
+- **Con thú lông tím**: `['cục lông',dx,z,{h:.4,mat,mieng,...}]` (h .24 bằng quả trứng, .4 vừa, .7 to), `['thú to',...]` (h 3 đến 6).
+  `mat`: mở, to, lim, ngủ, vui, lỗi, đau, ngấn, no. `mieng`: kín, há, nhai, ngậm, o, cười. `nhin:[x,y]`, `cang:0..1` (phồng căng),
+  `bit:'khăn'|'băng'|'nồi'`, `mau:'#7fd0a8'` cho con khác. Mọi giá trị viết được `t=>...`.
+- **Nhà bay**: `['nhà bay',dx,-.3,{y,h,bong:0,mat,mieng,cang,lac,nha:{sang:1,me:1}}]` là con thú cõng nhà; `['nhà lẻ',...]` chỉ có nhà.
+  Đặt trong `'mái phố đêm'`, thêm `MAIPHO(tốc độ,số cửa sổ sáng 0..1,cao,cỡ)` phía trước.
+- **Cửa sổ nhìn từ ngoài**: `dat:[['trong nhà',0,-.6,{h:3.4,bong:0}],['tường cửa sổ',0,.45,{h:3.4,bong:0,mau}]]`, người đứng giữa với `dy:.4,noContact:true`.
+- Vẽ đè, để trong `them`: `CHUBAY(chữ,A,B,s,n,cỡ)` câu nói bay từ A tới B rồi bị nuốt lúc n; `BONG(x,y,r,'DÒNG|DÒNG',s,n,{tu,trang})`
+  bong bóng nổ thành chữ lúc n; `DENPIN(x,y,r,a)` chỉ thấy trong vệt đèn; `SONG(z,bờ)` sóng bò lên cát; `DAYPHOI(A,B,k)` dây phơi;
+  `DOROI(n,tốc)` quần áo rơi; `HATSANG(n,s)` hạt sáng. A, B là điểm màn hình hoặc `v=>v.at(x,y,z)`.
+- **Bối cảnh**: `nhà may` (`dung:{may:1|'phủ'|0}`), `ngõ nhỏ` (`dung:{bac:5,nghieng:.035,nha:0,ho:.2}`), `mái phố`, `gầm nhà`,
+  `hội trường` (`dung:{chu:'NGÀY HỘI TRANH',ghe:[x]}`), `bãi biển`, `bãi biển sớm`. Cái nào cũng có bản ` đêm`.
+- **Đồ**: bi, máy khâu (`chay:1`), vải phủ (`chu:'máy'|'ghế'|'tụt'`), nến, vỏ ốc, đĩa cá (`chu:'cả con'|'thân'|'đầu'`), đầu cá, thân cá,
+  đĩa trứng, tờ biển, phong bì, tranh ngựa, tranh trên giá (`chu:'khoai'|'bờm'`), bậc gạch, thang, chăn vo, chăn gấp, khay cháo, nắp nồi.
+- **Cận đồ** (`cỡ 'vật'`, `vat:`): tay vỗ (`chu:'mẹ'`), khe sàn (`'lông'`), mắt thú, khâu tay, túi áo (`'ngủ'|'ốc'|'nhìn'`), cặp căng (`'mắt'`),
+  gỡ ván, dây sắp đứt, chân sóng (`'rụt'`), bàn chải khô. Tiếng khớp tay vỗ: `vonhe@0.25s+vonhe@0.95s+vonhe@1.35s`.
+- Tên hằng trong `scenes.js` không được trùng tên engine đang dùng (`H`, `B`, `PH`, `TG`, `TEX`, `SETS`, `DO`, `ITEM`...): báo
+  "already been declared" thì đổi tên.
+- Người treo dây, bay: `dang:'nhảy',noContact:true,dy`. Đồ đặt trên bàn (`y:.76`) chỉ lọt khung khi `V` từ 1.9, `cy` khoảng 1.33.
+
 ## Số cảnh
 Khoảng 33-36 cảnh cho mỗi phút, tính cả `hold`. Video 10 phút: 330-360 cảnh, viết từng chương.
 Đừng ở một nơi quá 12 cảnh liền.
@@ -97,7 +118,9 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
   (để tiếng không đè lời; hình dùng `sau(.2)`, và cho `hold` đủ dài để tiếng kêu hết). Số chữ phải khớp với `moc()` của hình, để tiếng và hình bật cùng lúc.
 - Tiếng có sẵn: `pop whoosh ding boom`, `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
   `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
-- `amb:'mua'` hoặc `amb:'mua*0.5'`: nền mưa cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
+  `nuot`/`nuotto` (nuốt bé, nuốt to), `onho`/`oto` (ợ), `reo` (bụng réo), `lan` (bi lăn), `vonhe` (tay vỗ nhẹ),
+  `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi).
+- `amb:` tiếng nền: `mua`, `bien` (sóng), `gio` (gió trên cao), `maykhau` (máy khâu phòng bên). `amb:'mua'` hoặc `amb:'mua*0.5'`: nền cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
 - Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.
 - Đồ vật hay âm thanh là linh hồn của truyện (tiếng huýt, tiếng bước chân) thì phải nghe thấy thật, không thay bằng `ding`.
