@@ -49,12 +49,13 @@ Mỗi người nói chọn nguồn riêng, trộn được trong một video. `n
   liệu chưa rõ. Nói điều này với người dùng trước khi họ đăng kiếm tiền; muốn chắc hơn thì đổi người kể sang vieneu.
 
 ### Tiếng Anh: qwen (Qwen3-TTS, Apache 2.0)
-Khai riêng cho người kể, các nhân vật vẫn dùng kokoro. Mỗi giọng trong `voices` có thể ghi `tts` riêng; `nguoi_ke` là người kể:
+Người dùng yêu cầu ngày 26/12/2026: **mọi giọng của kênh tiếng Anh dùng Qwen3-TTS**, không dùng kokoro nữa. Người kể dùng giọng có sẵn; nhân vật dùng giọng riêng (mục dưới). `nguoi_ke` là người kể:
 
 ```json
-"tts":"kokoro","voice":"am_michael",
+"tts":"qwen","voice":"Ryan",
 "voices":{"nguoi_ke":{"tts":"qwen","voice":"Ryan","rate":"+8%",
-  "style":"Dry, deadpan storyteller of a comedy cartoon. Quick pace, understated, amused."}, "me":{"voice":"am_puck"}}
+  "style":"Dry, deadpan storyteller of a comedy cartoon. Quick pace, understated, amused."}, 
+  "me":{"tts":"qwen","voice":"rieng","mau":"../giong/me.wav","mau_loi":"What? No. No, no, no."}}
 ```
 
 - Giọng gốc tiếng Anh: `Ryan`, `Aiden`. `style` là chỉ dẫn cách kể, viết bằng tiếng Anh. Giữ một `style` cho cả phim để giọng đều.
@@ -63,6 +64,15 @@ Khai riêng cho người kể, các nhân vật vẫn dùng kokoro. Mỗi giọn
 - Model sinh ngẫu nhiên nên đôi khi đọc sai lời. Máy tự dò từng chữ (wav2vec2, Apache 2.0) và đọc lại tối đa bốn lần. Muốn bản
   đọc khác của một giọng: thêm `"seed":8`.
 - Thư viện nặng (torch); nếu xung đột thì cài vào venv riêng và chạy `voice.py` bằng python của venv đó.
+
+### Giọng riêng cho từng nhân vật (Qwen3-TTS, Apache 2.0)
+1. Tả giọng trong một tệp json rồi chạy `python scripts/thiet_ke_giong.py vai.json <thư mục>`: mỗi vai ra hai bản. Tả bằng tiếng Anh: giới, tuổi, giọng vùng,
+   chất tiếng, tính cách, tốc độ. `loi` là hai ba câu thoại thật của vai đó, có cả câu bình thường lẫn câu cảm xúc.
+2. Đổi sang mp3, gửi người dùng nghe chọn. Bạn không nghe được nên đừng tự khen giọng nào hay.
+3. Chép bản được chọn vào thư mục `giong/` của series, khai `mau` (đường dẫn tính từ dự án) và `mau_loi` (đúng từng chữ trong tệp). Mọi tập dùng
+   chung tệp này nên giọng nhân vật không đổi. Không dùng giọng người thật làm mẫu.
+- Máy tự xử lý hai lỗi đã gặp: câu trùng với câu trong mẫu bị câm (cắt thẳng từ mẫu), câu một hai chữ như "No." bị câm (đọc kèm câu đệm rồi cắt).
+- Hai model cùng mở cần khoảng 8 GB RAM. Đừng chạy hai `voice.py` hoặc `voice.py` cùng lúc với vẽ hình trên máy 16 GB.
 
 ### Edge
 **Đường không chính thức**: không tìm thấy văn bản nào của Microsoft cho phép dùng cho video kiếm tiền. `qa.py` cảnh báo khi
@@ -91,7 +101,7 @@ shot('You hugged her once.',canh(...),{nhac:'căng'});             // đổi t�
 - Đổi cảm xúc theo chuyện, mỗi đoạn nên dài từ 15 giây; đổi liên tục nghe vụn. Video 10 phút thường 6-10 lần đổi.
 - Trước cú lật lớn, dùng `im` cho 1-2 cảnh rồi mới vào `buồn` hoặc `ấm`.
 - Chương không ghi `nhac` thì máy đoán theo vị trí và `qa.py` nhắc.
-- `"music":"auto"` là nhạc tự tổng hợp, không vướng bản quyền, viết mới theo độ dài nên không lặp vòng ngắn. Chất tiếng đơn
-  giản. Có nhạc thật được cấp phép thì thay từng cảm xúc, phần thiếu vẫn tự tổng hợp:
+- `"music":"auto"`: giai điệu viết riêng (`nhac_that.py`), chơi bằng nhạc cụ thu mẫu FluidR3 (giấy phép MIT), nên không vướng bản quyền. Mọi cảm xúc hát lại
+  cùng một câu chủ đề để phim có chung một "giọng nhạc". Cần `apt-get install fluidsynth fluid-soundfont-gm`; thiếu thì máy dùng tiếng tổng hợp, nghe giả hơn hẳn. Có nhạc thật được cấp phép thì thay từng cảm xúc, phần thiếu vẫn tự tổng hợp:
   `"music":{"vui":"nhac/fun.mp3","căng":"nhac/tense.mp3"}`. `"music":"nhac.mp3"` là một bản cho cả video, `null` là không nhạc.
 - Nhạc tự hạ khi có lời. Bạn không nghe được: nhờ người dùng nghe trước khi nói nhạc đã ổn.

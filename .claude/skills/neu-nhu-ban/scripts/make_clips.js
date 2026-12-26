@@ -135,6 +135,8 @@ function loadPlaywright() {
   if (changed && !stills) {
     queue = queue.filter(s => {
       if (!fs.existsSync(path.join(dir, 'clips', `${s.id}.mp4`)) || !fs.existsSync(markFile(s))) return true;
+      const loi = path.join(dir, 'build', `${s.id.split('_')[0]}_${s.id}.words.json`);   // giọng đọc lại sau khi vẽ: khẩu hình lệch dù độ dài gần bằng
+      if (fs.existsSync(loi) && fs.statSync(loi).mtimeMs > fs.statSync(path.join(dir, 'clips', `${s.id}.mp4`)).mtimeMs) return true;
       const old = JSON.parse(fs.readFileSync(markFile(s), 'utf8'));
       return old.key !== mark(s) || Math.abs(old.frames - frames(s.id)) > 2;
     });

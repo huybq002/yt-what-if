@@ -189,6 +189,51 @@ def _qwen_may():
     return _qw
 
 
+QWEN_NHAI = ("Qwen/Qwen3-TTS-12Hz-1.7B-Base", "fd4b254389122332181a7c3db7f27e918eec64e3")   # Apache 2.0: nói bằng giọng trong tệp mẫu
+QWEN_TK = ("Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign", "5ecdb67327fd37bb2e042aab12ff7391903235d3")   # Apache 2.0: dựng giọng từ lời tả (thiet_ke_giong.py)
+_nhai, _mau = None, {}
+
+
+def may_qwen(kho, ten):
+    """Tải (lần đầu) và mở một model Qwen3-TTS."""
+    import torch
+    from huggingface_hub import snapshot_download
+    from qwen_tts import Qwen3TTSModel
+    a = snapshot_download(kho[0], revision=kho[1], local_dir=MAY.parent / ten)
+    return Qwen3TTSModel.from_pretrained(a, device_map="cuda:0" if torch.cuda.is_available() else "cpu", dtype=torch.bfloat16)
+
+
+def _doc_theo_mau(loi, giong, toi_da):
+    """Giọng riêng của nhân vật: "mau" là tệp tiếng mẫu, "mau_loi" là lời trong tệp đó."""
+    global _nhai
+    tep = Path(giong.get("_goc", "."), giong["mau"]).resolve()
+    if not tep.exists():
+        raise LoiCauHinh(f"không thấy tệp giọng mẫu {tep}")
+    if not _nhai:
+        _nhai = may_qwen(QWEN_NHAI, "qwen-nhai")
+    if tep not in _mau:
+        _mau[tep] = _nhai.create_voice_clone_prompt(ref_audio=str(tep), ref_text=giong["mau_loi"])
+    return _nhai.generate_voice_clone(text=loi.strip(), language="English", voice_clone_prompt=_mau[tep], max_new_tokens=toi_da)
+
+
+def _co_san(loi, giong, proc, may):
+    """Câu đã nằm sẵn trong tệp mẫu: cắt ra dùng luôn. (Bắt model đọc lại đúng câu của mẫu thì nó tưởng đã đọc xong, trả về im lặng.)"""
+    import soundfile as sf
+    tu = lambda t: re.findall(r"\w+(?:['’]\w+)*", t.lower())
+    cau, can = [tu(c) for c in re.split(r"(?<=[.!?])\s+", giong["mau_loi"].strip())], tu(loi)
+    for i in range(len(cau)):
+        for j in range(i + 1, len(cau) + 1):
+            if sum(cau[i:j], []) == can:
+                x, sr = sf.read(Path(giong.get("_goc", "."), giong["mau"]), dtype="float32")
+                a = sum(map(len, cau[:i]))
+                moc = _do_moc(x, sr, re.findall(r"\w+(?:['’]\w+)*", giong["mau_loi"]), proc, may)[0]
+                dau = max(moc[a][1] - .06, (moc[a - 1][2] + moc[a][1]) / 2 if a else 0)
+                cuoi = min(moc[a + len(can) - 1][2] + .25, (moc[a + len(can) - 1][2] + moc[a + len(can)][1]) / 2 if a + len(can) < len(moc) else len(x) / sr)
+                y = x[int(dau * sr):int(cuoi * sr)].copy()
+                y[-int(.03 * sr):] *= __import__("numpy").linspace(1, 0, int(.03 * sr))
+                return y, sr, [(c, p - dau, q - dau) for c, p, q in moc[a:a + len(can)]]
+
+
 def can_chu(logp, ma, trong=0):
     """Căn chuỗi ký tự 'ma' vào bảng log xác suất [khung, ký tự] (CTC Viterbi). Trả về khung đầu, khung cuối và điểm từng ký tự."""
     import numpy as np
@@ -243,18 +288,26 @@ def _do_moc(x, sr, chu, proc, may):
     return moc, float(np.mean(diem))
 
 
+DEM = " And that is all I have to say."
+
+
 def _qwen(loi, giong, mp3):
     import numpy as np, torch
     chu = re.findall(r"\w+(?:['’]\w+)*", loi)
     nhanh = float(giong.get("speed") or 1 + float(giong["rate"].rstrip("%")) / 100)
     with _khoa:
         tts, proc, may = _qwen_may()
-        if giong["voice"].lower() not in [s.lower() for s in tts.get_supported_speakers()]:
+        if not giong.get("mau") and giong["voice"].lower() not in [s.lower() for s in tts.get_supported_speakers()]:
             raise LoiCauHinh("qwen không có giọng này; giọng tiếng Anh là Ryan, Aiden")
         tot = None
-        for hat in range(4):   # model sinh ngẫu nhiên: nghe lại bằng máy, sai lời hoặc ngập ngừng thì đọc lại
+        san = _co_san(loi, giong, proc, may) if giong.get("mau") else None
+        if san:
+            tot = (0, *san)
+        ngan = len(chu) <= 2 and giong.get("mau")
+        for hat in range(0 if san else 7 if ngan else 4):   # model sinh ngẫu nhiên: nghe lại bằng máy, sai lời hoặc ngập ngừng thì đọc lại
             torch.manual_seed(int(giong.get("seed", 7)) + hat)
-            x, sr = tts.generate_custom_voice(text=loi.strip(), language="English", speaker=giong["voice"], instruct=giong.get("style", ""),
+            dem = DEM if ngan and hat > 1 else ""       # câu một hai chữ hay bị câm hoặc kéo dài: đọc kèm một câu đệm rồi cắt bỏ
+            x, sr = _doc_theo_mau(loi + dem, giong, 60 + 12 * (len(chu) + 9 * bool(dem))) if giong.get("mau") else tts.generate_custom_voice(text=loi.strip(), language="English", speaker=giong["voice"], instruct=giong.get("style", ""),
                                               max_new_tokens=60 + 12 * len(chu))
             x = np.asarray(x[0], np.float32)
             to = np.flatnonzero(abs(x) > .01)
@@ -262,7 +315,13 @@ def _qwen(loi, giong, mp3):
                 continue
             x = x[max(0, to[0] - sr // 20):to[-1] + sr // 5]
             try:
-                moc, diem = _do_moc(x, sr, chu, proc, may)
+                moc, diem = _do_moc(x, sr, chu + dem.replace(".", "").split(), proc, may)
+                if dem:
+                    cat = (moc[len(chu) - 1][2] + moc[len(chu)][1]) / 2
+                    if moc[len(chu)][1] - moc[len(chu) - 1][2] < .08:   # dính liền, cắt sẽ nghe cụt
+                        continue
+                    moc, x = moc[:len(chu)], x[:int(min(cat, moc[len(chu) - 1][2] + .3) * sr)].copy()
+                    x[-sr // 40:] *= np.linspace(1, 0, sr // 40)
             except RuntimeError:
                 continue
             lang = max([b[1] - a[2] for a, b in zip(moc, moc[1:])] + [moc[0][1], len(x) / sr - moc[-1][2]])

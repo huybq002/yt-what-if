@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import nhac
+import tieng_that
 from common import SFX_PART, SKILL, load, shots
 
 FPS = 30
@@ -297,13 +298,46 @@ def nen(name, sr=48000):
     return np.concatenate([y[:sr] * w ** .5 + y[-sr:] * (1 - w) ** .5, y[sr:-sr]])
 
 
+def nen_cua(s):
+    """amb:'phong+dongho*0.5' -> {'phong': 1, 'dongho': .5}"""
+    return {a.split("*")[0]: float((a.split("*") + [1])[1]) for a in filter(None, (s.get("amb") or "").replace(" ", "").split("+"))}
+
+
 def ambience(timing, by_id, n, sr):
-    """Tiếng nền của từng shot: amb:'phong+dongho*0.5' (số sau dấu * là độ to). Shot liền nhau cùng nền thì nối thành một dải."""
-    doc = {i: {a.split("*")[0]: float((a.split("*") + [1])[1]) for a in filter(None, (s.get("amb") or "").replace(" ", "").split("+"))} for i, s in by_id.items()}
-    out = 0
+    """Tiếng nền của từng shot (số sau dấu * là độ to), hai tai lệch pha cho rộng. Shot liền nhau cùng nền thì nối thành một dải."""
+    doc = {i: nen_cua(s) for i, s in by_id.items()}
+    out = np.zeros((n, 2), np.float32)
     for ten in sorted({k for v in doc.values() for k in v}):
-        env = ramp(timing, lambda i: doc[i].get(ten, 0), n, sr, 0.8 if ten == "mua" else 0.25)
-        out = out + np.resize(nen(ten, sr), n) * env
+        env = ramp(timing, lambda i: doc[i].get(ten, 0), n, sr, 0.8 if ten == "mua" else 0.3)
+        x = tieng_that.nen(ten)
+        x = nen(ten, sr) if x is None else x
+        y = np.roll(x, len(x) * 2 // 5)
+        for k, z in enumerate((x, y)):
+            out[:, k] += np.resize(.8 * z + .45 * (y if k == 0 else x), n) * env
+    return out
+
+
+NGOAI_TROI = {"pho", "de", "san", "tiec", "dongco", "mua"}   # nền ngoài trời: bước chân đổi sang vỉa hè, không vang phòng
+# độ to của tiếng thu thật so với lời thoại; số sau dấu * trong sfx nhân thêm
+TO = {"buoc_go": .15, "buoc_duong": .14, "chay_go": .19, "chay_duong": .18, "phui": .18, "lat": .22, "viet": .18, "nia": .13, "tach": .22, "dia": .19,
+      "ket": .2, "ghe": .22, "ding": .18, "tink": .3, "chuongto": .2, "chuong": .24, "chuongcua": .28, "cuoito": .22, "xehoi": .24, "bat": .24, "whoosh": .22,
+      "cach": .4, "boom": .42, "gay": .32, "cuoivit": .36, "cua": .28, "dongcua": .3, "sach": .24, "anh": .26, "cuahoi": .28, "gach": .26, "catbanh": .18}
+
+
+def vang(x, sr, giay=.38):
+    """Độ vang của một căn phòng nhỏ có đồ đạc, hai tai khác nhau."""
+    rnd, n = np.random.default_rng(3), int(giay * sr)
+    t = np.arange(n) / sr
+    size, out = 1 << 17, np.zeros((len(x), 2), np.float32)
+    for k in range(2):
+        h = np.convolve(rnd.standard_normal(n), np.ones(9) / 9, "same") * np.exp(-6.9 * t / giay) * np.minimum(1, t / .006)
+        h /= np.sqrt((h ** 2).sum())
+        H, b = np.fft.rfft(h, size), size - n
+        y = np.zeros(len(x) + size, np.float32)
+        for i in range(0, len(x), b):
+            if np.any(x[i:i + b]):
+                y[i:i + size] += np.fft.irfft(np.fft.rfft(x[i:i + b], size) * H, size)
+        out[:, k] = y[:len(x)]
     return out
 
 
@@ -311,11 +345,12 @@ def mix(d, p, timing):
     build, sr = d / "build", 48000
     with wave.open(str(build / "voice.wav")) as w:
         voice = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
-    track = voice.copy()
-    by_id = {s["id"]: s for s in shots(p)}
+    track, trong_nha = np.zeros_like(voice), np.zeros_like(voice)
+    by_id, lan, phim = {s["id"]: s for s in shots(p)}, {}, p.get("kieu") == "phim"
     for tm in timing:
-        name = by_id[tm["id"]].get("sfx")
-        for part in filter(None, (name or "").replace(" ", "").split("+")):   # "huyt1@4+cop@1.2s*0.5"
+        s = by_id[tm["id"]]
+        ngoai, can = bool(NGOAI_TROI & set(nen_cua(s))), []
+        for part in filter(None, (s.get("sfx") or "").replace(" ", "").split("+")):   # "huyt1@4+cop@1.2s*0.5"
             m = SFX_PART.fullmatch(part)
             if not m:
                 raise SystemExit(f"LỖI: không đọc được tiếng '{part}' ở {tm['id']}")
@@ -328,13 +363,25 @@ def mix(d, p, timing):
             elif m[3]:   # lúc đọc tới chữ thứ n
                 k = int(float(m[3])) - 1
                 at = 0 if k < 0 else ws[k][1] - tm["start"] if k < len(ws) else (tm["end"] - tm["start"]) * 0.45   # @0 = đầu shot
-            e = effect(m[1]) * 0.6 * float(m[5] or 1)
+            can.append((at, m[1], float(m[5] or 1)))
+        buoc = sorted(a for a, ten, _ in can if ten in ("let", "cop"))
+        chay = len(buoc) > 2 and (buoc[-1] - buoc[0]) / (len(buoc) - 1) < .32
+        for at, ten, to in can:
+            that = tieng_that.ten_that(ten, ngoai, chay)
+            e = tieng_that.tieng(that, lan.get(that, 0))
+            lan[that] = lan.get(that, 0) + 1
+            e = effect(ten) * (.22 if phim else .6) * to if e is None else e * TO.get(that, .25) / .7 * to
             a = int((tm["start"] + at) * sr)
             n = min(len(e), len(track) - a)
             track[a:a + n] += e[:n]
-    track += ambience(timing, by_id, len(track), sr)
+            if not ngoai:
+                trong_nha[a:a + n] += e[:n] * .13
+    if p.get("kieu") == "phim":     # lời thoại trong nhà cũng dính chút vang của phòng nên không bị "dán" lên cảnh
+        ng = {i: bool(NGOAI_TROI & set(nen_cua(s))) for i, s in by_id.items()}
+        trong_nha += voice * .045 * ramp(timing, lambda i: 0 if ng[i] or not by_id[i].get("amb") else 1, len(voice), sr, .1)
+    track = (voice + track)[:, None] + vang(trong_nha, sr) + ambience(timing, by_id, len(voice), sr)
     with wave.open(str(build / "dry.wav"), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
         w.writeframes((np.clip(track, -1, 1) * 32767).astype(np.int16).tobytes())
     music = None
     if p.get("music") == "auto" or isinstance(p.get("music"), dict):   # theo cảm xúc từng đoạn, xem nhac.py
@@ -343,22 +390,33 @@ def mix(d, p, timing):
     elif p.get("music"):
         music = d / p["music"]
     if music and any("music" in s for s in by_id.values()):   # mu:0 tắt nhạc, mu:.5 nhạc nhỏ; chuyển mềm 1,5 giây
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(music), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"],
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(music), "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"],
                              check=True, capture_output=True).stdout
-        full = np.resize(np.frombuffer(raw, np.float32), len(track)) * ramp(timing, lambda i: float(by_id[i].get("music", 1)), len(track), sr, 1.5)
+        full = np.resize(np.frombuffer(raw, np.float32).reshape(-1, 2), (len(track), 2)) * ramp(timing, lambda i: float(by_id[i].get("music", 1)), len(track), sr, 1.5)[:, None]
         music = build / "music_full.wav"
         with wave.open(str(music), "wb") as w:
-            w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
             w.writeframes((np.clip(full, -1, 1) * 32767).astype(np.int16).tobytes())
     out = build / "mix.wav"
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(build / "dry.wav")]
-    to = "5.6" if p.get("kieu") == "phim" else "1.8"   # phim nhiều đoạn lặng nên phải bù thêm
+    # phim: một mức cố định cho cả bài, đoạn lặng được phép nhỏ. loudnorm tự kéo đoạn lặng lên nên tiếng động lấn lời thoại.
+    can = "acompressor=threshold=0.12:ratio=2:attack=8:release=160:makeup=1" if phim else "loudnorm=I=-14:TP=-1.5:LRA=11,volume=1.8dB,alimiter=limit=0.84:level=0,aresample=48000"
     if music:   # nhạc tự hạ xuống khi có giọng đọc
         cmd += ["-stream_loop", "-1", "-i", str(music), "-filter_complex",
-                "[0]asplit[v][k];[1]volume=0.25[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:release=400[duck];"
-                "[v][duck]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,volume=" + to + "dB,alimiter=limit=0.84:level=0,aresample=48000"]
+                "[0]asplit[v][k];[1]volume=" + ("0.42" if phim else "0.25") + "[m];[m][k]sidechaincompress=threshold=0.045:ratio=3.5:attack=60:release=700[duck];"
+                "[v][duck]amix=inputs=2:duration=first:normalize=0," + can]
     else:
-        cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11,volume=" + to + "dB,alimiter=limit=0.84:level=0,aresample=48000"]
+        cmd += ["-af", can]
+    if phim:
+        tho = build / "mix_tho.wav"
+        subprocess.run(cmd + ["-ar", "48000", "-ac", "2", "-c:a", "pcm_f32le", str(tho)], check=True)
+        do = lambda f: float(re.findall(r"I:\s*(-?[\d.]+) LUFS", subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(f), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr)[-1])
+        tang = -14 - do(tho)
+        for _ in range(2):      # bộ chặn đỉnh ăn mất một ít độ to nên đo lại rồi bù
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tho), "-af", f"volume={tang:.2f}dB,alimiter=limit=0.84:level=0:attack=3:release=80", "-ar", "48000", "-ac", "2", str(out)], check=True)
+            tang += -14 - do(out)
+        tho.unlink()
+        return out
     subprocess.run(cmd + ["-ar", "48000", "-ac", "2", str(out)], check=True)
     return out
 

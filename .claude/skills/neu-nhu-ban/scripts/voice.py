@@ -140,6 +140,8 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
             voice["cam"] = scene["cam"]
         key = cache_key(nguon, voice, text)
         items.append((scene, text, spans, mp3, cache))
+        if voice.get("mau"):
+            voice["_goc"] = str(d)
         saved = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() and mp3.exists() else {}
         if any(s["id"] in lai for s in scene["shots"]):
             voice = {**voice, "hat": random.randrange(10 ** 6), "lai": True}
@@ -147,10 +149,10 @@ def main(project_dir, only_probe=False, phan=None, lai=()):
         if saved.get("key") != key:   # lời không đổi thì không đọc lại
             jobs.append((nguon, scene["id"], text, voice, mp3, cache, key))
     if only_probe:
-        need = giongs
+        need = [{**v, "_goc": str(d)} for v in giongs]
     else:
-        need = [j[3] for j in jobs if j[0] not in tts.TREN_MAY]
-    need = list({v["voice"]: v for v in need}.values())
+        need = [j[3] for j in jobs if j[0] not in tts.TREN_MAY and not j[3].get("mau")]   # giọng theo mẫu: từng câu đã tự nghe lại
+    need = list({(v["voice"], v.get("mau")): v for v in need}.values())
     bad = probe(d, p, need) if need else []
     if bad:
         report(bad, len(need))

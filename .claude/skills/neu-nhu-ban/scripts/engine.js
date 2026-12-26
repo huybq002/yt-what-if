@@ -21,6 +21,10 @@ const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SH
 
 /* cách đọc cho nhiều cảnh một lúc: camxuc({'nghẹn':'c5_28 c5_29','gọi':'c6_09'}); xem references/giong-va-nhac.md */
 function camxuc(m){for(const [cam,ds] of Object.entries(m))for(const id of ds.trim().split(/\s+/)){const s=CHAPTERS.flatMap(c=>c.shots).find(s=>s.id===id);if(!s)throw Error('camxuc: không có cảnh '+id);s.cam=cam}}
+/* bảng tiếng của cả phim, viết một chỗ ở cuối scenes.js: amthanh({c1_01:{fx:BUOC(15,0,1.9),amb:'pho',nhac:'căng'}}); xem references/phim.md */
+function amthanh(m){const ds=CHAPTERS.flatMap(c=>c.shots);for(const [id,o] of Object.entries(m)){const s=ds.find(s=>s.id===id);if(!s)throw Error('amthanh: không có cảnh '+id);for(const [k,n] of [['fx','sfx'],['amb','amb'],['nhac','nhac']])if(k in o){if(o[k])s[n]=o[k];else delete s[n]}}}
+/* bước chân khớp hình: k là số nhân của t trong walk:t*k, từ giây a tới giây b, to dần hoặc nhỏ dần từ v tới w */
+const BUOC=(k,a,b,v=1,w=v)=>{const ds=[];for(let t=a+.06;t<b;t+=Math.PI/k)ds.push(`let@${t.toFixed(2)}s*${(v+(w-v)*(t-a)/Math.max(.01,b-a)).toFixed(2)}`);return ds.join('+')};
 /* s giây sau khi đọc hết câu (đi cùng fx:'huyt1@sau0.2' và hold) */
 const sau=(s=0)=>{const w=(window.WORDS||{})[SHOT.id]||[];return (w.length?w.at(-1)[1]:SHOT.d*.5)+s};
 

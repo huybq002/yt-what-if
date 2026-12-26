@@ -1,10 +1,13 @@
-"""Nhạc nền tự tổng hợp theo cảm xúc (không vướng bản quyền), viết mới theo thời lượng nên không lặp vòng ngắn.
+"""Nhạc nền theo cảm xúc (không vướng bản quyền), viết mới theo thời lượng nên không lặp vòng ngắn.
+Máy có fluidsynth thì chơi bằng nhạc cụ thu mẫu (nhac_that.py), không thì tự tổng hợp như dưới đây.
 
 Trong scenes.js:  chapter('a','Tên',{nhac:'tò mò'})   và  shot('...',canh(...),{nhac:'căng'})  đổi từ cảnh đó trở đi.
 Cảm xúc: vui · tò mò · căng · buồn · ấm · im (không nhạc)."""
 import subprocess, wave, zlib
 
 import numpy as np
+
+import nhac_that
 
 SR = 48000
 # gốc (nốt MIDI), thang, vòng hợp âm (bậc) cho đoạn A và B, nhịp mỗi phút, nhạc cụ
@@ -56,6 +59,10 @@ def _trong(loai, rnd):
 
 def viet(mood, giay, seed=0):
     """Một bản nhạc dài đúng `giay`. Mỗi 8 ô nhịp có giai điệu và cách đệm mới; đoạn A trở lại nhưng biến tấu."""
+    if nhac_that.CO:
+        x = nhac_that.viet(mood, giay, seed)
+        rms = np.sqrt(np.mean(x[np.abs(x).max(1) > 1e-3] ** 2)) if len(x) else 1
+        return np.tanh(x / (rms or 1) * MUC * 1.2) / 1.2
     c, rnd = MOOD[mood], np.random.default_rng([zlib.crc32(mood.encode()), seed])
     n, beat = int(giay * SR), 60 / c["bpm"]
     out, thang, bar = np.zeros(n + SR), THANG[c["thang"]], 4 * beat
@@ -132,17 +139,21 @@ def doan_nhac(p, timing):
 def ghep(path, doan, rieng=None, goc_dir=None):
     """Ghi file nhạc nền dài bằng cả video. rieng: {'vui': 'nhac/vui.mp3'} thay bản tự tổng hợp."""
     tong = doan[-1][2]
-    out = np.zeros(int(tong * SR) + 1)
+    out = np.zeros((int(tong * SR) + 1, 2))
     for i, (mood, a, b) in enumerate(doan):
         if mood == "im":
             continue
-        dau, cuoi = max(0, a - CHUYEN / 2), min(tong, b + CHUYEN / 2)
+        vao = i == 0 or doan[i - 1][0] == "im"          # sau quãng lặng: nhạc vào đúng lúc đổi cảnh; trước quãng lặng: ngân ra rồi tắt
+        ra = i + 1 == len(doan) or doan[i + 1][0] == "im"
+        dau, cuoi = a if vao else max(0, a - CHUYEN / 2), min(tong, b + (1.4 if ra else CHUYEN / 2))
         x = _tep(goc_dir / rieng[mood], cuoi - dau) if rieng and mood in rieng else viet(mood, cuoi - dau, i)
-        k = min(int(CHUYEN * SR), len(x) // 2)
-        u = np.sin(np.linspace(0, np.pi / 2, k))   # chuyển dần đều năng lượng
-        x[:k] *= u
-        x[len(x) - k:] *= u[::-1]
+        x = x if x.ndim == 2 else np.repeat(x[:, None], 2, 1)
+        mep = lambda giay: np.sin(np.linspace(0, np.pi / 2, max(1, min(int(giay * SR), len(x) // 2))))[:, None]   # chuyển dần đều năng lượng
+        u = mep(.04 if vao else CHUYEN)
+        x[:len(u)] *= u
+        u = mep(2.4 if ra else CHUYEN)
+        x[len(x) - len(u):] *= u[::-1]
         _them(out, dau * SR, x)
     with wave.open(str(path), "wb") as w:
-        w.setnchannels(1), w.setsampwidth(2), w.setframerate(SR)
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
         w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())

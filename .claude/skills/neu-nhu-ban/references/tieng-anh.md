@@ -12,15 +12,12 @@ viết như cũ. Chỉ lời đọc, tên chương và chữ trên đồ vật l
   ("You, with the question mark."), không nhắc áo mưa. Vai phụ không mặc áo đỏ để khỏi lẫn.
 - Giọng: xem bảng dưới. Mỗi người nói một giọng khác nhau, đừng để hai người trong cùng cảnh trùng giọng.
 
-| Vai | Giọng (kokoro và qwen, miễn phí, đăng kiếm tiền được) |
+| Vai | Giọng (Qwen3-TTS, miễn phí, đăng kiếm tiền được) |
 |---|---|
 | Người kể | **qwen, giọng diễn cảm** (người dùng chọn nhóm giọng này sau khi nghe 32 mẫu, thay cho `am_michael`): `Ryan` kể khô |
-| me, 16 tuổi | `am_puck` |
-| Mẹ, cô giáo | `af_bella`, `bf_emma` |
-| Bố, thầy, ông | `bm_george`, `am_fenrir` |
-| Bạn gái | `af_heart`, `af_sarah` |
+| Mọi nhân vật | giọng riêng dựng từ lời tả, xem "Giọng riêng cho từng nhân vật" trong `giong-va-nhac.md` |
 
-Trừ người kể, các giọng còn lại chọn theo mô tả và hạng chất lượng, chưa ai nghe duyệt: nhờ người dùng nghe rồi mới chốt.
+Vai mới: gửi mẫu cho người dùng nghe rồi mới chốt. Vai cũ của series: dùng lại đúng tệp mẫu trong `giong/`. Kokoro chỉ để làm nháp.
 Không giao `Ryan` cho nhân vật khác. Cách khai người kể: mục Qwen trong `giong-va-nhac.md`.
 
 ## Lời

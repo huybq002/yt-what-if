@@ -5,8 +5,10 @@ SKILL = Path(__file__).resolve().parent.parent
 MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake", "dung", "day", "lui")
 CAM_XUC = ("vui", "tò mò", "căng", "buồn", "ấm", "im")   # nhạc nền, xem nhac.py
 CAM_DOC = ("vui", "hóm", "tò mò", "căng", "sợ", "giận", "buồn", "nghẹn", "ấm", "khẽ", "gọi")   # cách đọc, xem tts_viet.py
-SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "sam", "chuong1", "chuong2", "chuong3", "chuong4", "chuong5", "chuongto", "tink", "cach", "ghe", "cua", "phui", "cuoivit")
-NEN = ("mua", "phong", "tulanh", "dongho", "pho", "de", "tiec", "hutbui", "dongco")   # tiếng nền, "phong+dongho*0.5"
+SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "sam", "chuong1", "chuong2", "chuong3", "chuong4", "chuong5", "chuongto", "tink", "cach", "ghe", "cua", "phui", "cuoivit",
+       # chỉ có bản thu thật (tieng_that.py)
+       "dia", "sach", "lat", "viet", "gach", "nia", "catbanh", "anh", "gay", "dongcua", "chuongcua", "chuong", "bat", "xehoi", "cuahoi", "cuoito")
+NEN = ("mua", "phong", "tulanh", "dongho", "pho", "de", "tiec", "hutbui", "dongco", "xebuyt", "san", "lop", "banhrang")   # tiếng nền, "phong+dongho*0.5"
 SFX_PART = re.compile(r"(\w+)(?:@(sau)?(\d+(?:\.\d+)?)(s?))?(?:\*(\d*\.?\d+))?")   # "huyt1@4+cop@1.2s*0.5+let@sau0.2"
 
 

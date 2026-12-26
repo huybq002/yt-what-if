@@ -29,10 +29,17 @@ shot("That was me.", canh(...), {who:"ban1", cho:.5, hold:.6});   // lặng nử
 - `cho`: khoảng lặng trước khi nói. `hold`: khoảng lặng sau khi nói.
 - `m`: không ghi là đứng yên (`dung`). `day` đẩy vào chậm (nhận ra, căng). `lui` lùi ra chậm (cô đơn, kết). `punch`, `shake` khi va chạm.
   Máy động tối đa 40% số cảnh. `canh()` tự giữ máy thẳng; muốn nghiêng vì bất an thì thêm `{nghieng:4}`.
-- `amb`, cộng nhiều tiếng được: `phong` phòng trống · `tulanh` · `dongho` · `pho` ban ngày có chim · `de` dế đêm · `tiec` tiếng người · `mua` · `hutbui` · `dongco`.
+- `amb`, cộng nhiều tiếng được: `phong` phòng trống · `tulanh` · `dongho` · `pho` ban ngày có chim · `de` dế đêm · `tiec` tiếng người · `mua` · `hutbui` · `dongco` trong xe buýt · `xebuyt` đứng cạnh xe · `san` sân trường · `lop` lớp học · `banhrang` ai đó đánh răng.
   **Cảnh nào cũng phải có tiếng nền**; đổi nơi thì đổi tiếng.
-- `fx` thêm: `cua` cửa · `ghe` kéo ghế · `phui` phủi bụi · `cach` tiếng cạch · `tink` kim loại nhỏ rơi · `cuoivit` tiếng cười quàng quạc.
-- Nhạc để `nhac:'im'` làm mặc định, chỉ cho vào ở chỗ cảm xúc đổi.
+- `fx` thêm: `cua` cửa · `ghe` kéo ghế · `phui` phủi bụi · `cach` tiếng cạch · `tink` kim loại nhỏ rơi · `cuoivit` tiếng cười quàng quạc · `let` bước chân.
+  Bản thu thật thêm: `dia` đặt đĩa · `nia` · `catbanh` · `sach` đặt vật xuống bàn · `lat` lật giấy · `viet` · `gach` · `anh` chụp ảnh · `gay` gãy · `dongcua` · `chuongcua` · `chuong` chuông nhỏ ·
+  `bat` bắt bóng · `xehoi` ô tô chạy đi · `cuahoi` cửa xe buýt · `cuoito` cả nhóm cười. Danh sách và nguồn: `assets/tieng/NGUON.md` (tất cả CC0).
+- **Bảng tiếng.** Dựng xong hình thì viết tiếng cả phim ở cuối `scenes.js`, đi từng cảnh và hỏi "vật nào chạm vật nào, giây thứ mấy":
+  `amthanh({c1_01:{fx:BUOC(15,0,1.9), amb:'xebuyt+pho*0.5', nhac:'căng'}})`. `BUOC(k,từ,tới,to,nhỏ dần còn)` đặt bước chân đúng nhịp `walk:t*k`.
+  Có người đi, đặt, mở, kéo, ngã mà không có tiếng là thiếu. Không có vật nào chạm nhau thì đừng thêm `pop`, `ding` cho vui: nghe thành trò chơi điện tử.
+- Bước chân tự đổi: nền có `pho de san tiec dongco` là vỉa hè, còn lại là sàn gỗ; dày hơn 0,32 giây một bước là chạy. Trong nhà tự có độ vang của phòng.
+- Nhạc vào theo từng cụm cảnh 10 đến 40 giây, ở chỗ cảm xúc đổi; tắt hẳn (`im`) ngay trước câu gây cười, cú va, tiếng động quan trọng. Phim 10 phút nên có nhạc ở khoảng một nửa thời lượng.
+  Để trống hầu hết phim nghe như thiếu tiếng (người dùng đã chê bản đầu của tập 1).
 - Phụ đề in trên phim tự thành cả câu, chữ nhỏ dưới đáy. `phu_de.py` bỏ qua cảnh không lời; `dich/*.json` chỉ dịch cảnh có lời.
 
 ## Ba hàm dựng cảnh
