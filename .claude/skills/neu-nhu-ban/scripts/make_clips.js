@@ -92,7 +92,8 @@ function loadPlaywright() {
     const phim = p.kieu === 'phim', err = [], warn = [], q = shots.map(s => ({ id: s.id, giay: timing ? frames(s.id) / 30 : 0, ...info[s.id] }));
     if (Object.keys(info).length) {
       for (let i = 2; i < q.length; i++) {
-        if (q[i].co && q[i].co === q[i - 1].co && q[i].co === q[i - 2].co) err.push(`${q[i].id}: ba cảnh liền cùng cỡ "${q[i].co}", đổi một cảnh sang cỡ khác`);
+        const doi = phim && [q[i - 1], q[i - 2]].some((s, j) => String(s.ids) !== String(q[i - j].ids));   // phim: đối đáp qua lại giữa hai người thì được cùng cỡ
+        if (!doi && q[i].co && q[i].co === q[i - 1].co && q[i].co === q[i - 2].co) err.push(`${q[i].id}: ba cảnh liền cùng cỡ "${q[i].co}", đổi một cảnh sang cỡ khác`);
         if (q[i].mat && q[i].mat === q[i - 1].mat && q[i].mat === q[i - 2].mat) err.push(`${q[i].id}: ba cảnh liền cùng nét mặt "${q[i].mat}"`);
       }
       const im = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3 && s.nhip < 2), dai = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3);

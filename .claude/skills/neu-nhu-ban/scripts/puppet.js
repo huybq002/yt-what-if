@@ -271,7 +271,8 @@ function puppet(x,y,s,o={}){
       g.beginPath();g.moveTo(cx,-322);g.lineTo(cx,-100);ink(8);g.beginPath();g.roundRect(cx-7,-292,14,26,6);g.fillStyle='#ffe27a';g.fill();ink(5)}
     else if(o.top==='stripe'){g.fillStyle=o.tie||'#fff';g.fillRect(-150,-236,300,30);g.fillRect(-150,-180,300,30)}
     else{g.beginPath();g.moveTo(cx,-322);g.lineTo(cx,-100);ink(7);if(o.coat===AO_MUA)for(const q of[-1,1]){g.beginPath();g.roundRect(cx+q*62-26,-188,52,44,9);g.fillStyle=lum(coat,-.1);g.fill();ink(7);g.beginPath();g.roundRect(cx+q*62-30,-196,60,17,8);g.fillStyle=coat;g.fill();ink(7)}for(const yy of[-256,-206,-156]){g.beginPath();g.ellipse(cx+20,yy,9,9,0,0,TAU);g.fillStyle='#fff';g.fill();ink(5)}}}
-  g.restore()};if(AN&&!o.back){g.beginPath();g.moveTo(turn*8-27,-384);g.lineTo(turn*4-32,-312);g.lineTo(turn*4+32,-312);g.lineTo(turn*8+27,-384);g.closePath();g.fillStyle=lum(skin,-.16);g.fill();ink(9)}torso();body();ink(12);for(const i of[0,1])arm(i);
+  g.restore()};const sau=i=>AN&&o.back&&!front[i]&&Math.abs(A[i][1][0])<95&&A[i][1][1]<-120;   // quay lưng: tay ôm trước ngực nằm khuất sau thân
+  if(AN){g.beginPath();g.moveTo(turn*8-27,-384);g.lineTo(turn*4-32,-312);g.lineTo(turn*4+32,-312);g.lineTo(turn*8+27,-384);g.closePath();g.fillStyle=lum(skin,-.16);g.fill();ink(9)}for(const i of[0,1])if(sau(i))arm(i);torso();body();ink(12);for(const i of[0,1])if(!sau(i))arm(i);
   if(!o.back&&coat===AO_MUA){for(const sd of[-1,1]){   // cổ mũ áo mưa ôm dưới cằm và dây rút
       const p=()=>{g.beginPath();g.moveTo(cx+sd*2,-262);g.quadraticCurveTo(cx+sd*20,-292,cx+sd*70,-318);g.quadraticCurveTo(sd*150,-346,sd*138,-296);g.quadraticCurveTo(sd*112,-258,cx+sd*34,-244);g.quadraticCurveTo(cx+sd*8,-240,cx+sd*2,-262);g.closePath()};
       p();g.fillStyle=lum(coat,.06);g.fill();g.save();p();g.clip();g.fillStyle=lum(coat,-.18);g.beginPath();g.ellipse(sd*96,-256,80,20,sd*-.45,0,TAU);g.fill();g.restore();p();ink(11);

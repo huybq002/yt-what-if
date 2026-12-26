@@ -35,9 +35,24 @@ shot("That was me.", canh(...), {who:"ban1", cho:.5, hold:.6});   // lặng nử
 - Nhạc để `nhac:'im'` làm mặc định, chỉ cho vào ở chỗ cảm xúc đổi.
 - Phụ đề in trên phim tự thành cả câu, chữ nhỏ dưới đáy. `phu_de.py` bỏ qua cảnh không lời; `dich/*.json` chỉ dịch cảnh có lời.
 
-## Cảnh cận đồ vật, bàn tay
-`canh()` không có cảnh tay cầm đồ. Tự vẽ bằng `stage()` xóa phông mạnh (`dof:.12, roll:0`) rồi vẽ đồ to ở giữa. Gắn `f.canh={ten,co:'vật',ids:[],nhip:2,mat:''}`
-để máy soát được. Bàn tay: vẽ mọi ngón cùng một nét viền dày trước, rồi tô da đè lên, để không có nét ở gốc ngón.
+## Ba hàm dựng cảnh
+1. `canh(nơi, cỡ, người, ...)`: hai ba người đứng nói chuyện. Dùng nhiều nhất. Nhịp tư thế nhận thêm mốc giây: `'1.2s:shock/up/.4'`.
+2. `QUAY(nơi, cỡ, {...})`: tự đặt máy và người, khi có người chạy, bay, ngồi, bị giật, hoặc máy đứng chỗ lạ.
+```js
+QUAY('phố','toàn',{may:[[0,1.4,6],[0,1.1,0],40,.03],           // máy, điểm nhìn, góc ống kính, độ xóa phông
+  ng:[['me',-1,.5,['shock/up','1s:doubt/hip/.4'],{di:(t,d)=>({x:t*2,walk:t*12})}],   // id, x, z, nhịp, thêm
+      ['ban1',1,.5,['idle/down/-.4'],{sit:1,y:.1,item:'sách',itemCo:1.3}]],
+  props:[['table',0,.6,1.4,'#c9dde2']],near:.35,                // near: đồ đứng trước mặt người
+  truoc:(v,t,d)=>{},them:(v,t,d)=>{},mau:'xưa'})                // vẽ sau lưng người, vẽ trước người, nhuộm hồi tưởng ('xưa' ấm, 'lạnh')
+```
+   `di` trả về độ lệch theo thời gian: `x y z rot walk back item an`. Người ngã, bay: `{bay:1}` cộng `rot` (-1.4 là nằm ngửa, đầu sang trái).
+   Người cao thấp khác nhau thì để cách nhau ít nhất 1,1 (đầu to, dễ che nhau). Quay lưng (`back`) thì tay ôm trước ngực tự khuất.
+3. `VATTO(nơi, (t,d,v)=>{...})`: cận đồ vật, bàn tay. Gốc (0,0) ở giữa khung. `tayCan(x,y,góc,'fist',id,3.2)` vẽ bàn tay có tay áo của nhân vật
+   (góc 0 là ngón chỉ sang phải; `relax fist open point`). Bàn tay ngửa: `tayNgua(x,y,k,góc,id)`.
+
+Ngồi bệt nhìn thẳng: `{sit:1,y:-.45}` rồi vẽ hai đầu gối và bàn chân ở `them`. Trong phim, đối đáp cận mặt qua lại giữa hai người được phép cùng cỡ liên tiếp.
+Phim dài: vẽ từng chương một (`make_clips.js <dự án> --changed <id...>`), lần đầu 10 phút phim mất khoảng nửa giờ đến một giờ; hỏng giữa chừng thì chạy lại, nền đã vẽ được giữ.
+Short của tập nên trỏ `base` vào tệp dùng chung của series, không trỏ vào `scenes.js` của tập (`base` không lồng nhau).
 
 ## Soát
 `make_clips.js` báo lỗi khi người dẫn quá 10%, cảnh không lời dưới 25%, máy động quá 40%, cảnh dài quá 8 giây.

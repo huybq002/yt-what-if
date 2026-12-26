@@ -1,7 +1,7 @@
 /* Đạo diễn: canh(bối cảnh, cỡ, dàn, tùy chọn) tự đặt người, máy quay, độ nghiêng, xóa phông, tiền cảnh, nhịp tư thế.
    shot('Ai đấy?',canh('phòng ngủ','cận',{me:['open/down','shock/head']}),{who:'me'});
    cỡ:  cận · trung · hai · nhóm · toàn · qua vai · vật
-   nhịp: 'mặt/tay' hoặc 'mặt/tay trái+tay phải/hướng(-1..1)'; thêm '@4:' ở đầu = đổi đúng lúc đọc chữ thứ 4 */
+   nhịp: 'mặt/tay' hoặc 'mặt/tay trái+tay phải/hướng(-1..1)'; thêm '@4:' ở đầu = đổi đúng lúc đọc chữ thứ 4, '1.2s:' = đổi ở giây 1,2 */
 const VAI={
   me:{...HERO3,h:1.5},
   me_oi:{coat:'#e0607e',pants:'#4b3a7a',hair:'#7a3f1f',hairStyle:'bun',top:'apron',h:1.95,tall:60},
@@ -23,9 +23,9 @@ function vai(id,o){VAI[id]={h:1.5,...VAI[id],...o}}
 const RG=TALL?.5625:1;   // short dọc chỉ thấy phần giữa khung
 const _lan={};const _cho={};
 const CO={'cận':1,'trung':1,'hai':2,'nhóm':3,'toàn':1,'qua vai':2,'vật':0};
-function _nhip(s,i){const m=/^(?:@(\d+):)?([^/]+)(?:\/([^/]+))?(?:\/(-?[\d.]+))?$/.exec(s);if(!m)throw new Error(`nhịp sai "${s}", mẫu đúng: 'shock/up' hoặc '@4:shock/hip+up/.5'`);
-  const a=(m[3]||'down').split('+');if(!EXPR[m[2]])throw new Error(`không có mặt "${m[2]}"; có: ${Object.keys(EXPR).join(' ')}`);for(const q of a)if(!ARMS[q])throw new Error(`không có tay "${q}"; có: ${Object.keys(ARMS).join(' ')}`);
-  return{chu:m[1]&&+m[1],expr:m[2],arms:a.length>1?a:a[0],turn:m[4]===undefined?null:+m[4]}}
+function _nhip(s,i){const m=/^(?:@(\d+):|([\d.]+)s:)?([^/]+)(?:\/([^/]+))?(?:\/(-?[\d.]+))?$/.exec(s);if(!m)throw new Error(`nhịp sai "${s}", mẫu đúng: 'shock/up' hoặc '@4:shock/hip+up/.5'`);
+  const a=(m[4]||'down').split('+');if(!EXPR[m[3]])throw new Error(`không có mặt "${m[3]}"; có: ${Object.keys(EXPR).join(' ')}`);for(const q of a)if(!ARMS[q])throw new Error(`không có tay "${q}"; có: ${Object.keys(ARMS).join(' ')}`);
+  return{chu:m[1]&&+m[1],giay:m[2]&&+m[2],expr:m[3],arms:a.length>1?a:a[0],turn:m[5]===undefined?null:+m[5]}}
 const _kt=v=>{v=animeHoa(v);const s=v.h/690,H=v.tall||0,dr=!v.hair&&v.head!=='round';return{top:(H+440+1.14*(v.head==='anime'?(ANIME_CAO[v.toc]||216)+30:v.head==='hoi'?270:dr?232:v.hairStyle==='bun'?215:v.hairStyle==='spiky'||v.hairStyle==='curly'?200:v.hairStyle==='part'||v.hairStyle==='cap'?182:160))*s,cam:(H+440-165)*s}};
 /* chỉ, vẫy, chống cằm viết một tên = MỘT tay, về phía nhân vật đang quay */
 const _tay=(a,turn)=>typeof a==='string'&&['point','wave','chin'].includes(a)?(turn>0?[a==='chin'?'down':'hip',a]:[a,a==='chin'?'down':'hip']):a;
@@ -58,7 +58,7 @@ function canh(ten,co,dan={},o={}){
   if(window.KIEU==='phim')st.roll=o.nghieng||0;   // kiểu phim: máy thẳng, chỉ nghiêng khi cố ý {nghieng:4}
   st.co=co;const thu=ng.slice().sort((a,b)=>a.z-b.z);
   const ve=(t,d)=>{const v=stage(ten,st),w=(window.WORDS||{})[SHOT.id]||[];
-    for(const p of thu){const N=p.ds.length,moc=[];let last=-1;p.ds.forEach((b,i)=>{let a=i?(b.chu&&w[b.chu-1]?w[b.chu-1][0]:d*(i/N)*.92):0;if(i&&a<last+.3)a=last+.3;last=a;moc.push([a,{expr:b.expr,arms:_tay(b.arms,b.turn??p.huong),turn:b.turn??p.huong,tilt:(p.tilt||0)+(i%2?.05:-.03)*s}])});
+    for(const p of thu){const N=p.ds.length,moc=[];let last=-1;p.ds.forEach((b,i)=>{let a=i?(b.giay?b.giay:b.chu&&w[b.chu-1]?w[b.chu-1][0]:d*(i/N)*.92):0;if(i&&a<last+.3)a=last+.3;last=a;moc.push([a,{expr:b.expr,arms:_tay(b.arms,b.turn??p.huong),turn:b.turn??p.huong,tilt:(p.tilt||0)+(i%2?.05:-.03)*s}])});
       if(N===1&&d>1)moc.push([d*.5,{turn:(p.ds[0].turn??p.huong)*.4+(p.huong>0?-.12:.12),tilt:.06*s}]);   // không để ai đứng im
       const u=p.vao?1-ease(t/(d*.55)):0,mo=p.back&&co==='qua vai',{ds,kt,nhip,huong,vao,...r}=p;
       act(v,[p.x+(vao||0)*u*2.4,p.z,p.y||0],{...r,t:t,seed:p.id.length*.37,...beats(t,moc),...(u>0?{walk:t*9,turn:-Math.sign(vao)*.8}:{}),...(mo?{tilt:.03*Math.sin(t*1.7)}:{})});if(o.ban&&p===thu.at(-1))v.front()}
@@ -69,3 +69,19 @@ function canh(ten,co,dan={},o={}){
   // dấu vân tay cho --changed: hàm nào cũng cùng mã nguồn nên phải ghi cả tham số
   ve.toString=()=>JSON.stringify([ten,co,st,ng,o])+String(o.them||'');ve.canh={ten,co,ids,nhip:Math.max(0,...ng.map(p=>p.ds.length)),mat:ng.map(p=>p.ds[0].expr).join()};return ve
 }
+
+/* QUAY: cảnh tự đặt máy và người, khi canh() không làm được (chạy, bay, ngồi, nhìn từ ngoài). Vẫn được soát như canh().
+   QUAY('phố','toàn',{may:[[0,1.4,7],[0,1.1,0],40,.03],ng:[['me',-1,.5,['shock/up','1s:doubt/hip/.4'],{sit:1,y:.1,di:(t,d)=>({x:t*2,walk:t*9})}]],
+     near:1, props:[], dung:{}, truoc:(v,t,d)=>{}, them:(v,t,d)=>{}, mau:'xưa'|'lạnh'})      truoc = vẽ sau lưng người, them = vẽ trước */
+function mauXua(k){g.save();g.globalCompositeOperation='color';fillAll(k==='lạnh'?'rgba(120,140,190,.62)':'rgba(232,160,70,.5)');g.globalCompositeOperation='source-over';const q=g.createRadialGradient(960,540,520,960,540,1200);q.addColorStop(0,'rgba(255,240,210,0)');q.addColorStop(1,k==='lạnh'?'rgba(225,232,250,.75)':'rgba(255,232,190,.8)');fillAll(q);g.restore()}
+function QUAY(ten,co,o){const[pos,look,fov=38,dof=.04]=o.may,ng=(o.ng||[]).map(([id,x,z,nhip,ex={}])=>{if(!VAI[id])throw new Error(`chưa có nhân vật "${id}"`);return{id,x,z,ds:[].concat(nhip||'idle/down').map(_nhip),ex}});
+  const st={...o.dung,pos,look,fov,dof,roll:o.nghieng||0,props:o.props||[],cast:ng.filter(p=>!p.ex.bay&&!p.ex.back).map(p=>[p.x,p.z,p.ex.h||VAI[p.id].h]),...(o.near!==undefined&&{near:o.near})};
+  const f=(t,d)=>{const v=stage(ten,st),w=(window.WORDS||{})[SHOT.id]||[];if(o.truoc){g.save();g.beginPath();o.truoc(v,t,d);g.restore()}
+    for(const p of ng){let last=0;const N=p.ds.length,mo=p.ds.map((b,i)=>{let a=i?(b.giay?b.giay:b.chu&&w[b.chu-1]?w[b.chu-1][0]:d*(i/N)*.92):0;if(i&&a<last+.2)a=last+.2;last=a;return[a,{expr:b.expr,arms:_tay(b.arms,b.turn??0),turn:b.turn??0}]}),{di,y=0,bay,...ex}=p.ex,q=di?di(t,d):{},{x=0,z=0,y:qy=0,...r}=q;
+      if(!q.an)act(v,[p.x+x,p.z+z,y+qy],{...VAI[p.id],id:p.id,t,seed:p.id.length*.37,noContact:!!bay,...beats(t,mo),...ex,...r})}
+    if(o.near!==undefined)v.front();if(o.them){g.save();g.beginPath();o.them(v,t,d);g.restore()}if(o.mau)mauXua(o.mau)};
+  f.canh={ten,co,ids:ng.map(p=>p.id),nhip:Math.max(2,...ng.map(p=>p.ds.length)),mat:ng.map(p=>p.ds[0].expr).join()};const src=JSON.stringify([ten,co,o],(k,v)=>typeof v==='function'?String(v):v);f.toString=()=>src;return f}
+/* VATTO: cận một vật hoặc bàn tay trên nền xóa phông; ve(t,d,v) vẽ quanh gốc (0,0) = giữa khung 1920x1080 */
+function VATTO(ten,ve,o={}){const f=(t,d)=>{const v=stage(ten,{pos:o.pos||[0,1.3,2.6],look:o.look||[0,.9,0],fov:36,dof:.12,roll:0,...o.dung});v.front();g.save();g.translate(960,540);g.beginPath();ve(t,d,v);g.restore();if(o.mau)mauXua(o.mau)};f.canh={ten,co:'vật',ids:[],nhip:2,mat:''};const src=ten+String(ve)+JSON.stringify(o);f.toString=()=>src;return f}
+/* bàn tay cận cảnh có tay áo: kieu relax fist open point; goc = hướng ngón tay (0 = sang phải) */
+function tayCan(x,y,goc,kieu,id,k=3.2,sd=1){const o=animeHoa({...VAI[id]}),da=o.skin||'#ffd9bd',ao=o.tayAo||o.coat;hand(x,y,goc,kieu,da,sd,1,k);g.save();g.translate(x,y);g.rotate(goc);const w=21*k;g.beginPath();g.moveTo(-15*k,-w*.82);g.lineTo(-420*k,-w*1.5);g.lineTo(-420*k,w*1.5);g.lineTo(-15*k,w*.82);g.closePath();g.fillStyle=ao;g.fill();ink(13);g.beginPath();g.moveTo(-70*k,w*.35);g.lineTo(-420*k,w*.7);g.lineTo(-420*k,w*1.4);g.lineTo(-70*k,w*.85);g.closePath();g.fillStyle='rgba(40,8,80,.18)';g.fill();g.beginPath();g.roundRect(-27*k,-w*.95,13*k,w*1.9,5*k);g.fillStyle=o.top==='bomber'?o.coat:'#fff';g.fill();ink(12);g.restore();hand(x,y,goc,kieu,da,sd,0,k)}
