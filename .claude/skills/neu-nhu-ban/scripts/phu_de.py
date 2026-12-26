@@ -51,7 +51,7 @@ for tieng, cau in ban.items():
     out.parent.mkdir(exist_ok=True)
     out.write_text('\n'.join(ra), encoding='utf-8')
     print('XONG:', out, len(ra), 'câu')
-for c in p['scenes']:
-    t = math.ceil(tm[c['shots'][0]['id']]['start'] - .05)
-    print(f"{t//60}:{t%60:02d}", c.get('title', c.get('id')))
+moc = [(math.ceil(tm[c['shots'][0]['id']]['start'] - .05), c.get('title', c.get('id'))) for c in p['scenes']] + [(int(max(x['end'] for x in tm.values())), '')]
+for (t, ten), (sau, _) in zip(moc, moc[1:]):     # YouTube bỏ cả danh sách nếu có chương ngắn hơn 10 giây
+    print(f"{t//60}:{t%60:02d}", ten) if sau - t >= 10 or t == 0 else print(f"(bỏ khỏi mô tả, ngắn hơn 10 giây: {ten})")
 sys.exit(loi)

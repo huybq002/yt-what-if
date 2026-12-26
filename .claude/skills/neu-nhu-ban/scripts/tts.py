@@ -227,9 +227,28 @@ def _co_san(loi, giong, proc, may):
                 x, sr = sf.read(Path(giong.get("_goc", "."), giong["mau"]), dtype="float32")
                 a = sum(map(len, cau[:i]))
                 moc = _do_moc(x, sr, re.findall(r"\w+(?:['’]\w+)*", giong["mau_loi"]), proc, may)[0]
-                dau = max(moc[a][1] - .06, (moc[a - 1][2] + moc[a][1]) / 2 if a else 0)
-                cuoi = min(moc[a + len(can) - 1][2] + .25, (moc[a + len(can) - 1][2] + moc[a + len(can)][1]) / 2 if a + len(can) < len(moc) else len(x) / sr)
+                def lang(p, q, sau):      # chỗ im nhất giữa hai câu, để không cắt vào đầu hay đuôi chữ
+                    h = sr // 100
+                    e = [float((x[k:k + h] ** 2).mean()) for k in range(int(p * sr), max(int(p * sr) + 1, int(q * sr)), h)]
+                    im = [v <= min(e) * 4 + 1e-6 for v in e] + [False]
+                    doan, k0 = [], None                 # các quãng im liền nhau, lấy quãng dài nhất
+                    for k, v in enumerate(im):
+                        if v and k0 is None:
+                            k0 = k
+                        if not v and k0 is not None:
+                            doan.append((k - k0, k0, k))
+                            k0 = None
+                    _, k0, k1 = max(doan)
+                    return p + (k1 - 1 if sau else k0) / 100
+                z = a + len(can)
+                dau = lang(moc[a - 1][2], moc[a][1], True) if a else 0
+                cuoi = lang(moc[z - 1][2] + .05, moc[z][1], False) + .03 if z < len(moc) else len(x) / sr
+                if not a:
+                    dau = max(0, next(k for k, v in enumerate(abs(x)) if v > .004) / sr - .03)
                 y = x[int(dau * sr):int(cuoi * sr)].copy()
+                h, nen = int(.02 * sr), float((y ** 2).mean()) ** .5
+                if max(float((q ** 2).mean()) ** .5 for q in ([y[:h]] if a else []) + ([y[-h:]] if z < len(moc) else [])) > .15 * nen if a or z < len(moc) else False:
+                    return None        # hai câu dính liền, cắt sẽ nghe cụt: để model đọc
                 y[-int(.03 * sr):] *= __import__("numpy").linspace(1, 0, int(.03 * sr))
                 return y, sr, [(c, p - dau, q - dau) for c, p, q in moc[a:a + len(can)]]
 
