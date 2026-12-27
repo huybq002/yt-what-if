@@ -12,10 +12,11 @@ const CHAPTERS=[];
 /* chữ trên biển hiệu trong bối cảnh, theo "lang" của dự án; đổi riêng cho truyện: bien({truong:'MAPLE HIGH'}) ở đầu scenes.js */
 const BIEN={truong:'TRƯỜNG HOA NẮNG',cuahang:'TẠP HÓA NẮNG',...(window.LANG==='en'&&{truong:'SUNNY HILL HIGH',cuahang:'SUNNY MART'})};
 function bien(o){for(const k in o)if(!(k in BIEN))throw new Error(`không có biển "${k}"; có: ${Object.keys(BIEN).join(', ')}`);Object.assign(BIEN,o)}
-function chapter(id,title,o={}){CHAPTERS.push({id,title,...(o.nhac&&{nhac:o.nhac}),shots:[]})}   // {nhac:'vui'}: nhạc nền cả chương
+let _tam=null;   // tông màu đang dùng: theo nhạc của chương, đổi riêng bằng {mau:'lạnh'}
+function chapter(id,title,o={}){_tam=o.mau||(o.nhac&&o.nhac!=='im'?o.nhac:_tam);CHAPTERS.push({id,title,...(o.nhac&&{nhac:o.nhac}),shots:[]})}   // {nhac:'vui'}: nhạc nền cả chương
 function shot(txt,draw,o={}){const c=CHAPTERS.at(-1),id=`${c.id}_${String(c.shots.length+1).padStart(2,'0')}`;
   c.shots.push({id,text:txt,image:'',...(o.m&&{motion:o.m}),...(o.fx&&{sfx:o.fx}),...(o.amb&&{amb:o.amb}),...(o.mu!=null&&{music:o.mu}),...(o.lb&&{label:o.lb}),...(o.who&&{who:o.who}),...(o.cam&&{cam:o.cam}),...(o.hold&&{hold:o.hold}),...(o.dai&&{dai:o.dai}),...(o.nhac&&{nhac:o.nhac})});
-  SCENES[id]={draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,mien:o.mien,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
+  if(o.nhac&&o.nhac!=='im')_tam=o.nhac;SCENES[id]={mau:o.mau||_tam,dai:o.dai,draw,focus:o.f,zoom:o.z,hit:o.hit,who:o.who,mien:o.mien,dong:+(/:(\d+):\d+\)?$/.exec((new Error().stack.split('\n')[2]||'').trim())||[])[1]||0}}
 /* giây đọc tới chữ thứ n (đếm từ 1) của cảnh đang vẽ; dùng trong them: if(t>=moc(4)) ... */
 const moc=n=>{const w=(window.WORDS||{})[SHOT.id]||[];return w[n-1]?w[n-1][0]:SHOT.d*.45};
 
@@ -231,7 +232,7 @@ function tint(color='rgba(30,10,60,.4)'){fillAll(color)}
 function camera(motion,t,d,sc){
   if(cv.height>cv.width)return portrait(motion,t,d,sc);
   const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,600],hit=sc.hit||0;
-  let z=1.02+.13*u,dx=0,sx=0,sy=0;
+  let z=1.02+.13*u,dx=0,sx=0,sy=0;if(sc.draw.canh){z=1.05;sx=1.6*Math.sin(t*1.1);sy=1.4*Math.sin(t*1.7+1);if(motion==='shake'&&t>=hit){const a=34*Math.exp(-3.4*(t-hit));sx+=a*Math.sin(t*67);sy+=a*Math.cos(t*53)}motion=''}   // cảnh canh(): máy thật do director.js lái
   if(motion==='zoom_out')z=1.16-.13*u;
   else if(motion==='pan_left'||motion==='pan_right'){z=1.14;dx=(motion==='pan_left'?-1:1)*110*(1-2*u)}
   else if(motion==='punch')z=1.02+.13*(1-(1-clamp(t/.22))**3)+.03*u;
@@ -243,7 +244,7 @@ function camera(motion,t,d,sc){
    f:[x,y] = điểm giữa khung, z = độ phóng (mặc định 1.35 -> thấy rộng 800, cao 1420) */
 function portrait(motion,t,d,sc){
   const u=clamp(t/Math.max(d,.1)),[fx,fy]=sc.focus||[960,640],hit=sc.hit||0;
-  let z=1+.08*u,dx=0,sx=0,sy=0;
+  let z=1+.08*u,dx=0,sx=0,sy=0;if(sc.draw.canh){z=1.01;if(motion==='shake'&&t>=hit){const a=26*Math.exp(-3.4*(t-hit));sx=a*Math.sin(t*67);sy=a*Math.cos(t*53)}motion=''}
   if(motion==='zoom_out')z=1.08-.08*u;
   else if(motion==='pan_left'||motion==='pan_right'){z=1.06;dx=(motion==='pan_left'?-1:1)*60*(1-2*u)}
   else if(motion==='punch')z=1+.08*(1-(1-clamp(t/.22))**3)+.02*u;
@@ -252,5 +253,5 @@ function portrait(motion,t,d,sc){
 let SHOT={id:null,t:0,d:1};
 function frame(id,motion,t,d){
   const sc=SCENES[id];g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
-  SHOT={id,t,d};if(typeof setTalk==='function')setTalk(sc.who,(window.WORDS||{})[id],t);camera(motion,t,d,sc);sc.draw(t,d);if(typeof drawAir==='function')drawAir(t);g.restore();return cv.toDataURL('image/jpeg',.93);
+  SHOT={id,t,d,m:motion,hit:sc.hit};if(typeof setTalk==='function')setTalk(sc.who,(window.WORDS||{})[id],t);camera(motion,t,d,sc);sc.draw(t,d);if(typeof drawAir==='function')drawAir(t);g.setTransform(1,0,0,1,0,0);if(typeof sac==='function')sac(sc.mau,t);g.restore();return cv.toDataURL('image/jpeg',.93);
 }

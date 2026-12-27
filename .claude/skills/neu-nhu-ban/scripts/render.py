@@ -157,6 +157,26 @@ def effect(name, sr=48000):
     if name == "let":     # dép lê quẹt sàn
         t = np.arange(int(sr * 0.3)) / sr
         return 0.5 * np.convolve(rnd.standard_normal(len(t)), np.ones(5) / 5, "same") * np.sin(np.pi * t / t[-1]) ** 1.5
+    if name == "dantem":  # máy dán tem: cạch rồi ting nhỏ
+        t = np.arange(int(sr * 0.4)) / sr
+        return (0.9 * rnd.standard_normal(len(t)) * np.exp(-t * 170) + 0.8 * np.sin(2 * np.pi * (190 * t - 200 * t * t)) * np.exp(-t * 45)
+                + 0.22 * np.sin(2 * np.pi * 2090 * t) * np.exp(-np.maximum(0, t - 0.07) * 12) * (t > 0.07))
+    if name == "colai":   # đồ vật co lại: tiếng tụt xuống ngộ nghĩnh
+        t = np.arange(int(sr * 0.42)) / sr
+        return 0.4 * np.sin(2 * np.pi * (1300 * t - 1150 * t * t)) * np.sin(np.pi * t / t[-1]) ** 0.6
+    if name == "gay":     # gỗ gãy
+        t = np.arange(int(sr * 0.34)) / sr
+        x = np.zeros(len(t))
+        for a, k in ((0, 1), (0.035, 0.7), (0.05, 0.9), (0.11, 0.4), (0.16, 0.25)):
+            u = np.maximum(0, t - a)
+            x += k * (t >= a) * (rnd.standard_normal(len(t)) * np.exp(-u * 190) + 0.6 * np.sin(2 * np.pi * 420 * u) * np.exp(-u * 90))
+        return 0.8 * x
+    if name == "sapcua":  # sập cửa
+        t = np.arange(int(sr * 0.7)) / sr
+        return 1.1 * np.sin(2 * np.pi * (95 * t - 40 * t * t)) * np.exp(-t * 11) + 0.6 * np.convolve(rnd.standard_normal(len(t)), np.ones(9) / 9, "same") * np.exp(-t * 26)
+    if name == "tim":     # nhịp tim: hai cú trầm
+        t = np.arange(int(sr * 0.6)) / sr
+        return sum(k * (t >= a) * np.sin(2 * np.pi * 58 * np.maximum(0, t - a)) * np.exp(-np.maximum(0, t - a) * 16) for a, k in ((0, 0.9), (0.22, 0.6)))
     if name == "tach":    # công tắc, đèn pin
         t = np.arange(int(sr * 0.05)) / sr
         return 0.8 * rnd.standard_normal(len(t)) * np.exp(-t * 220) + 0.4 * np.sin(2 * np.pi * 2300 * t) * np.exp(-t * 120)

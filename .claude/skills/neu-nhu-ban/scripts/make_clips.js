@@ -41,6 +41,7 @@ function loadPlaywright() {
     { ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }),
       ...(stage3d && { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }) });
   const font = fs.readFileSync(path.join(__dirname, '..', 'assets', 'BeVietnamPro-ExtraBold.ttf')).toString('base64');
+  const bang = p.bang_mau || 'trong sáng';   // màu mặc định của kênh Việt; "gốc" = màu cũ đậm
   async function newPage() {
     const pg = await b.newPage();
     const errors = [];
@@ -49,10 +50,11 @@ function loadPlaywright() {
     await pg.evaluate(() => document.fonts.load('40px BVP'));
     await pg.evaluate(([l, t]) => { window.LANG = l; window.TUOI = t; }, [p.lang || 'vi', p.tuoi || '']);
     await pg.addScriptTag({ path: path.join(__dirname, 'engine.js') });
-    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'puppet.js', 'daocu.js', 'daocu2.js', 'sets.js', 'director.js'])
+    if (stage3d) for (const f of ['../assets/three.min.js', 'stage.js', 'mayquay.js', 'puppet.js', 'daocu.js', 'daocu2.js', 'sets.js', 'director.js'])
       await pg.addScriptTag({ path: path.join(__dirname, f) });
+    if (stage3d && bang !== 'gốc') await pg.evaluate(m => bangMau(m), bang);   // bảng màu cả phim, xem BANGMAU trong stage.js
     await pg.evaluate(([w, n]) => { window.WORDS = w; window.PLATE_N = n; },
-      [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([, a, b]) => [a - x.start, b - x.start])])), stills ? 5 : 18]);
+      [Object.fromEntries((timing || []).map(x => [x.id, x.words.map(([w, a, b]) => [a - x.start, b - x.start, w])])), stills ? 5 : 18]);
     if (p.base) {   // mượn đạo cụ, nhân vật và cảnh của video dài; chương của nó không tính vào dự án này
       await pg.addScriptTag({ path: path.resolve(dir, p.base) });
       await pg.evaluate(() => { CHAPTERS.length = 0; });
@@ -63,13 +65,13 @@ function loadPlaywright() {
   }
   const first = await newPage();
   if (sync) {   // scenes.js dùng chapter()/shot() -> ghi lời, motion, sfx vào project.json
-    const chapters = await first.evaluate(() => CHAPTERS);
+    const chapters = await first.evaluate(() => CHAPTERS.map(c => ({ ...c, shots: c.shots.map(s => ({ ...s, ...(SCENES[s.id].draw.canh && !s.motion && { motion: 'auto' }) })) })));   // canh(): máy quay do director.js tự lái
     if (!chapters.length) throw new Error('scenes.js không dùng chapter()/shot(), không có gì để đồng bộ');
     const cycle = ['zoom_in', 'zoom_out', 'zoom_in', 'pan_right', 'zoom_out', 'pan_left'];
     const all = chapters.flatMap(c => c.shots);
     all.forEach((s, i) => { s.motion = s.motion || cycle[i % cycle.length]; });
     for (let i = 2; i < all.length; i++)
-      if (all[i].motion === all[i - 1].motion && all[i].motion === all[i - 2].motion)
+      if (all[i].motion !== 'auto' && all[i].motion === all[i - 1].motion && all[i].motion === all[i - 2].motion)
         all[i - 1].motion = all[i].motion === 'zoom_out' ? 'zoom_in' : 'zoom_out';
     p.scenes = chapters;
     fs.writeFileSync(path.join(dir, 'project.json'), JSON.stringify(p, null, 1));
@@ -98,12 +100,28 @@ function loadPlaywright() {
       const im = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3 && s.nhip < 2), dai = q.filter(s => s.co && s.co !== 'vật' && s.giay > 1.3);
       if (dai.length > 4 && im.length > dai.length * .25) err.push(`${im.length}/${dai.length} cảnh trên 1,3 giây chỉ có một nhịp tư thế (tối đa 25%): ${im.slice(0, 12).map(s => s.id).join(' ')}`);
       for (const s of q) if (s.who && s.ids && s.co !== 'vật' && !s.ids.includes(s.who)) warn.push(`${s.id}: "${s.who}" đang nói mà không có trong hình (chỉ nên khi cố ý quay người nghe)`);
-      for (const s of q) if (s.giay > 4.5) err.push(`${s.id}: dài ${s.giay.toFixed(1)} giây, tách câu thành hai cảnh`);
+      for (const s of q) if (s.giay > (s.nhip >= 3 || !(s.text || '').trim() ? 7 : 4.8)) err.push(`${s.id}: dài ${s.giay.toFixed(1)} giây; tách câu, hoặc diễn từ 3 nhịp trong một cảnh (tối đa 7 giây)`);
       let day = 0; for (let i = 0; i < q.length; i++) { day = i && q[i].ten && q[i].ten === q[i - 1].ten ? day + 1 : 1; if (day === 13) warn.push(`${q[i].id}: 13 cảnh liền ở "${q[i].ten}", cho nhân vật đi chỗ khác, thêm {goc:1} hoặc xen cảnh nơi khác`); }
       const tu = q.filter(s => !s.co).length; if (tu > q.length * .2) warn.push(`${tu}/${q.length} cảnh không dùng canh()`);
-      const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > 2.8) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa 2,8`);
+      const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > 3.3) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa 3,3`);
+      /* con mắt đạo diễn: nhịp có nhanh có chậm, có xa có gần, có diễn hai người, mặt có đổi */
+      if (timing && !tall && q.length > 12) {
+        const lech = Math.sqrt(q.reduce((a, s) => a + (s.giay - tb) ** 2, 0) / q.length) / tb; if (lech < .32) err.push(`nhịp cắt đều đều (lệch ${lech.toFixed(2)}, cần từ 0,32): cho cảnh cao trào ngắn dưới 1,3 giây, cảnh lắng giữ 3 đến 5 giây`);
+        let cho = 0; for (const s of q) { cho += s.giay; if (s.giay >= 3) cho = 0; else if (cho > 50) { err.push(`${s.id}: 50 giây liền không có cảnh nào giữ từ 3 giây, người xem không kịp cảm; thêm một cảnh lắng`); cho = 0; } }
+      }
+      if (q.length > 20) {
+        const c = q.filter(s => s.co && s.co !== 'vật'), pt = (n, m) => Math.round(n / Math.max(1, m) * 100), kieu = (ten, f, min, sua) => { const k = pt(c.filter(f).length, c.length); if (k < min) err.push(`${ten} chỉ ${k}%, cần từ ${min}%: ${sua}`); };
+        kieu('cảnh rộng (thấy cả nơi chốn)', s => s.V >= 2.9, 7, "dùng 'toàn' hoặc {V:3.2} lúc đổi nơi, lúc nhân vật cô đơn");
+        kieu('cảnh có từ hai người', s => (s.ids || []).length > 1, 28, "dùng 'hai', 'sâu', 'qua vai' để thấy họ phản ứng với nhau");
+        kieu('cảnh sát mặt', s => ['cận', 'mắt'].includes(s.co), 12, "dành cho lúc nhân vật quyết định hoặc đau");
+        const mat = c.flatMap(s => s.mats || []), tay = c.flatMap(s => s.tays || []), lim = pt(mat.filter(m => ['idle', 'smug', 'doubt', 'lim', 'mệt'].includes(m)).length, mat.length), cuoi = pt(mat.filter(m => ['smile', 'happy', 'cười'].includes(m)).length, mat.length), hold = pt(tay.filter(x => x === 'hold' || x === 'hold,hold').length, tay.length);
+        if (lim > 30) err.push(`mặt lim dim (idle, smug, doubt) ${lim}%, tối đa 30%: đổi sang ngơ, lo, dịu, tự hào, hờn...`);
+        if (cuoi > 30) err.push(`mặt cười ${cuoi}%, tối đa 30%`);
+        if (hold > 30) err.push(`tay chắp trước ngực (hold) ${hold}%, tối đa 30%: cho tay làm việc thật (cầm, chỉ, chống hông, giấu sau lưng)`);
+        const cau = q.filter(s => !(s.text || '').trim()).length; if (pt(cau, q.length) < 10) err.push(`cảnh không lời chỉ ${pt(cau, q.length)}%, cần từ 10%: để hình tự kể`);
+      }
       const loi = q.filter(s => (s.text || '').trim()), noi = loi.filter(s => s.who).length / Math.max(1, loi.length); if (noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số câu, cần từ 50%`);
-      const gan = q.filter(s => ['cận', 'trung', 'qua vai'].includes(s.co) || s.gan).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
+      const gan = q.filter(s => ['cận', 'mắt', 'trung', 'qua vai', 'sâu'].includes(s.co) || s.gan).length / q.length; if (q.length > 8 && gan < .35) err.push(`cảnh gần (cận, trung, qua vai) chỉ ${Math.round(gan * 100)}%, cần từ 35%`);
       const noiChon = new Set(q.map(s => s.ten).filter(Boolean)).size; if (q.length > 60 && noiChon < 4) err.push(`chỉ có ${noiChon} bối cảnh, video dài cần ít nhất 4`);
       // hình phải vẽ điều lời đang kể: lời nhắc đồ vật, con vật, hành động nào thì cảnh đó (hoặc 2 cảnh trước, 1 cảnh sau) phải có
       const tv = await first.evaluate(() => typeof TUVAT === 'undefined' ? [] : TUVAT.map(([r, ...n]) => [r.source, r.flags, n]));
@@ -129,7 +147,7 @@ function loadPlaywright() {
   const code = await first.evaluate(() => Object.fromEntries(Object.entries(SCENES).map(
     ([id, c]) => [id, [String(c.draw), c.focus, c.zoom, c.hit, ...(c.who ? [c.who] : [])].join('|')])));
   const bien = await first.evaluate(() => JSON.stringify(BIEN));   // chữ biển hiệu đổi thì vẽ lại clip và nền
-  const mark = s => crypto.createHash('sha1').update(code[s.id] + nguon(s.id) + '|' + (s.motion || 'zoom_in') + bien).digest('hex');
+  const mark = s => crypto.createHash('sha1').update(code[s.id] + nguon(s.id) + '|' + (s.motion || 'zoom_in') + bien + bang).digest('hex');
   const markFile = s => path.join(dir, 'clips', `${s.id}.json`);
   if (changed && !stills) {
     queue = queue.filter(s => {
@@ -153,16 +171,17 @@ function loadPlaywright() {
       if (!fs.existsSync(file)) {
         let free; busy.set(file, new Promise(r => { free = r; }));
         try {
-          const urls = await pg.evaluate(k => { stage(...JSON.parse(k)); const q = PLATES.get(k); return [q.toDataURL('image/jpeg', 0.96), ...q.fronts.map(f => f.toDataURL('image/webp', 0.95))]; }, key);
-          urls.slice(1).forEach((u, i) => fs.writeFileSync(`${file}.${i}.webp`, Buffer.from(u.split(',')[1], 'base64')));
+          const urls = await pg.evaluate(k => { stage(...JSON.parse(k)); const q = PLATES.get(k); return [q.toDataURL('image/jpeg', 0.96), q.z.toDataURL('image/png'), ...q.fronts.map(f => f.toDataURL('image/webp', 0.95))]; }, key);
+          fs.writeFileSync(`${file}.z.png`, Buffer.from(urls[1].split(',')[1], 'base64'));   // độ sâu, để máy quay di chuyển thật
+          urls.slice(2).forEach((u, i) => fs.writeFileSync(`${file}.${i}.webp`, Buffer.from(u.split(',')[1], 'base64')));
           fs.writeFileSync(file, Buffer.from(urls[0].split(',')[1], 'base64'));   // ghi sau cùng: có tệp này nghĩa là đủ lớp
         } finally { free(); busy.delete(file); }
       }
-      const near = JSON.parse(key)[1].near, layers = [file, ...(near === undefined ? [] : [].concat(near)).map((_, i) => `${file}.${i}.webp`)];
+      const near = JSON.parse(key)[1].near, layers = [file, `${file}.z.png`, ...(near === undefined ? [] : [].concat(near)).map((_, i) => `${file}.${i}.webp`)];
       await pg.evaluate(async ([k, all]) => { if (PLATES.has(k)) return;
-        const [c, ...fronts] = await Promise.all(all.map(async u => { const im = new Image(); im.src = u; await im.decode();
-          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })); c.fronts = fronts;
-        PLATES.set(k, c); if (PLATES.size > 4) PLATES.delete(PLATES.keys().next().value); }, [key, layers.map((f, i) => `data:image/${i ? 'webp' : 'jpeg'};base64,` + fs.readFileSync(f).toString('base64'))]);
+        const [c, z, ...fronts] = await Promise.all(all.map(async u => { const im = new Image(); im.src = u; await im.decode();
+          const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })); c.fronts = fronts; c.z = z;
+        PLATES.set(k, c); if (PLATES.size > 4) { const o = PLATES.keys().next().value; boNen(PLATES.get(o)); PLATES.delete(o); } }, [key, layers.map((f, i) => `data:image/${['jpeg', 'png'][i] || 'webp'};base64,` + fs.readFileSync(f).toString('base64'))]);
     }
   }
   const draw = (pg, s, i, n) => pg.evaluate(a => frame(...a), [s.id, s.motion || 'zoom_in', i / 30, n / 30])

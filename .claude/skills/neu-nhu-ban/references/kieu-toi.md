@@ -9,16 +9,19 @@ Học cách làm; **truyện, nhân vật phụ, tên, thumbnail phải là củ
   `#210055` dày. Cận cảnh thì phông mờ.
 - **Khớp liền mạch:** không để lộ nét ở khuỷu tay, đầu gối, cổ tay, gốc ngón tay hay vai. Vẽ tay chân bằng `limb()`
   (một ống cong liền), không ghép hai đoạn có viền riêng.
-- **Mặt:** mắt đặc màu tím than, mí ngang che nửa mắt, mày dày, miệng nhỏ. Mặt "tỉnh bơ" là mặc định; mắt mở to có
-  đốm sáng chỉ dùng khi ngạc nhiên hoặc xúc động. Cái hài nằm ở mặt tỉnh trước chuyện vô lý.
+- **Mặt:** mắt đặc màu tím than, mí ngang che nửa mắt, mày dày, miệng nhỏ. Mặt "tỉnh bơ" để dành cho miếng hài
+  (tối đa 30% số mặt); còn lại mắt mở, có đốm sáng, nhìn vào người hoặc vật cụ thể. Xem danh sách mặt ở `dao-dien.md`.
 - **Không phụ đề, không chữ bật** (`"captions":false`, không `lb`). Chữ chỉ có trên đồ vật trong cảnh.
-- Mỗi nơi một tông: nhà ấm cam/xanh ngọc, đêm xanh tím với một ngọn đèn cam, ngoài trời xanh lá và nắng.
+- **Bảng màu `trong sáng` là mặc định cho kênh Việt** (người dùng chọn): xanh trời nhạt, trắng, vàng tươi; đêm trong nhà vẫn sáng đèn, không tối góc.
+  Đổi cả phim bằng `"bang_mau"` trong project.json: `trong sáng` · `nắng ấm` · `phấn dịu` · `gốc` (xanh tím đậm của TOI, chỉ để dựng lại phim cũ).
+  Đừng tự đặt `vig`, `sunColor` tối lại. Màu đồ vật viết như thường, bảng màu tự chỉnh.
+- **Phố Việt:** `b.house()` tự thành nhà mái bằng, ban công hoa giấy, cửa sắt, mái tôn, bồn nước (`{au:1}` để giữ nhà mái dốc). Thêm `b.cotDien(x,z)`,
+  `b.traDa(x,z)`, `b.gheNhua(x,z,màu)`.
 - Cỡ cảnh: phần lớn từ ngực trở lên hoặc hai người; toàn cảnh khi đổi nơi. Ai nói thì cắt sang người đó.
 
 ## Lời
 - **Đối thoại là chính.** Người kể chỉ nối việc bằng một câu ngắn; nhân vật nói gần như liên tục.
-- Nhịp nhanh: khoảng 220 từ tiếng Pháp mỗi phút, trung bình 2,4 giây một câu. Tiếng Việt nhắm 3,5-4 tiếng mỗi
-  giây (giọng khoảng +30%), shot trung bình 2 giây.
+- Tiếng Việt nhắm 3,5-4 tiếng mỗi giây. Shot trung bình 2-2,8 giây nhưng dài ngắn chênh nhau rõ (xem Số cảnh ở `dao-dien.md`).
 - **Vào thẳng:** câu đầu là tiêu đề, ngay sau đó là cảnh đầu tiên. Không giới thiệu.
 - **Mỗi 10-15 giây một miếng hài:** câu hỏi nghiêm túc → câu đáp tỉnh bơ, đúng logic của người đáp
   ("Đừng tắt." / "Sợ tối à?" / "Không..."). Miếng hài phải lộ tính cách hoặc sự thật về người nghe.

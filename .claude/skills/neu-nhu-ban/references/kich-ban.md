@@ -46,6 +46,34 @@ Ghi kịch bản ra `kich-ban.md` (mỗi chương một đoạn văn liền) đ�
 Viết kịch bản hai cột trong một: dòng nghiêng là **hình người xem phải thấy**, dưới nó mới là lời. Đoạn nào hình chỉ là "hai người đứng nói" thì
 nghĩ lại: họ đang làm gì bằng tay? Khoảng 15-20% số cảnh nên không có lời nào. Cuối tệp ghi bảng gài và trả, luật, và kiểm số.
 
+## Đọc như đạo diễn
+Phim kể bằng quan hệ, không bằng phép màu. Phép màu chỉ là cái máy ép mối quan hệ lộ ra. Trước khi viết chương nào, trả lời bằng một câu:
+- **Hai người nào, và điều gì họ không dám nói với nhau?** Cả phim là đường đi tới câu đó.
+- **Nhân vật làm sai điều gì?** Chính tay nhân vật gây ra chuyện (nóng giận, giấu, ích kỷ), không phải tai nạn rơi từ trời.
+- **Đồng hồ nào đang chạy?** Một giờ cụ thể, thấy được trên hình ("tám giờ tối, xe đến lấy hàng").
+- **Cố gắng nào hỏng, và hỏng làm chuyện tệ hơn thế nào?** Ít nhất ba lần, mỗi lần một cách khác, lần sau đắt hơn lần trước.
+
+Mỗi cảnh có ba phần: *muốn* → *vấp* → *đổi*. Đọc cuối cảnh: nếu tình thế vẫn như đầu cảnh thì cảnh đó chết.
+Lời thoại nói lệch điều nghĩ. Đứa em không nói "em ngưỡng mộ anh", nó nói "Đẹp… Của em." và nhìn cái tem anh dán.
+Người kể không tả cảm xúc và không tả điều hình đang cho thấy; chỉ cho biết thứ hình không cho được: thời gian, số, một câu mỉa.
+
+## Phiếu chấm của người xem khó tính
+Chấm sau bản nháp, **đọc từng chương như người đang lướt điện thoại**, ghi điểm kèm câu dẫn chứng chép từ kịch bản. Không chép được dẫn chứng thì cho 0.
+
+| # | Câu hỏi | Điểm |
+|---|---|---|
+| 1 | 5 giây đầu có hình lạ và nguy hiểm mà tắt tiếng vẫn hiểu? | 0-10 |
+| 2 | Trước 0:45 đã biết nhân vật muốn gì và sẽ mất gì? | 0-10 |
+| 3 | Mọi chương nối nhau bằng "vì thế" hoặc "nhưng"? Bỏ thử một chương, chuyện có gãy không? (không gãy = 0) | 0-15 |
+| 4 | Mỗi 45-50 giây có một cú đổi tình thế, không trùng kiểu với cú trước? | 0-15 |
+| 5 | Có ít nhất 3 miếng cười đến từ tính cách, không phải từ câu nói đùa? | 0-10 |
+| 6 | Chương cuối dùng lại ít nhất 4 thứ đã gài, và người xem không đoán ra trước? | 0-15 |
+| 7 | Có một cảnh không lời mà bạn thấy nghẹn hoặc nổi da gà? Chép ra. | 0-15 |
+| 8 | Không câu nào giảng bài, không câu nào tả lại hình? | 0-10 |
+
+**Dưới 80 điểm thì viết lại chương yếu nhất rồi chấm lại; không đưa người dùng duyệt.** Khi đưa duyệt, gửi kèm bảng điểm và nói thật chỗ yếu nhất còn lại.
+Hỏi thêm: người xem sẽ kể lại phim này cho bạn bè bằng câu nào? Không ra câu đó thì ý tưởng chưa đủ rõ.
+
 ## Giữ người xem
 - Mỗi 45-60 giây có một thay đổi: tin mới, người mới, đổi nơi, đảo tình thế.
 - Trước mỗi đoạn chậm, treo một câu hỏi.

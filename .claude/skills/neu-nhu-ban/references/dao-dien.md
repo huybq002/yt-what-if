@@ -9,19 +9,36 @@ shot('Ai lấy bánh của mẹ?', canh('bếp','cận',{me_oi:['doubt/hip','@2:
 //    lời                        nơi    cỡ     ai: [nhịp 1, nhịp 2 (đổi lúc đọc chữ thứ 2)]   ai nói
 ```
 
+## Trước khi viết cảnh: nghĩ như đạo diễn
+Viết một dòng cho mỗi đoạn 8-15 cảnh, rồi mới viết `canh()`:
+1. **Ai muốn gì, ai cản?** Cảnh nào không đổi được cán cân đó thì bỏ.
+2. **Khung nào là khung đắt nhất?** Mỗi đoạn chỉ một: cận `mắt`, hoặc người bé tí giữa phòng rộng. Các cảnh khác dọn đường cho nó, đừng dùng cỡ đó sớm hơn.
+3. **Im lặng đặt ở đâu?** Ngay sau câu làm đau. Ít nhất một cảnh giữ từ 3 giây trong mỗi 45 giây.
+4. **Đồ vật nào kể thay lời?** Cái cột buồm gãy nói nhiều hơn "bạn rất buồn".
+
+Khoảng cách nói thay tình cảm: hai người thân nhau thì chung khung (`hai`), giận nhau thì tách khung (`cận` đối `cận`), làm lành thì về chung khung.
+Máy chỉ động khi có lý do: đẩy vào = nhận ra; kéo ra = bị bỏ lại; `hút` = thế giới sụp, một lần mỗi phim; `cầm tay` = giằng co; `tĩnh` = để diễn xuất tự nói.
+
 ## Chọn
 - **Nơi** (thêm sáu nơi ở mục dưới)**:** phòng ngủ · bếp · phòng khách · lớp học · sân trường · phố · công viên · cửa hàng. Thêm ` đêm` vào sau
   tên nào cũng được ('phố đêm').
 - **Cỡ:** `cận` (mặt) · `trung` (ngực trở lên) · `hai` (từ 2 người) · `nhóm` (3-4 người) · `toàn` (cả người, đổi nơi) ·
-  `qua vai` (người nghe trước, người nói sau) · `vật` (một đồ vật, cần `{vat:'thư',chu:'chữ trên đồ'}`).
+  `qua vai` (người nghe trước, người nói sau) · `mắt` (cận sát đôi mắt, cho lúc không lời) ·
+  `sâu` (người khai trước đứng gần máy, người khai sau ở xa: rình, giấu, bị bỏ lại) · `vật` (một đồ vật, cần `{vat:'thư',chu:'chữ trên đồ'}`).
 - **Người:** me (nhân vật chính) · me_oi · bo · ong · ba · thay · co · ban1 · ban2 · ban3 · be · chu · cong_an.
   Người riêng của truyện: `vai('bac_tam',{coat:'#c0562f',hair:'#d9d3e6',hairStyle:'cap',cap:'#3f78d8',top:'vest',h:2,tall:60})`
   đặt đầu `scenes.js`. Tóc: bowl bun spiky long bald part curly cap pony. Áo: shirt apron stripe plaid dots vest.
   Thêm được `glasses`, `stache`, `tie` (màu).
 - **Nhịp** `'mặt/tay'`, hoặc `'mặt/tay trái+tay phải/hướng'` (hướng -1..1):
-  - mặt: idle (tỉnh bơ, mặc định) open smug shock angry det sad cry happy smile doubt sleep touched
+  - mặt: open · ngơ · dịu · cười · smile · happy · tự hào · lo · nghẹn · sad · cry · khóc cười · touched · hờn · tức · angry · det · hoảng · shock · mệt · sleep ·
+    idle, smug, doubt, lim (bốn mặt lim dim này cộng lại tối đa 30%). Mặt phải đổi theo chuyện: `['ngơ/down','nghẹn/down']` chứ không giữ một mặt.
   - tay: down hip up hold wave point shrug chin desk head cross tai (điện thoại áp tai, "down+tai") om (ôm người đứng bên trái, "om+hold")
   - `'@4:shock/up'` đổi đúng lúc đọc chữ thứ 4. Đặt vào chữ gây cười.
+- **Nhìn ai:** nhân vật tự nhìn người đang nói hoặc nhìn nhau. Muốn khác: `{me:{nhip:[...],nhin:'tàu gỗ'}}` (tên đồ, id người, `'máy'`, hoặc `[x,y]` từ -1 đến 1, y dương là xuống).
+- **Đi thật:** `di:[dx,dz,từ giây,đến giây,{chay:1}]`, bước chân khớp quãng đường. `dz` âm là đi vào sâu, quay lưng.
+- **Máy quay:** để trống thì engine tự chọn theo mặt và cỡ. Đặt tay: `{mq:'đẩy'}` · tĩnh · kéo · lượn · lia trái · lia phải · cần lên · cần xuống · dồn · hút · cầm tay.
+- **Màu cảm xúc từng cảnh:** tự theo `nhac`; đặt tay `shot(...,{mau:'buồn'})`: vui · tò mò · căng · buồn · ấm · lạnh · ký ức · nguy · trắng · mộng · trong.
+- **Đồ dính trên đầu** (tem trán, bút cài tóc): `tren:(t,turn)=>{...}` vẽ bằng `g`, gốc giữa mặt.
 - **Cầm đồ:** `{me:{nhip:['open/hold'],item:'điện thoại'}}`. Đồ: điện thoại, thư, tờ giấy, sách, cốc, đèn pin,
   chìa khóa, bánh, quà, hộp, ô, đồng hồ. Đồ khác: `ITEM['mây']=()=>{...}` vẽ quanh gốc (0,0), cao khoảng 100, viền `ink(8)`.
 - **Tùy chọn cuối:** `{ban:1}` ngồi sau bàn ăn · `{dung:{board:'2 + 2 = ?'}}` chữ bảng lớp ·
@@ -94,18 +111,21 @@ shot('Con ngoan lắm.',canh('bếp','cận',{me:['smile/hip','@2:shock/up']},de
 - Người treo dây, bay: `dang:'nhảy',noContact:true,dy`. Đồ đặt trên bàn (`y:.76`) chỉ lọt khung khi `V` từ 1.9, `cy` khoảng 1.33.
 
 ## Số cảnh
-Khoảng 33-36 cảnh cho mỗi phút, tính cả `hold`. Video 10 phút: 330-360 cảnh, viết từng chương.
+Khoảng 24-30 cảnh cho mỗi phút, tính cả `hold`, và **không đều nhau**: cảnh cao trào 0,7-1,3 giây, cảnh nói 1,5-2,5 giây, cảnh lắng 3-5 giây.
+Một cảnh diễn từ 3 nhịp được dài tới 7 giây: đôi khi giữ máy để nhân vật đổi mặt hay hơn cắt.
 Đừng ở một nơi quá 12 cảnh liền.
 
 ## Công thức cho một đoạn 8-10 cảnh
 1. `toàn`: đang ở đâu, có ai. 2. `hai`: câu hỏi. 3. `cận`: câu đáp tỉnh bơ, `hold:.3-.6`. 4. `qua vai`: người kia
 phản ứng. 5. `trung`: đẩy chuyện đi tiếp. 6. `vật`: manh mối. 7. `cận`: mặt đổi từ idle sang shock. 8. `hai`: chốt.
 - Ai nói thì thấy người đó. Quay người nghe chỉ khi mặt họ mới là miếng hài.
-- Cảnh trên 1,3 giây: hai hoặc ba nhịp. Mặt khởi đầu là idle hoặc doubt, mặt mạnh (shock, angry, cry) để dành cho nhịp sau.
+- Cảnh trên 1,3 giây: hai hoặc ba nhịp. Mặt khởi đầu nhẹ (ngơ, open, dịu), mặt mạnh (shock, tức, cry) để dành cho nhịp sau.
 - Người thứ hai trong khung cũng phải có nhịp riêng, trái với người nói.
 - Đoạn cao trào: cảnh ngắn dần, `cận` và `trung` xen nhau. Đoạn lắng: `hold` dài, bản ` đêm`, ít người.
 
 ## Soát, bắt buộc
+Bộ soát chặn các bệnh làm phim nhạt: nhịp cắt đều đều, 50 giây không có chỗ lắng, thiếu cảnh rộng (7%), thiếu cảnh hai người (28%), thiếu cận mặt (12%),
+mặt lim dim quá 30%, mặt cười quá 30%, tay chắp ngực quá 30%, cảnh không lời dưới 10%. Sửa cảnh cho đạt, đừng nới số.
 `make_clips.js <dự án> --stills` in `Soát cảnh: ... lỗi`. Có `LỖI` thì sửa, **đừng dùng `--force`**. Sau khi có giọng đọc
 chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồi mở **từng** trang `out/stills_*.jpg` và hỏi cho mỗi ảnh:
 1. Mặt có rõ không, có tay, đồ hay cây che mắt không? 2. Có đầu ai bị cắt không? 3. Nhìn ảnh không nghe lời có đoán
@@ -116,7 +136,7 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
 - `fx` nhận nhiều tiếng, mỗi tiếng đặt đúng chữ đang đọc hoặc đúng giây: `fx:'huyt1@4+huyt2@5+huyt3@6'` (chữ thứ 4, 5, 6),
   `fx:'cop@0.1s+let@0.45s*0.6'` (`*` là độ to). `huyt1@sau0.2` là 0,2 giây sau khi đọc hết câu
   (để tiếng không đè lời; hình dùng `sau(.2)`, và cho `hold` đủ dài để tiếng kêu hết). Số chữ phải khớp với `moc()` của hình, để tiếng và hình bật cùng lúc.
-- Tiếng có sẵn: `pop whoosh ding boom`, `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
+- Tiếng có sẵn: `pop whoosh ding boom`, `dantem` (máy dán tem), `colai` (vật co lại), `gay` (gỗ gãy), `sapcua` (sập cửa), `tim` (nhịp tim), `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
   `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
   `nuot`/`nuotto` (nuốt bé, nuốt to), `onho`/`oto` (ợ), `reo` (bụng réo), `lan` (bi lăn), `vonhe` (tay vỗ nhẹ),
   `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi).

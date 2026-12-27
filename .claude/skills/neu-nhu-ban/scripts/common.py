@@ -2,11 +2,11 @@ import json, re, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
-MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake")
+MOTIONS = ("zoom_in", "zoom_out", "pan_left", "pan_right", "punch", "shake", "auto")   # auto: canh() tự lái máy (mayquay.js)
 CAM_XUC = ("vui", "tò mò", "căng", "buồn", "ấm", "im")   # nhạc nền, xem nhac.py
 CAM_DOC = ("vui", "hóm", "tò mò", "căng", "sợ", "giận", "buồn", "nghẹn", "ấm", "khẽ", "gọi")   # cách đọc, xem tts_viet.py
 SFX = ("pop", "whoosh", "ding", "boom", "huyt1", "huyt2", "huyt3", "huyt4", "cop", "let", "tach", "ket", "vo", "sam",
-       "nuot", "nuotto", "onho", "oto", "reo", "lan", "vonhe", "phut", "song", "maykhau", "gach")
+       "nuot", "nuotto", "onho", "oto", "reo", "lan", "vonhe", "phut", "song", "maykhau", "gach", "dantem", "colai", "gay", "sapcua", "tim")
 SFX_PART = re.compile(r"(\w+)(?:@(sau)?(\d+(?:\.\d+)?)(s?))?(?:\*(\d*\.?\d+))?")   # "huyt1@4+cop@1.2s*0.5+let@sau0.2"
 
 

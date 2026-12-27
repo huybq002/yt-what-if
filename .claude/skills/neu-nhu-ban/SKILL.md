@@ -26,7 +26,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
 
 1. **Hỏi cho đủ:** chủ đề (hoặc để mình đề xuất), ngôn ngữ (mặc định tiếng Việt), độ dài.
 2. **Đóng gói trước:** đọc `references/kich-ban.md`. Đưa 3 ý tưởng kèm tiêu đề và mô tả thumbnail.
-3. **Kịch bản:** viết theo `references/kich-ban.md`, đưa người dùng duyệt.
+3. **Kịch bản:** viết theo `references/kich-ban.md`, tự chấm bằng "Phiếu chấm của người xem khó tính", đạt từ 80 điểm mới đưa người dùng duyệt (kèm bảng điểm).
 4. **Tạo dự án:** `python scripts/new_project.py <dự_án>` chép truyện mẫu 12 cảnh (`project.json` + `scenes.js`);
    thêm `--en` cho video tiếng Anh.
    Viết lời và cảnh chung trong `scenes.js` bằng `chapter()`, `shot()`, `canh()`; khai giọng từng người ở `voices`, cảm xúc từng câu ở `cam`
@@ -60,17 +60,19 @@ dùng chung (đạo cụ, `engine.js`) thì vẽ lại tất cả hoặc nêu `<
 cộng 5 phút dựng. `voice.py` in `Thử lại giọng đọc` là bình thường, nó tự thử lại. Giọng đọc tùy mạng. Chạy nền cả ba bước.
 
 ## project.json
+`bang_mau` (mặc định `trong sáng`; xem `references/kieu-toi.md`),
 `voice` (vd `vi-VN-NamMinhNeural`, `vi-VN-HoaiMyNeural`, `fr-FR-HenriNeural`), `rate`, `captions`,
 `music` (`"auto"` = nhạc tự tổng hợp theo cảm xúc, đường dẫn file = nhạc của người dùng, `null` = không),
 `tts` (tiếng Anh: `kokoro`, `qwen`, miễn phí · tiếng Việt: `qwen-viet` diễn cảm, `vieneu` mã nguồn mở · `edge` nghe thử · `azure` · `elevenlabs`), `lang` (`vi` · `en`), `tuoi` (`teen` = nhóm bạn 16 tuổi).
 Giọng và nhạc: `references/giong-va-nhac.md`.
 Tiếng động đặt đúng chữ, tiếng mưa nền, tắt nhạc: xem mục "Âm thanh" trong `references/dao-dien.md`.
 
-Mỗi shot: `id`, `text`, `image`, `motion` (zoom_in zoom_out pan_left pan_right punch shake), `sfx`
+Mỗi shot: `id`, `text`, `image`, `motion` (auto zoom_in zoom_out pan_left pan_right punch shake; cảnh `canh()` dùng `auto`: máy quay 3D trong `mayquay.js` tự lái), `sfx`
 (pop whoosh ding boom, tùy chọn), `label` (1-4 từ bật to, tùy chọn). Số trong lời đọc viết thành chữ.
 
 ## Ngưỡng tự kiểm
-- Shot trung bình ≤ 2,8 giây, không shot nào quá 4,5 giây (kiểu cũ: 5,5 và 8).
+- Shot trung bình ≤ 3,3 giây; shot quá 4,8 giây phải có từ 3 nhịp diễn và không quá 7 giây. Nhịp phải có nhanh có chậm (kiểu cũ: 5,5 và 8).
+- Đủ cảnh rộng, cảnh hai người, cận mặt, cảnh không lời; mặt và tay không lặp. `make_clips.js` tự soát, danh sách ở `references/dao-dien.md`.
 - Không quá hai shot liền cùng `motion`.
 - Mỗi shot có ít nhất một thứ chuyển động ngoài máy quay (nhân vật, đạo cụ, hiệu ứng).
 - Cứ 3-4 shot đổi cỡ cảnh: toàn, trung, cận mặt, cận đồ vật.
