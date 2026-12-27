@@ -47,7 +47,7 @@ const ARMS={ // [khuỷu, bàn tay, góc bàn tay, kiểu tay] cho tay trái (đ
   wave:[[-172,-250],[-205,-365],-1.5,'open'],point:[[-150,-265],[-245,-300],3.05,'point'],shrug:[[-140,-190],[-215,-225],2.9,'open'],chin:[[-160,-186],[-66,-276],-1.2,'fist'],
   desk:[[-150,-190],[-85,-168],.1,'relax'],head:[[-206,-372],[-136,-512],-.9,'fist'],cross:[[-150,-176],[2,-196],-.1,'fist'],
   tai:[[-215,-290],[-172,-420],-1.5,'fist'],om:[[-190,-160],[-318,-206],3.05,'relax']};   // tai: áp điện thoại vào tai · om: vòng tay ôm người đứng cạnh
-ARMS.noi=[[-150,-196],[-128,-262],-.9,'open'];ARMS.tua=[[-150,-196],[-96,-204],.1,'relax'];ARMS.dui=[[-128,-206],[-66,-142],.5,'relax'];   // noi: đưa tay khi nói · dui: đặt tay lên đùi khi ngồi · tua: đặt tay lên mặt bàn khi ngồi
+ARMS.noi=[[-150,-196],[-108,-212],-.4,'relax'];ARMS.tua=[[-150,-196],[-96,-204],.1,'relax'];ARMS.dui=[[-128,-206],[-66,-142],.5,'relax'];   // noi: đưa tay khi nói · dui: đặt tay lên đùi khi ngồi · tua: đặt tay lên mặt bàn khi ngồi
 /* tay phải có việc: không cầm gì thì buông, đang nói thì một tay đưa ra, đi thì đánh tay so le theo chân, chạy thì gập khuỷu.
    Giữ nguyên tư thế ghi trong kịch bản bằng giuTay:1 */
 const _tron=(p,r,q,u)=>{const m=(x,y)=>[lerp(x[0],y[0],q),lerp(x[1],y[1],q)];return[m(p[0],r[0]),m(p[1],r[1]),lerp(p[2],r[2],u),u<.5?p[3]:r[3]]};
@@ -291,7 +291,7 @@ function puppet(x,y,s,o={}){
       const p=()=>{g.beginPath();g.moveTo(cx+sd*2,-262);g.quadraticCurveTo(cx+sd*20,-292,cx+sd*70,-318);g.quadraticCurveTo(sd*150,-346,sd*138,-296);g.quadraticCurveTo(sd*112,-258,cx+sd*34,-244);g.quadraticCurveTo(cx+sd*8,-240,cx+sd*2,-262);g.closePath()};
       p();g.fillStyle=lum(coat,.06);g.fill();g.save();p();g.clip();g.fillStyle=lum(coat,-.18);g.beginPath();g.ellipse(sd*96,-256,80,20,sd*-.45,0,TAU);g.fill();g.restore();p();ink(11);
       g.beginPath();g.moveTo(cx+sd*32,-258);g.quadraticCurveTo(cx+sd*(44+Math.sin(t*2)*3),-244,cx+sd*35,-224);g.strokeStyle=INK2;g.lineWidth=19;g.lineCap='round';g.stroke();g.strokeStyle='#ff7a1a';g.lineWidth=10;g.stroke()}}
-  else if(AN){if(!o.back)animeCo(o,cx)}
+  else if(AN){if(!o.back)animeCo(o,cx);else{g.beginPath();g.ellipse(0,-306,70,40,0,0,TAU);g.fillStyle=lum(coat,-.12);g.fill();ink(9)}}   // quay lưng: cổ áo che gốc cổ, đầu không tách khỏi thân
   else if(!o.back&&o.top!=='shirt'){g.beginPath();g.ellipse(cx*.6,-312,66,20,0,0,Math.PI);g.fillStyle=o.top==='bomber'?o.tie||'#fff':lum(coat,-.12);g.fill();ink(9)}
   g.save();g.translate(turn*12,HD+(o.hdy||0)-tk*5);g.rotate((o.tilt||0)+Math.sin(t*1.6)*.022+tk*.025);g.scale(1.14,1.14*(1+tk*.012));puppetHead(o,t);g.restore();
   for(const i of[0,1])if(front[i])arm(i,1);

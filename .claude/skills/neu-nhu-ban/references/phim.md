@@ -18,6 +18,7 @@ Ghi `kich-ban.md` theo cảnh: `NGOÀI TRỜI / TRONG NHÀ, NƠI, THỜI GIAN`, 
 - Người dẫn tối đa 10% số câu có lời, tốt nhất chỉ ở mở đầu. Nhân vật không nói ra cảm xúc của mình; họ nói chuyện khác.
 - Ít nhất 25% cảnh không lời: phản ứng, bàn tay, đồ vật, khoảng trống. Sau câu quan trọng luôn có cảnh mặt người nghe.
 - Mỗi cảnh lớn: toàn (đang ở đâu) → trung, qua vai (nói chuyện) → cận (lúc đổi) → vật (chi tiết) → toàn (kết quả).
+- Mỗi hình đủ lâu để người xem hiểu: trung bình 3 đến 4,5 giây (người dùng chê bản 2,4 giây là khó hiểu).
 - Vào cảnh muộn, ra cảnh sớm. Cắt vào lúc có hành động hoặc ánh mắt. Hình quan trọng quay lại lần hai với nghĩa khác.
 
 ## Lệnh
@@ -78,3 +79,4 @@ Phải tự soát bằng mắt trên `--stills`, từng cảnh một:
 ## Soát
 `make_clips.js` báo lỗi khi người dẫn quá 10%, cảnh không lời dưới 25%, máy động quá 40%, cảnh dài quá 8 giây.
 Sau đó tự xem một lần không tiếng: chỗ nào không hiểu thì thêm hình, đừng thêm lời kể.
+- Không gọi `puppet()` bên trong một đồ vật `ITEM` (người vẽ lồng trong người làm hình đè lên mọi cảnh sau). Ảnh chân dung cầm trên tay phải vẽ bằng nét riêng.

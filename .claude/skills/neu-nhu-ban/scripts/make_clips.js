@@ -102,7 +102,7 @@ function loadPlaywright() {
       for (const s of q) if (s.giay > (phim ? 8 : 4.5)) err.push(`${s.id}: dài ${s.giay.toFixed(1)} giây, tách câu thành hai cảnh`);
       let day = 0; for (let i = 0; i < q.length; i++) { day = i && q[i].ten && q[i].ten === q[i - 1].ten ? day + 1 : 1; if (day === 13) warn.push(`${q[i].id}: 13 cảnh liền ở "${q[i].ten}", cho nhân vật đi chỗ khác, thêm {goc:1} hoặc xen cảnh nơi khác`); }
       const tu = q.filter(s => !s.co).length; if (tu > q.length * .2) warn.push(`${tu}/${q.length} cảnh không dùng canh()`);
-      const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > (phim ? 3.2 : 2.8)) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa ${phim ? '3,2' : '2,8'}`);
+      const tb = q.reduce((a, s) => a + s.giay, 0) / q.length; if (timing && tb > (phim ? 4.5 : 2.8)) err.push(`cảnh trung bình ${tb.toFixed(1)} giây, cần tối đa ${phim ? '4,5' : '2,8'}`);
       const noi = q.filter(s => s.who).length / q.length; if (!phim && noi < .5) err.push(`lời nhân vật chỉ ${Math.round(noi * 100)}% số cảnh, cần từ 50%`);
       if (phim) {   // kiểu phim: kể bằng hình và diễn, không kể bằng lời dẫn
         const loi = shots.filter(s => s.text.trim()), dan = loi.filter(s => !s.who), lang = shots.length - loi.length;
