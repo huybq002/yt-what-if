@@ -80,3 +80,4 @@ Phải tự soát bằng mắt trên `--stills`, từng cảnh một:
 `make_clips.js` báo lỗi khi người dẫn quá 10%, cảnh không lời dưới 25%, máy động quá 40%, cảnh dài quá 8 giây.
 Sau đó tự xem một lần không tiếng: chỗ nào không hiểu thì thêm hình, đừng thêm lời kể.
 - Không gọi `puppet()` bên trong một đồ vật `ITEM` (người vẽ lồng trong người làm hình đè lên mọi cảnh sau). Ảnh chân dung cầm trên tay phải vẽ bằng nét riêng.
+- **Soát vật bằng mắt (qa.py không bắt được):** đồ cầm tay có chữ hay mặt người (thiệp, khung ảnh, bài kiểm tra) bị bàn tay vẽ đè; làm bản cầm riêng đẩy đồ lên (`g.translate(0,-60)`). Đồ đứng (chậu rửa, tủ) vẽ từ sàn `v.at(x,0,z)`, không để lơ lửng. Đồ nằm (nệm, bậc) vẽ ở `truoc`, người ngồi lên trên. Đồ mặc (tạp dề) không được che mặt. Xem hết các `out/contact_*.jpg` trước khi giao.
