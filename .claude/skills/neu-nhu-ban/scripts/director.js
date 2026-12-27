@@ -42,9 +42,13 @@ function canh(ten,co,dan={},o={}){
   const top=Math.max(0,...ng.map(p=>p.kt.top));
   if(co==='vật'){cx=slot(0);V=1.5;cy=1.05;dof=.09;low=0;roll=s*2}
   else if(co==='cận'||co==='trung'||co==='qua vai'){const p=ng[co==='qua vai'?1:0],i=cho.indexOf(p.id);cx=slot(i);p.x=cx;p.z=z0;p.huong=(i%2?-1:1)*.5;fov=36;
-    if(co==='cận'){V=(p.kt.top-p.kt.cam)/.67*(TALL?1.18:1);dof=.085;low=.08}else{V=(p.kt.top-p.h*(co==='trung'?.2:.28))/.8;dof=.06;low=.08}cy=p.kt.top+.16*V-V/2;cx+=p.huong*V*.2*RG}
+    if(co==='cận'){V=(p.kt.top-p.kt.cam)/.67*(TALL?1.18:1);dof=.085;low=.08}else{const hong=window.KIEU==='phim'&&animeHoa(p).head==='anime';   // phim, dàn anime: khung trung cắt từ hông trở lên, không cắt ngang ống chân
+      V=(p.kt.top-p.h*(hong?(co==='trung'?.4:.42):co==='trung'?.2:.28))/.8;dof=.06;low=.08}cy=p.kt.top+.16*V-V/2;cx+=p.huong*V*.2*RG}
   else{const big=Math.max(...ng.map(p=>p.h))/1.5,kh=(co==='nhóm'?.92:1.12)*(n>2?.95:1)*big;cx=slot(0);ng.forEach((p,i)=>{p.x=p.x??cx+(i-(n-1)/2)*kh;p.z=p.z??z0-(n>2&&i%2?.35:0);p.huong=n<2?s*.25:i<(n-1)/2?.9:i>(n-1)/2?-.9:0});
-    const W=(n-1)*kh+1.5*big;if(co==='toàn'){V=Math.max((top+.12)/.7,W/(1.2*RG));cy=V/2-.13*V;fov=40;dof=.028;low=.03;roll*=.7}else{const min=Math.min(...ng.map(p=>p.h));V=Math.max((top-(o.ban?.5:.12*min))/.8,W/(1.55*RG));cy=V>top*1.12?V/2-.1*V:top+.12*V-V/2;dof=.042;low=.07}}
+    const W=(n-1)*kh+1.5*big;if(co==='toàn'){V=Math.max((top+.12)/.7,W/(1.2*RG));cy=V/2-.13*V;fov=40;dof=.028;low=.03;roll*=.7}else{const min=Math.min(...ng.map(p=>p.h)),rong=W/(1.55*RG);dof=.042;low=.07;
+      if(window.KIEU==='phim'&&ng.every(p=>animeHoa(p).head==='anime')){const nua=(top-.42*min)/.8;   // hoặc cắt từ hông, hoặc thấy cả giày: không lưng chừng
+        if(rong<=nua*1.08){V=Math.max(nua,rong);cy=top+.12*V-V/2}else{V=Math.max(rong,top*1.16);cy=V/2-.1*V;low=.03}}
+      else{V=Math.max((top-(o.ban?.5:.12*min))/.8,rong);cy=V>top*1.12?V/2-.1*V:top+.12*V-V/2}}}
   // đo hình chiếu: đầu ai cũng phải nằm trong khung, nếu không thì lùi máy
   let D,py,px;const chieu=(x,y,z)=>{const N=q=>{const l=Math.hypot(...q);return q.map(e=>e/l)},X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],f=N([cx-px,cy-py,-D]),r=N(X(f,[0,1,0])),u=X(r,f),q=[x-px,y-py,z-z0-D],w=dt(q,f),k=540/TG(fov)/w,a=roll*Math.PI/180,X0=dt(q,r)*k,Y0=-dt(q,u)*k;return[960+X0*Math.cos(a)-Math.abs(Y0*Math.sin(a)),540+Y0*Math.cos(a)-Math.abs(X0*Math.sin(a)),540/TG(fov)/w]};
   for(let i=0;;i++){D=V/2/TG(fov);py=Math.max(.32,cy-low*D);px=cx+s*.1*D;if(i>14||co==='vật'||co==='cận'||co==='qua vai')break;
