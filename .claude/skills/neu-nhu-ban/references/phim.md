@@ -58,14 +58,14 @@ QUAY('phố','toàn',{may:[[0,1.4,6],[0,1.1,0],40,.03],           // máy, đi�
 3. `VATTO(nơi, (t,d,v)=>{...})`: cận đồ vật, bàn tay. Gốc (0,0) ở giữa khung. `tayCan(x,y,góc,'fist',id,3.2)` vẽ bàn tay có tay áo của nhân vật
    (góc 0 là ngón chỉ sang phải; `relax fist open point`). Bàn tay ngửa: `tayNgua(x,y,k,góc,id)`.
 
-Ngồi bệt nhìn thẳng: `{sit:1,y:-.45}` rồi vẽ hai đầu gối và bàn chân ở `them`. Trong phim, đối đáp cận mặt qua lại giữa hai người được phép cùng cỡ liên tiếp.
+Trong phim, đối đáp cận mặt qua lại giữa hai người được phép cùng cỡ liên tiếp.
 Phim dài: vẽ từng chương một (`make_clips.js <dự án> --changed <id...>`), lần đầu 10 phút phim mất khoảng nửa giờ đến một giờ; hỏng giữa chừng thì chạy lại, nền đã vẽ được giữ.
 Short của tập nên trỏ `base` vào tệp dùng chung của series, không trỏ vào `scenes.js` của tập (`base` không lồng nhau).
 
 ## Người và đồ vật phải đúng như ngoài đời
 Máy tự lo, chỉ cần viết đúng:
 - **Tay:** `hold` mà không có `item` thì tay tự buông, người đang nói thì đưa một tay. Đi thì đánh tay so le, `walk` + `up` là chạy (gập khuỷu, đổ người tới trước). Muốn giữ nguyên tư thế: `giuTay:1`.
-- **Ngồi:** `{ngoi:1}` có ghế, đùi, bàn chân chạm sàn; `ghe:'#màu'` đổi màu, `ghe:false` khi bối cảnh có sẵn ghế, `caoGhe:.46` là mặt ghế. Ngồi bàn: `canh(...,{ban:1,ngoi:1})`; trong `QUAY` dùng `{ngoi:1,ban:1}` và bàn thấp `['table',x,z,rộng,null,.56]`. KHÔNG dùng `sit:1` trừ khi chân bị che hẳn.
+- **Ngồi:** `{ngoi:1}` có ghế, đùi, bàn chân chạm sàn; `ghe:'#màu'` đổi màu, `ghe:false` khi bối cảnh có sẵn ghế, `caoGhe:.46` là mặt ghế. Ngồi bàn: `canh(...,{ban:1,ngoi:1})`; trong `QUAY` dùng `{ngoi:1,ban:1}` và bàn thấp `['table',x,z,rộng,null,.56]`. Ngồi bệt `{sit:1,y:-.45}` chỉ dùng khi chuyện cần (ngã bệt, ngồi dưới đất): dàn anime tự vẽ chân xếp bằng, `chan:false` để tắt.
 - **Nhìn nhau:** không ghi hướng thì hai người tự quay về phía nhau. Chỉ ghi `/0` khi cố ý nhìn máy.
 - **Nước mắt** chảy trên má.
 
@@ -81,3 +81,4 @@ Phải tự soát bằng mắt trên `--stills`, từng cảnh một:
 Sau đó tự xem một lần không tiếng: chỗ nào không hiểu thì thêm hình, đừng thêm lời kể.
 - Không gọi `puppet()` bên trong một đồ vật `ITEM` (người vẽ lồng trong người làm hình đè lên mọi cảnh sau). Ảnh chân dung cầm trên tay phải vẽ bằng nét riêng.
 - **Soát vật bằng mắt (qa.py không bắt được):** đồ cầm tay có chữ hay mặt người (thiệp, khung ảnh, bài kiểm tra) bị bàn tay vẽ đè; làm bản cầm riêng đẩy đồ lên (`g.translate(0,-60)`). Đồ đứng (chậu rửa, tủ) vẽ từ sàn `v.at(x,0,z)`, không để lơ lửng. Đồ nằm (nệm, bậc) vẽ ở `truoc`, người ngồi lên trên. Đồ mặc (tạp dề) không được che mặt. Xem hết các `out/contact_*.jpg` trước khi giao.
+- **Soát chân ở từng cảnh** (người dùng đã báo mất chân ở tập 1): toàn thân phải thấy chân và giày; khung trung và cận cắt từ hông trở lên, không cắt ngang ống chân; đồ đạc không đứng che chân người đang nói.
