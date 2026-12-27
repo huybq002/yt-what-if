@@ -120,6 +120,9 @@ function loadPlaywright() {
   }
   const missing = shots.filter(s => !have.includes(s.id)).map(s => s.id);
   if (missing.length) throw new Error('scenes.js thiếu cảnh cho shot: ' + missing.join(', '));
+  // thêm cảnh mà chưa ghép giọng lại thì số shot bị đẩy đi: hình lệch tiếng mà qa.py không bắt được
+  const thua = stills || sync ? [] : have.filter(id => /^(c\d+|s)_\d+$/.test(id) && !shots.some(s => s.id === id));
+  if (thua.length) throw new Error(`scenes.js có cảnh chưa có trong project.json: ${thua.join(', ')}; chạy lại --sync rồi voice.py`);
 
   let queue = shots.filter(s => !only.length || only.includes(s.id));
   // dấu vân tay từng clip (hàm vẽ + máy quay) để --changed biết cảnh nào đã đổi
