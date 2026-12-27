@@ -28,7 +28,7 @@ Máy chỉ động khi có lý do: đẩy vào = nhận ra; kéo ra = bị bỏ 
 - **Người:** me (nhân vật chính) · me_oi · bo · ong · ba · thay · co · ban1 · ban2 · ban3 · be · chu · cong_an.
   Người riêng của truyện: `vai('bac_tam',{coat:'#c0562f',hair:'#d9d3e6',hairStyle:'cap',cap:'#3f78d8',top:'vest',h:2,tall:60})`
   đặt đầu `scenes.js`. Tóc: bowl bun spiky long bald part curly cap pony. Áo: shirt apron stripe plaid dots vest.
-  Thêm được `glasses`, `stache`, `tie` (màu).
+  Thêm được `glasses`, `stache`, `tie` (màu), `dui:1` (quần đùi), `motchan:-1` hoặc `1` (mất dép chân trái/phải, còn tất trắng).
 - **Nhịp** `'mặt/tay'`, hoặc `'mặt/tay trái+tay phải/hướng'` (hướng -1..1):
   - mặt: open · ngơ · dịu · cười · smile · happy · tự hào · lo · nghẹn · sad · cry · khóc cười · touched · hờn · tức · angry · det · hoảng · shock · mệt · sleep ·
     idle, smug, doubt, lim (bốn mặt lim dim này cộng lại tối đa 30%). Mặt phải đổi theo chuyện: `['ngơ/down','nghẹn/down']` chứ không giữ một mặt.
