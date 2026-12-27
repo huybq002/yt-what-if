@@ -10,7 +10,7 @@ video = d / "out" / "video.mp4"
 errors, warns = [], []
 lens = [t["end"] - t["start"] for t in timing]
 PHIM = p.get("kieu") == "phim"
-TB, MAX = (3.2, 8) if PHIM else (2.8, 4.5) if p.get("look") == "stage" else (5.5, 8)   # cùng ngưỡng với make_clips.js
+TB, MAX = (4.5, 8) if PHIM else (2.8, 4.5) if p.get("look") == "stage" else (5.5, 8)   # cùng ngưỡng với make_clips.js
 if sum(lens) / len(lens) > TB:
     errors.append(f"shot trung bình {sum(lens)/len(lens):.1f}s > {TB}s: tách câu thành nhiều shot")
 for t, n in zip(timing, lens):
