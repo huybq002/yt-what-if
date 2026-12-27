@@ -61,6 +61,20 @@ Ngồi bệt nhìn thẳng: `{sit:1,y:-.45}` rồi vẽ hai đầu gối và bà
 Phim dài: vẽ từng chương một (`make_clips.js <dự án> --changed <id...>`), lần đầu 10 phút phim mất khoảng nửa giờ đến một giờ; hỏng giữa chừng thì chạy lại, nền đã vẽ được giữ.
 Short của tập nên trỏ `base` vào tệp dùng chung của series, không trỏ vào `scenes.js` của tập (`base` không lồng nhau).
 
+## Người và đồ vật phải đúng như ngoài đời
+Máy tự lo, chỉ cần viết đúng:
+- **Tay:** `hold` mà không có `item` thì tay tự buông, người đang nói thì đưa một tay. Đi thì đánh tay so le, `walk` + `up` là chạy (gập khuỷu, đổ người tới trước). Muốn giữ nguyên tư thế: `giuTay:1`.
+- **Ngồi:** `{ngoi:1}` có ghế, đùi, bàn chân chạm sàn; `ghe:'#màu'` đổi màu, `ghe:false` khi bối cảnh có sẵn ghế, `caoGhe:.46` là mặt ghế. Ngồi bàn: `canh(...,{ban:1,ngoi:1})`; trong `QUAY` dùng `{ngoi:1,ban:1}` và bàn thấp `['table',x,z,rộng,null,.56]`. KHÔNG dùng `sit:1` trừ khi chân bị che hẳn.
+- **Nhìn nhau:** không ghi hướng thì hai người tự quay về phía nhau. Chỉ ghi `/0` khi cố ý nhìn máy.
+- **Nước mắt** chảy trên má.
+
+Phải tự soát bằng mắt trên `--stills`, từng cảnh một:
+1. Vật nào cũng có chỗ tựa hoặc có tay cầm. Kìm, kéo, sách không lơ lửng; tạp dề có móc; ống nước nối với máy.
+2. Vật đang cầm thì cảnh sau vẫn còn, trừ khi đã thấy đặt xuống.
+3. Nền dưới vật đúng nơi: ngoài đường là mặt đường, không phải sàn gỗ.
+4. Ra vào bằng cửa, không xuyên tường hay nóc xe. Đi đâu thì quay mặt về hướng đó.
+5. Mỗi cảnh lớn kết bằng một hình dẫn sang cảnh sau. Người xem phải biết: đang ở đâu, ngày nào, ai muốn gì, hạn đến bao giờ.
+
 ## Soát
 `make_clips.js` báo lỗi khi người dẫn quá 10%, cảnh không lời dưới 25%, máy động quá 40%, cảnh dài quá 8 giây.
 Sau đó tự xem một lần không tiếng: chỗ nào không hiểu thì thêm hình, đừng thêm lời kể.
