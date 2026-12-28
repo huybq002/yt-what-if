@@ -123,6 +123,9 @@ function puppetHead(o,t){const turn=o.turn||0,skin=o.skin||'#fdf9ff';
     if(st==='spiky'||st==='curly')hairFront({...o,hairStyle:st},0);
     if(st==='cap'){g.beginPath();g.moveTo(-152,-40);g.bezierCurveTo(-158,-195,158,-195,152,-40);g.quadraticCurveTo(0,-14,-152,-40);g.closePath();g.fillStyle=o.cap||'#e5484d';g.fill();ink(12)}}return}
   if(!o.shadow)face(o,t);if(o.hair)hairFront(o,turn);if(o.tren){g.save();o.tren(t,turn,o);g.restore()}}   // tren: đồ dính trên đầu (tem trán, bút cài tóc), gốc ở giữa mặt
+/* bạc màu (thứ bị lấy mất màu): vẫn sáng, không tối */
+// bac: true/1 = bạc hẳn, số nhỏ hơn (vd .7) = phai một phần
+const LOC_BAC=(k)=>{const q=+k;return`saturate(${(1-.9*q).toFixed(2)}) brightness(${(1+.12*q).toFixed(2)}) contrast(${(1-.06*q).toFixed(2)})`};
 const LAYER=document.createElement('canvas');LAYER.width=cv.width;LAYER.height=cv.height;const LG=LAYER.getContext('2d'),MAIN=g;
 function puppet(x,y,s,o={}){
   if(o.main!==false&&!o.coat)o={...HERO3,...o};
@@ -176,7 +179,7 @@ function puppet(x,y,s,o={}){
   else if(li)nhuom(M,x,y,s,o,li);
   LG.restore();
   if(o.shadow){g.save();place();g.translate(0,br-H2+ha);than();dau();INKC='#fff3c4';face(o,t);INKC=INK2;g.restore()}
-  g=MAIN;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=o.alpha||1;g.filter=[o.blur&&`blur(${o.blur}px)`,o.halo&&'drop-shadow(0 0 14px rgba(255,150,70,.75))'].filter(Boolean).join(' ')||'none';g.drawImage(LAYER,0,0);g.restore();
+  g=MAIN;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=o.alpha||1;g.filter=[o.bac&&LOC_BAC(o.bac),o.blur&&`blur(${o.blur}px)`,o.halo&&'drop-shadow(0 0 14px rgba(255,150,70,.75))'].filter(Boolean).join(' ')||'none';g.drawImage(LAYER,0,0);g.restore();
 }
 /* đồ cầm tay (item:'thư') và cận cảnh đồ vật (canh cỡ 'vật'). Gốc tọa độ ở giữa đồ, cao khoảng 100 */
 const _hop=(x,y,w,h,r,c,lw=8)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();ink(lw)};

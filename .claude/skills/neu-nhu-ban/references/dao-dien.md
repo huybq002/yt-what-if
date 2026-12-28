@@ -38,6 +38,9 @@ Máy chỉ động khi có lý do: đẩy vào = nhận ra; kéo ra = bị bỏ 
 - **Đi thật:** `di:[dx,dz,từ giây,đến giây,{chay:1}]`, bước chân khớp quãng đường. `dz` âm là đi vào sâu, quay lưng.
 - **Máy quay:** để trống thì engine tự chọn theo mặt và cỡ. Đặt tay: `{mq:'đẩy'}` · tĩnh · kéo · lượn · lia trái · lia phải · cần lên · cần xuống · dồn · hút · cầm tay.
 - **Màu cảm xúc từng cảnh:** tự theo `nhac`; đặt tay `shot(...,{mau:'buồn'})`: vui · tò mò · căng · buồn · ấm · lạnh · ký ức · nguy · trắng · mộng · trong.
+- **Thế giới mất màu (luật của truyện):** `canh(...,{bac:1})` bạc hẳn; số nhỏ hơn (`bac:.75`) chỉ phai, vẫn đọc được màu.
+  Cái gì phải giữ màu thì ghi `mau:true` trên nhân vật hoặc đồ trong `dat`; thứ vẽ trong `sau`/`them` không bị bạc.
+  Bạc lâu quá nửa phim thì xám: bạc hẳn đúng lúc mất màu, sau đó dùng mức phai.
 - **Đồ dính trên đầu** (tem trán, bút cài tóc): `tren:(t,turn)=>{...}` vẽ bằng `g`, gốc giữa mặt.
 - **Cầm đồ:** `{me:{nhip:['open/hold'],item:'điện thoại'}}`. Đồ: điện thoại, thư, tờ giấy, sách, cốc, đèn pin,
   chìa khóa, bánh, quà, hộp, ô, đồng hồ. Đồ khác: `ITEM['mây']=()=>{...}` vẽ quanh gốc (0,0), cao khoảng 100, viền `ink(8)`.
@@ -139,7 +142,8 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
 - Tiếng có sẵn: `pop whoosh ding boom`, `dantem` (máy dán tem), `colai` (vật co lại), `gay` (gỗ gãy), `sapcua` (sập cửa), `tim` (nhịp tim), `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
   `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
   `nuot`/`nuotto` (nuốt bé, nuốt to), `onho`/`oto` (ợ), `reo` (bụng réo), `lan` (bi lăn), `vonhe` (tay vỗ nhẹ),
-  `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi), `ngay` (ngáy "khò"), `phi` (thở ra "phì").
+  `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi), `ngay` (ngáy "khò"), `phi` (thở ra "phì"), `ga` (gà gáy), `gacuc` (gà cục tác), `hore` (đám đông reo hò),
+  `hatxi` (hắt xì), `phao` (pháo hoa).
 - **Tiếng thật trước, tự dựng sau.** Hiệu ứng lấy từ bản thu thật giấy phép CC0 trong `assets/sfx/` (nguồn ở `assets/sfx/NGUON.md`); chỉ tiếng chưa tìm được bản thu (`huyt1`-`huyt4`, `tim`, `colai`, `reo`, `lan`, `phut`) mới tự dựng.
   Cần tiếng mới: tìm bản thu CC0 (FSD50K) rồi thêm vào bảng `CHON` của `scripts/lay_tieng.py`; không có mới viết hàm trong `render.py` (`tu_dung`).
 - **Độ to tự cân theo giọng đọc** (`scripts/muc_tieng.py`): tiếng động luôn thấp hơn lời 6–12 dB, tiếng nền 20 dB. Đừng viết `*` lớn hơn 1 trừ khi thật cần; không dùng tiếng chói hay tiếng to để câu chú ý.

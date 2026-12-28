@@ -9,6 +9,7 @@ DINH = -14.0       # không tiếng nào có đỉnh cao hơn mức này (dBFS) 
 # thấp hơn giọng đọc bao nhiêu dB
 DUOI_GIONG = {"ngay": 6, "phi": 10, "onho": 7, "oto": 7, "reo": 8, "nuotto": 7, "gay": 8, "vo": 8, "phut": 9, "maykhau": 10,
               "boom": 6, "sapcua": 6, "sam": 6, "song": 8, "tim": 9,
+              "ga": 8, "gacuc": 11, "hore": 9, "hatxi": 8, "phao": 9,
               "tach": 12, "cop": 12, "let": 12, "whoosh": 12, "ding": 11}
 MAC_DINH, NEN = 10, 20     # tiếng còn lại; tiếng nền
 

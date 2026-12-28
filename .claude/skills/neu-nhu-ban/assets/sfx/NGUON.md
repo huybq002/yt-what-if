@@ -35,3 +35,10 @@ Bản thu thật từ bộ [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD5
 | 383742 | Human Drinking Swallowing Liquid Water | deleted_user_7146007 |
 | 418853 | clean wet gulps.wav | Wizage |
 | 419783 | 05 - Snore male.wav | 14GPanskaMuzatko_Matej |
+| 182571 | Short Crowd Cheer.flac | qubodup |
+| 182572 | Short Crowd Cheer 2.flac | qubodup |
+| 198329 | fireworks impact1.wav | schafferdavid |
+| 233095 | Chicken - Buck 4 - 96kHz.wav | JarredGibb |
+| 245830 | crowing_cock.wav | alice_d25 |
+| 254884 | Man sneezing | jmayoff |
+| 371216 | Cock a doodle doo.wav | Mrthenoronha |
