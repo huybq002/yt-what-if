@@ -1,7 +1,13 @@
-# Short kèm mỗi video dài
+# Short kèm mỗi video dài (4-6 cái)
 
-Mỗi video dài có thêm **một short 20-30 giây** để dẫn người xem sang video dài. Giao cùng lúc, không đợi người
-dùng nhắc. Short có **ảnh bìa riêng**: viết `SCENES.thumb` trong `short/scenes.js` rồi chạy `make_clips.js <dự án>/short --thumb`.
+Mỗi video dài có thêm **4-6 short, mỗi cái 20-30 giây**, để dẫn người xem sang video dài. Giao cùng lúc, không đợi
+người dùng nhắc. Mỗi short có **ảnh bìa riêng** (viết `SCENES.thumb` trong `scenes.js` của nó rồi chạy
+`make_clips.js <thư mục short> --thumb`) và **tài liệu đăng riêng**.
+
+## Chọn góc
+Mỗi short một góc, một móc câu khác nhau, không cái nào lặp cái nào. Ví dụ lấy từ các chương khác nhau: luật của thế
+giới (đếm ba, thiếu); nỗi day dứt của nhân vật chính; một kế hoạch cả xóm thất bại (hài); chuỗi leo thang (mỗi đêm mất
+một thứ); một trò giả mạo hay mẹo vặt. Không short nào lộ cú lật, kể cả bằng câu nói gợi ý.
 
 ## Kịch bản
 - Khoảng 65-78 tiếng (giọng +8% đọc chừng 2,8 tiếng mỗi giây), 8-10 shot, shot nào cũng ≤ 3,5 giây.
@@ -10,14 +16,14 @@ dùng nhắc. Short có **ảnh bìa riêng**: viết `SCENES.thumb` trong `shor
 - Câu cuối bảo người xem bấm sang video bên dưới. Câu hỏi áp chót nên nối được về câu đầu vì short tự lặp.
 
 ## Dựng
-Thư mục `<dự án>/short/`, `project.json`:
+Mỗi short một thư mục `<dự án>/short/`, `short2/`, `short3/`..., mỗi thư mục có `project.json`:
 
 ```json
 {"title":"...","voice":"vi-VN-NamMinhNeural","rate":"+8%","captions":true,"music":"auto",
  "format":"short","base":"../scenes.js","scenes":[]}
 ```
 
-`short/scenes.js` mượn nhân vật và đạo cụ của video dài (nhờ `base`), chỉ viết cảnh mới. Tên hàm, tên biến mới
+`scenes.js` của mỗi short mượn nhân vật và đạo cụ của video dài (nhờ `base`), chỉ viết cảnh mới. Tên hàm, tên biến mới
 không được trùng với tên trong `scenes.js` của video dài:
 
 ```js
@@ -35,7 +41,16 @@ cao (dưới đó bị giao diện YouTube che), nên đừng đặt chữ cần
 Chạy y như video dài: `make_clips.js <dự án>/short --sync`, `voice.py`, `--stills`, `make_clips.js`,
 `render.py`, `qa.py` (báo lỗi nếu không nằm trong 20-30 giây).
 
-## Tài liệu đăng: `short/dang-video.md`
+## Mượn giọng đã đọc ở video dài
+Câu trùng chữ, trùng người nói và trùng `cam` thì không cần đọc lại: chép `build/<đơn vị>.mp3` và `.words.json` của video
+dài sang `build/` của short dưới tên đơn vị của short, trước khi chạy `voice.py`. Lấy danh sách đơn vị bằng
+`voice.units(project)`: các shot liền nhau cùng người nói được đọc gộp thành một đơn vị, nên so theo đơn vị, không so
+từng shot. Chỉ câu mới (móc câu, câu mời xem) phải đọc; nghe lại bằng nhận dạng giọng nói rồi `--lai` câu sai.
+
+## Dựng nhiều short
+Đọc giọng lần lượt (mỗi lần tốn nhiều RAM), vẽ cảnh thì chạy song song mỗi short một tiến trình.
+
+## Tài liệu đăng: `dang-video.md` trong từng thư mục short
 Viết khác tài liệu của video dài, không chép lại:
 - Tiêu đề ngắn (dưới 60 ký tự), góc khác tiêu đề video dài, có `#Shorts`.
 - Mô tả 1-2 câu, không kể lại mô tả dài, không lộ cú lật; 3-5 hashtag.

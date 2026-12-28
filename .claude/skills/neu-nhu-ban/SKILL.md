@@ -1,6 +1,6 @@
 ---
 name: neu-nhu-ban
-description: Dựng video kể chuyện hoạt hình vẽ bằng code, kiểu "Nếu như bạn..." / "Et si tu..." - ngôi thứ hai, nền 3D, nhân vật riêng có cử động, đối thoại nhiều giọng, hiệu ứng âm thanh, nhạc nền, ra file MP4 1920x1080 kèm một short dọc 20-30 giây, không cần công cụ tạo ảnh. Dùng skill này khi người dùng muốn làm video kể chuyện giả định, siêu năng lực, "thành phố có luật kỳ lạ", muốn video theo kiểu vẽ của "Đôi giày của ông", muốn làm video kiểu kênh TOI / @toi-histoire, hoặc đưa một ý tưởng / kịch bản và muốn thành video hoạt hình ngang, kể cả khi không nhắc tên skill.
+description: Dựng video kể chuyện hoạt hình vẽ bằng code, kiểu "Nếu như bạn..." / "Et si tu..." - ngôi thứ hai, nền 3D, nhân vật riêng có cử động, đối thoại nhiều giọng, hiệu ứng âm thanh, nhạc nền, ra file MP4 1920x1080 kèm 4-6 short dọc 20-30 giây, không cần công cụ tạo ảnh. Dùng skill này khi người dùng muốn làm video kể chuyện giả định, siêu năng lực, "thành phố có luật kỳ lạ", muốn video theo kiểu vẽ của "Đôi giày của ông", muốn làm video kiểu kênh TOI / @toi-histoire, hoặc đưa một ý tưởng / kịch bản và muốn thành video hoạt hình ngang, kể cả khi không nhắc tên skill.
 ---
 
 # Nếu Như Bạn
@@ -47,7 +47,7 @@ Dừng cho người dùng duyệt sau bước 2, 3 và 6: sửa kịch bản và
     (chương nào có tên lộ kết thì đổi tên khi chép vào mô tả). **Video tiếng Anh bắt buộc có 3 thứ tiếng Anh, Việt, Pháp**,
     cả video dài lẫn short: cách dịch ở `references/tieng-anh.md`.
 11. **Short kéo người xem (bắt buộc với mỗi video dài):** theo `references/short.md`. Giao cùng video dài:
-    short dọc 20-30 giây và tài liệu đăng riêng của nó. Short có ảnh bìa riêng (`--thumb`).
+    **4-6 short** dọc 20-30 giây, mỗi short một góc khác nhau, có tài liệu đăng và ảnh bìa (`--thumb`) riêng.
 
 Sửa lời hoặc sửa cảnh: chạy lại `--sync` (nếu dùng `shot()`), `voice.py`, rồi `make_clips.js <dự_án> --changed`
 và dựng. `voice.py` chỉ đọc lại chương có lời đổi; `--changed` chỉ vẽ cảnh mới, đã sửa hoặc đổi độ dài. Sửa hàm
