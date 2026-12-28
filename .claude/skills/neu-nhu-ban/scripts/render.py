@@ -240,8 +240,23 @@ def effect(name, sr=48000):
     if name == "gach":    # bậc gạch rơi
         t = np.arange(int(sr * 0.4)) / sr
         return 0.7 * np.sin(2 * np.pi * (120 * t - 90 * t * t)) * np.exp(-t * 16) + 0.6 * np.convolve(rnd.standard_normal(len(t)), np.ones(20) / 8, "same") * np.exp(-t * 20)
+    if name == "ngay":    # tiếng ngáy "khò": hơi hít rung cổ họng, to dần rồi tắt
+        d = 1.15
+        t = np.arange(int(sr * d)) / sr
+        f = 34 + 14 * np.sin(np.pi * t / d) + 2 * np.sin(2 * np.pi * 5 * t)
+        x = np.maximum(0, np.sin(2 * np.pi * np.cumsum(f) / sr)) ** 3 * (1 + 0.9 * rnd.standard_normal(len(t))) + 0.12 * rnd.standard_normal(len(t))
+        X, fr = np.fft.rfft(x - x.mean()), np.fft.rfftfreq(len(x), 1 / sr)
+        H = sum(a / (1 + ((fr - c) / w) ** 2) for a, c, w in ((1, 260, 120), (0.8, 620, 170), (0.3, 1500, 350)))
+        y = np.fft.irfft(X * H, len(x))
+        return 0.9 * y / np.abs(y).max() * np.sin(np.pi * np.minimum(1, t / d) ** 0.8) ** 0.7
+    if name == "phi":     # hơi thở ra "phì": xì qua môi, rung nhẹ
+        d = 0.8
+        t = np.arange(int(sr * d)) / sr
+        n = np.convolve(rnd.standard_normal(len(t)), np.ones(7) / 7, "same")
+        y = n * (0.65 + 0.35 * np.sign(np.sin(2 * np.pi * (17 - 8 * t) * t))) + 0.12 * np.sin(2 * np.pi * np.cumsum(520 - 260 * t / d) / sr)
+        return 0.75 * y * np.minimum(1, t / 0.06) * np.clip((d - t) / 0.6, 0, 1) ** 1.3
     if name != "whoosh":
-        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket vo sam nuot nuotto onho oto reo lan vonhe phut song maykhau gach)")
+        raise SystemExit(f"LỖI: không có tiếng '{name}' (có: pop whoosh ding boom huyt1-4 cop let tach ket vo sam nuot nuotto onho oto reo lan vonhe phut song maykhau gach ngay phi)")
     t = np.arange(int(sr * 0.35)) / sr  # whoosh
     noise = np.convolve(rnd.standard_normal(len(t)), np.ones(12) / 12, "same")
     return 0.55 * noise * np.sin(np.pi * t / t[-1]) ** 2

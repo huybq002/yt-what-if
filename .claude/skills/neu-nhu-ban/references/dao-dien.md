@@ -139,7 +139,7 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
 - Tiếng có sẵn: `pop whoosh ding boom`, `dantem` (máy dán tem), `colai` (vật co lại), `gay` (gỗ gãy), `sapcua` (sập cửa), `tim` (nhịp tim), `huyt1`-`huyt4` (huýt sáo, nốt 4 khép câu), `cop` (gót giày), `let` (dép lê),
   `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
   `nuot`/`nuotto` (nuốt bé, nuốt to), `onho`/`oto` (ợ), `reo` (bụng réo), `lan` (bi lăn), `vonhe` (tay vỗ nhẹ),
-  `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi).
+  `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi), `ngay` (ngáy "khò"), `phi` (thở ra "phì").
 - `amb:` tiếng nền: `mua`, `bien` (sóng), `gio` (gió trên cao), `maykhau` (máy khâu phòng bên). `amb:'mua'` hoặc `amb:'mua*0.5'`: nền cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
 - Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.
