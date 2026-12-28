@@ -140,6 +140,9 @@ chạy `--stills` lần nữa vì khi đó mới soát được độ dài. Rồ
   `ket` (giày cót két, bản lề), `tach` (công tắc, đèn pin), `vo` (vỗ tay), `sam` (sấm xa).
   `nuot`/`nuotto` (nuốt bé, nuốt to), `onho`/`oto` (ợ), `reo` (bụng réo), `lan` (bi lăn), `vonhe` (tay vỗ nhẹ),
   `phut` (bóng xì hơi), `song` (một con sóng), `maykhau` (máy khâu một hơi), `gach` (bậc gạch rơi), `ngay` (ngáy "khò"), `phi` (thở ra "phì").
+- **Tiếng thật trước, tự dựng sau.** Hiệu ứng lấy từ bản thu thật giấy phép CC0 trong `assets/sfx/` (nguồn ở `assets/sfx/NGUON.md`); chỉ tiếng chưa tìm được bản thu (`huyt1`-`huyt4`, `tim`, `colai`, `reo`, `lan`, `phut`) mới tự dựng.
+  Cần tiếng mới: tìm bản thu CC0 (FSD50K) rồi thêm vào bảng `CHON` của `scripts/lay_tieng.py`; không có mới viết hàm trong `render.py` (`tu_dung`).
+- **Độ to tự cân theo giọng đọc** (`scripts/muc_tieng.py`): tiếng động luôn thấp hơn lời 6–12 dB, tiếng nền 20 dB. Đừng viết `*` lớn hơn 1 trừ khi thật cần; không dùng tiếng chói hay tiếng to để câu chú ý.
 - `amb:` tiếng nền: `mua`, `bien` (sóng), `gio` (gió trên cao), `maykhau` (máy khâu phòng bên). `amb:'mua'` hoặc `amb:'mua*0.5'`: nền cho shot đó; các shot mưa liền nhau tự nối thành một dải, vào ra mềm.
 - Chọn nhạc theo cảm xúc bằng `nhac:'vui'`, `nhac:'im'` (xem giong-va-nhac.md). `mu:0` tắt nhạc nền ở shot đó, `mu:.4` nhạc nhỏ. Tắt nhạc trước đoạn đau nhất hoặc lúc cần nghe tiếng động, cho nhạc về khi
   chuyện nhẹ lại. Mỗi video nên có ít nhất một đoạn như vậy.

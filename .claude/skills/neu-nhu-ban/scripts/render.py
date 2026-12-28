@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 import nhac
+from muc_tieng import CHUAN, can, muc_giong
 from common import SFX_PART, SKILL, load, shots
 
 FPS = 30
@@ -132,7 +133,22 @@ def render_shot(job):
 HUYT = {"1": 1318.5, "2": 1568.0, "3": 1174.7, "4": 1046.5}   # mi - sol - rê, rồi đô khép câu
 
 
-def effect(name, sr=48000):
+def _doc(f, sr=48000):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], check=True, capture_output=True).stdout
+    return np.frombuffer(raw, np.float32)
+
+
+def effect(name, luot=0):
+    """Bản thu thật trong assets/sfx (nhiều biến thể thì xoay vòng theo `luot`); chưa có bản thu mới tự dựng."""
+    ds = sorted((SKILL / "assets" / "sfx").glob(f"{name}_[0-9]*.flac"))
+    if ds:
+        return _doc(ds[luot % len(ds)])
+    x = tu_dung(name)
+    X, f = np.fft.rfft(x), np.fft.rfftfreq(len(x), 1 / 48000)   # tiếng tự dựng: bớt dải cao cho đỡ chói
+    return can(np.fft.irfft(X / np.sqrt(1 + (f / 4500) ** 4), len(x)), name)
+
+
+def tu_dung(name, sr=48000):
     rnd = np.random.default_rng(1)
     if name == "pop":
         t = np.arange(int(sr * 0.09)) / sr
@@ -304,7 +320,8 @@ def ambience(timing, by_id, n, sr):
             a = (by_id[i].get("amb") or "").split("*")
             return (float(a[1]) if len(a) > 1 else 1.0) if a[0] == ten else 0.0
         env = ramp(timing, level, n, sr, 0.8)
-        loop = _nen(ten, sr).astype(np.float32)
+        f = SKILL / "assets" / "sfx" / f"nen_{ten}.flac"
+        loop = _doc(f) if f.exists() else can(_nen(ten, sr), ten, nen=True)
         k = sr   # nối vòng không nghe thấy mối
         w = np.linspace(0, 1, k, dtype=np.float32)
         loop = np.concatenate([loop[:k] * w ** .5 + loop[-k:] * (1 - w) ** .5, loop[k:-k]])
@@ -318,6 +335,8 @@ def mix(d, p, timing):
         voice = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     track = voice.copy()
     by_id = {s["id"]: s for s in shots(p)}
+    to = 10 ** ((muc_giong(voice) - CHUAN) / 20)   # tiếng động to nhỏ theo giọng đọc của video này
+    luot = {}
     for tm in timing:
         name = by_id[tm["id"]].get("sfx")
         for part in filter(None, (name or "").replace(" ", "").split("+")):   # "huyt1@4+cop@1.2s*0.5"
@@ -333,11 +352,12 @@ def mix(d, p, timing):
             elif m[3]:   # lúc đọc tới chữ thứ n
                 k = int(float(m[3])) - 1
                 at = ws[k][1] - tm["start"] if k < len(ws) else (tm["end"] - tm["start"]) * 0.45
-            e = effect(m[1]) * 0.6 * float(m[5] or 1)
+            e = effect(m[1], luot.get(m[1], 0)) * to * float(m[5] or 1)
+            luot[m[1]] = luot.get(m[1], 0) + 1
             a = int((tm["start"] + at) * sr)
             n = min(len(e), len(track) - a)
             track[a:a + n] += e[:n]
-    track += ambience(timing, by_id, len(track), sr)
+    track += ambience(timing, by_id, len(track), sr) * to
     with wave.open(str(build / "dry.wav"), "wb") as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
         w.writeframes((np.clip(track, -1, 1) * 32767).astype(np.int16).tobytes())
